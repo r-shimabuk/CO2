@@ -446,6 +446,24 @@ body.thO .th-top .place::before{animation:pt-blink 2s steps(1) infinite}
 body.thO .th-keys .pal-btn.on, body.thO .th-keys .pal-btn[aria-pressed="true"]{box-shadow:inset 0 -2px 0 var(--hi)}
 body.thO .th-keys .binder-btn .bn-n::before{content:'';display:inline-block;width:4px;height:4px;background:#2f9a3e;margin-right:5px;vertical-align:1px}
 @keyframes pt-blink{50%{opacity:.15}}
+#shift.jack{box-shadow:inset 0 0 0 3px #45d65a}
+#shift.jack #sPay{filter:drop-shadow(0 0 4px #45d65a)}
+/* the pick-up card: the find turns in a burst of light, with its name and a short note */
+.got{position:fixed;left:50%;top:15%;z-index:45;transform:translateX(-50%);width:min(88vw,330px);display:none;gap:8px;align-items:center;background:#14130f;border:1px solid #ebe3c8;padding:6px 10px 6px 6px;pointer-events:none;box-shadow:0 0 0 3px #14130f,0 0 0 4px #45d65a}
+.got.show{display:flex;animation:gotIn .32s cubic-bezier(.2,1.4,.4,1) both}
+.got.out{animation:gotOut .3s ease both}
+.got canvas{width:84px;height:84px;flex:none;image-rendering:pixelated}
+.got-t{min-width:0;flex:1}
+.got-head{color:#45d65a;font-size:11px;letter-spacing:.1em}
+.got-en{display:block;color:#ebe3c8;font-size:15px;letter-spacing:.02em;margin-top:1px;line-height:1.15}
+.got-ja{color:#ebe3c8;font-size:10px;margin-top:2px}
+.got-note{color:#bdb6a3;font-size:10px;margin-top:5px;line-height:1.3}
+.got-note-ja{color:#8f8a78;font-size:9px;line-height:1.3}
+.got-by{color:#45d65a;font-size:9px;margin-top:3px;letter-spacing:.06em}
+.got-by:empty{display:none}
+@keyframes gotIn{0%{opacity:0;transform:translateX(-50%) scale(.6)}60%{opacity:1;transform:translateX(-50%) scale(1.06)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes gotOut{to{opacity:0;transform:translateX(-50%) translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){.got.show,.got.out{animation:none}}
 .mg-pick{z-index:60;background:rgba(10,10,8,.92)}
 .mg-box{width:min(92vw,420px);max-height:88vh;display:flex;flex-direction:column;gap:8px;border:1px solid #6f6a5c;background:#14130f;padding:10px}
 .mg-head{color:#ebe3c8;font-size:12px;letter-spacing:.08em}
@@ -619,6 +637,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
     <div class="row"><button class="big-btn" id="introOk">OPEN THE FLYER<span class="ja">チラシを見る</span></button></div>
   </div>
 </div>
+<div class="got" id="gotCard" aria-live="polite"><canvas id="gotCv" width="132" height="132"></canvas><div class="got-t"><div class="got-head">GOT<span class="got-en"></span></div><div class="got-ja"></div><div class="got-note"></div><div class="got-note-ja"></div><div class="got-by"></div></div></div>
 <div class="ov" id="result">
   <div class="card solid">
     <h2 id="resTitle">BACK HOME<span class="ja">帰宅</span></h2>
@@ -787,6 +806,7 @@ function leaf(a, b){ return tf(tf(tf(P(0,0,.09,0,0,.5,4,'v'), rotZ(a)), rotY(b))
 /* ---------- item catalogue ----------
    floor items: footprint within ±0.45, origin at bottom centre
    wall items (wall:1): face +z, centred on y=0, back at z=0          */
+const ITEM_NOTE = {"can": ["An empty drink can. The label has faded.", "飲み物の空き缶。ラベルは色あせている"], "bottle": ["A glass bottle. No cap, no smell.", "ガラスのビン。ふたはなく、匂いもしない"], "cardboard": ["A flattened box from the stock room.", "倉庫の奥にあった、つぶれたダンボール"], "tire": ["A worn car tyre. Nobody drives now.", "すり減った車のタイヤ。今は誰も車に乗らない"], "tv": ["The screen is cracked. It will not turn on.", "画面が割れている。電源は入らない"], "bucket": ["A plastic bucket. Still holds water.", "プラスチックのバケツ。水はまだ漏れない"], "cone": ["A traffic cone from the car park.", "駐車場にあったカラーコーン"], "duck": ["A rubber duck. It squeaks once.", "ゴムのアヒル。一度だけ鳴った"], "sock": ["One sock. The other is not here.", "片方の靴下。もう片方は見つからない"], "globe": ["The borders on it are out of date.", "描かれている国境は、もう古い"], "head": ["A shop mannequin head. No wig.", "店のマネキンの頭。かつらはない"], "boot": ["A single work boot, size 27.", "片方だけの作業用ブーツ。27センチ"], "fan": ["An electric fan. Moves the air, makes none.", "扇風機。空気は動かすが、作りはしない"], "cap": ["A cap with the store name worn off.", "店の名前がすり切れたキャップ"], "mug": ["A mug with a chip on the rim.", "ふちの欠けたマグカップ"], "radio": ["A radio with no batteries.", "電池の入っていないラジオ"], "sofa": ["A two-seat sofa from the display floor.", "売り場に展示されていた2人掛けのソファ"], "chair": ["A plain dining chair.", "ふつうのダイニングチェア"], "table": ["A low table. Fits beside a bed.", "低いテーブル。ベッドの横に置ける"], "lamp": ["A floor lamp. Warm bulb, still good.", "フロアランプ。暖かい色の電球はまだ点く"], "shelf": ["A bookshelf with one loose board.", "板が一枚ゆるい本棚"], "stool": ["A round stool. Wobbles a little.", "丸イス。少しぐらつく"], "drawer": ["A chest of drawers. The bottom one sticks.", "引き出し。いちばん下が引っかかる"], "plant": ["Plastic leaves, a price tag still on the pot. It makes no oxygen.", "プラスチックの葉。鉢には値札のまま。酸素は作らない"], "cactus": ["A plastic cactus. Never needs water.", "プラスチックのサボテン。水はいらない"], "leafy": ["Silk leaves on wire stems. Dusty.", "針金の茎に布の葉。ほこりをかぶっている"], "books": ["A stack of books. Some pages are stuck together.", "本の山。ページがくっついたものもある"], "comics": ["Old comics. The last volume is missing.", "古いマンガ。最終巻だけない"], "armor": ["A suit of armour from a hobby shelf.", "趣味の売り場にあった甲冑"], "paint1": ["An abstract painting. No signature.", "抽象画。サインはない"], "paint2": ["A sunset. The sky outside has not looked like this for years.", "夕日の絵。外の空はもう何年もこんな色をしていない"], "portrait": ["A portrait of someone nobody remembers.", "誰も覚えていない人の肖像画"], "mountain": ["A painting of a green mountain.", "緑の山の絵"], "stilllife": ["A vase of flowers, in oil paint.", "花瓶の花の油絵"], "clock": ["Stopped at 4:12.", "4時12分で止まっている"], "poster": ["A poster of the planets.", "惑星のポスター"], "shirt": ["A pressed shirt on a hanger.", "アイロンのかかったシャツ"], "jacket": ["A light jacket. One button left.", "薄手のジャケット。ボタンはひとつだけ"], "helmet": ["Work helmet. +25% oxygen per CHARGE.", "作業用ヘルメット。チャージの酸素 +25%"], "sneakers": ["Running shoes. You walk faster in the warehouse.", "運動靴。倉庫を速く歩ける"], "dict": ["A translation book. +3 s on each CHARGE.", "翻訳の本。チャージの時間 +3秒"], "manual": ["Instructions for a new way to make oxygen.", "新しい酸素の作り方の手順書"], "fx_wall": ["A roll of plain wallpaper.", "無地の壁紙のロール"], "fx_floor": ["A box of parquet blocks.", "寄木の床材の箱"], "fx_ceil": ["A stack of ceiling tiles.", "天井パネルの束"], "fx_rug": ["A rolled-up rug.", "巻いたラグ"], "fx_pc": ["An old computer. It still boots.", "古いパソコン。まだ起動する"], "fx_fan": ["A ventilation fan for the wall.", "壁につける換気扇"], "fx_curtain": ["Curtains and a blind for the window.", "窓のカーテンとブラインド"], "fx_bedding": ["A clean set of bedding, still sealed.", "未開封の布団一式"], "fx_tv": ["An old television that still shows the news.", "まだニュースが映る古いテレビ"], "fx_radio": ["A radio that still picks up a station.", "まだ局が入るラジオ"], "fx_wall2": ["Sage green wallpaper.", "セージ色の壁紙"], "fx_wall3": ["A can of pale blue paint.", "薄い青のペンキ"], "fx_wall4": ["Oak panels for one wall.", "壁一面ぶんのオークの板"], "fx_wall5": ["Pale pink wallpaper.", "淡いピンクの壁紙"], "fx_wall6": ["A can of pale grey paint.", "薄いグレーのペンキ"], "fx_wall7": ["A can of mint paint.", "ミント色のペンキ"], "fx_wall8": ["White brick slips for a wall.", "壁に貼る白いレンガタイル"], "fx_rug2": ["A round rug.", "丸いラグ"], "fx_rug3": ["A zigzag rug.", "ジグザグ模様のラグ"], "fx_floor2": ["Grey floor tiles.", "グレーの床タイル"], "fx_floor3": ["A roll of oat carpet.", "ベージュの絨毯のロール"], "fx_floor4": ["Tatami mats, still smelling of straw.", "まだい草の匂いがする畳"], "giantplant": ["A real plant. Its leaves move by themselves.", "本物の植物。葉がひとりでに動く"], "ticket": ["Use it in your room to rearrange everything.", "部屋で使うと、家具をすべて入れ替えられる"], "crt": ["A little TV. It works.", "小さなテレビ。映る"], "aquarium": ["A fish tank. No fish.", "水槽。魚はいない"], "lavalamp": ["A lava lamp. The wax still rises.", "ラバランプ。ろうはまだ上がっていく"], "metronome": ["A metronome. Keeps time for no one.", "メトロノーム。誰のためでもなく拍を刻む"], "clock2": ["A wall clock. Still ticking.", "壁掛け時計。まだ動いている"], "bigcase": ["A tall bookcase, empty.", "空の大きな本棚"], "cubeshelf": ["A cube shelf, empty.", "空のキューブ棚"], "glasscase": ["A glass display cabinet, empty.", "空のガラスの飾り棚"], "crate": ["A wooden crate, empty.", "空の木箱"], "paperback": ["A paperback with a bus ticket as a bookmark.", "バスの切符がしおりの文庫本"], "hardcover": ["Three hardcovers from the same series.", "同じシリーズのハードカバー3冊"], "figure": ["A tiny robot figure. One arm moves.", "小さなロボットのフィギュア。片腕が動く"], "snowglobe": ["A snow globe of a town that is gone.", "もうない町のスノードーム"], "candle": ["Half a candle.", "使いかけのろうそく"], "jar": ["A jar full of loose buttons.", "ばらばらのボタンが詰まったビン"], "cassette": ["A cassette tape. Play it in your room.", "カセットテープ。部屋で流せる"], "trophy": ["A small trophy. The name plate is blank.", "小さなトロフィー。名札は空白"], "shell": ["A seashell. Nobody here has seen the sea.", "貝殻。ここにいる誰も海を見たことがない"], "minicactus": ["A tiny fake cactus with a price tag.", "値札つきの、ちいさなフェイクサボテン"], "pendant": ["A pendant lamp for the ceiling.", "天井から吊るすランプ"], "lantern": ["A paper lantern.", "紙のちょうちん"], "mobile": ["A hanging mobile. Turns in any draught.", "吊るすモビール。少しの風で回る"], "hplant": ["A fake hanging plant. Plastic vines.", "吊り鉢のフェイクグリーン。プラスチックのつる"], "discoball": ["A mirror ball. Throws small lights.", "ミラーボール。小さな光を散らす"], "birdcage": ["An empty birdcage.", "空の鳥かご"], "chandelier": ["A chandelier from the lighting aisle.", "照明売り場のシャンデリア"], "neon_open": ["An OPEN sign. The store is not.", "OPENの看板。店は開いていない"], "neon_heart": ["A heart in neon tube.", "ネオン管のハート"], "neon_bolt": ["A lightning bolt in neon tube.", "ネオン管のイナズマ"], "stringlights": ["A string of small bulbs.", "小さな電球のガーランド"], "gridcab": ["A cabinet with a grid front.", "格子の扉のキャビネット"], "totem": ["A stacked totem shelf.", "積み上げたトーテムの棚"], "tubechair": ["A lounge chair on a bent tube frame.", "曲げたパイプのラウンジチェア"], "zigtable": ["A zigzag side table.", "ジグザグのサイドテーブル"], "flatshelf": ["A flat-pack shelf, built once.", "一度組み立てられた組み立て棚"], "wavelamp": ["A lamp with a wavy stem.", "くねくねした支柱のランプ"], "cubechair": ["A boxy armchair.", "箱型のアームチェア"], "arclamp": ["A floor lamp on a long arc.", "長いアーチのフロアランプ"], "cubestools": ["Three cube stools.", "3つのキューブのスツール"], "plydesk": ["A flat-pack desk.", "組み立て式のデスク"], "plychairs": ["Plywood chairs, stacked.", "重ねた合板の椅子"], "terrazzo": ["A terrazzo side table.", "テラゾーのサイドテーブル"], "divider": ["A screen of colour panels.", "色面のついたて"], "squiggle": ["A bookcase that bends.", "くねくね曲がった本棚"], "tubesofa": ["A sofa on a tube frame.", "パイプフレームのソファ"], "gridcabinet": ["A cabinet of small grid doors.", "小さな格子の扉のキャビネット"], "mushlamp": ["A mushroom-shaped table lamp.", "きのこの形のテーブルランプ"], "glasstable": ["A glass coffee table.", "ガラスのローテーブル"], "beanbag": ["A bean bag. Takes your shape.", "ビーズクッション。体の形になる"], "trolley": ["A three-tier trolley.", "3段のワゴン"], "slabbench": ["A bench made of one thick slab.", "厚い一枚板のベンチ"], "stepshelf": ["A shelf built like a stair.", "階段の形の棚"]};
 const ITEMS = [
   // junk
   {id:'can', en:'Empty can', ja:'空き缶', cat:'junk', h:.32, b:()=>Z(P(0,0,.12,.12,0,.3,7,'g'),P(0,0,.1,.1,.3,.32,7,'w'))},
@@ -1389,6 +1409,7 @@ const CAT_LIST = {}; for (const it of ITEMS){ (CAT_LIST[it.cat] = CAT_LIST[it.ca
 
 /* ---------- jobs (add a new one by adding an entry here) ---------- */
 const JOBS = [];
+const JACK_P = 1/12, JACK_X = 5;   // the jackpot CHARGE: how often, and how much
 const BASE = 0.0165; // seconds of oxygen per success on the first job at its usual pace, before bonuses
 
 /* ---------- state ---------- */
@@ -3126,6 +3147,46 @@ const WBGM = { on:false, nodes:null, timer:null,
       setTimeout(() => { try { n.src.stop(); n.ns.stop(); n.out.disconnect(); } catch(e){} }, 900); }
   }
 };
+let GOT = null;
+function showGot(def, cv){
+  const el = $('gotCard'); if (!el || !el.classList) return;
+  const note = ITEM_NOTE[def.id] || ['', ''];
+  el.querySelector('.got-en').textContent = def.en.toUpperCase() + '!';
+  el.querySelector('.got-ja').textContent = def.ja + 'を手に入れた！';
+  el.querySelector('.got-note').textContent = note[0];
+  el.querySelector('.got-note-ja').textContent = note[1];
+  el.querySelector('.got-by').textContent = def.by || '';
+  el.classList.remove('out'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  const faces = facesCv(def, cv || 0); let lo = 1e9, hi = -1e9, rr = 0;
+  for (const f of faces) for (const q of f.p){ lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); rr = Math.max(rr, Math.hypot(q[0], q[2])); }
+  GOT = { faces, t0:TNOW, mid:(lo + hi)/2, k:50/Math.max(.2, rr, (hi - lo)/2) };
+  if (typeof clearTimeout === 'function') clearTimeout(showGot.tm); showGot.tm = setTimeout(() => { el.classList.add('out'); setTimeout(() => { if (el.classList.contains('out')) el.classList.remove('show', 'out'); GOT = null; }, 300); }, 2600);
+}
+function drawGot(){
+  if (!GOT) return; const cv = $('gotCv'); if (!cv || !cv.getContext) return;
+  const g = cv.getContext('2d'), W2 = cv.width, H2 = cv.height, cx = W2/2, cy = H2/2, t = TNOW - GOT.t0;
+  g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0, W2, H2);
+  // a burst of light behind it: turning rays, a soft core, and a few sparks
+  const flash = Math.max(0, 1 - t*2.2);
+  g.save(); g.translate(cx, cy); g.rotate(t*.9);
+  for (let i=0;i<12;i++){ g.rotate(Math.PI/6); g.fillStyle = i % 2 ? 'rgba(69,214,90,.22)' : 'rgba(235,227,200,.14)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(80, -9); g.lineTo(80, 9); g.closePath(); g.fill(); }
+  g.restore();
+  const rg = g.createRadialGradient(cx, cy, 2, cx, cy, 60); rg.addColorStop(0, 'rgba(255,246,216,' + (.55 + flash*.45) + ')'); rg.addColorStop(1, 'rgba(255,246,216,0)'); g.fillStyle = rg; g.fillRect(0, 0, W2, H2);
+  for (let i=0;i<7;i++){ const a = i*2.1 + t*1.3, r = 34 + 20*Math.sin(t*3 + i), sx = cx + Math.cos(a)*r, sy = cy + Math.sin(a)*r, on = (Math.floor(t*8 + i) % 3) !== 0; if (!on) continue;
+    g.fillStyle = i % 2 ? '#45d65a' : '#fff6d8'; g.fillRect(Math.round(sx) - 3, Math.round(sy), 7, 1); g.fillRect(Math.round(sx), Math.round(sy) - 3, 1, 7); }
+  // the find itself, turning
+  const a = t*2.4, ca = Math.cos(a), sa = Math.sin(a), tx = .32, ct = Math.cos(tx), st = Math.sin(tx), k = GOT.k*(1 - Math.max(0, .5 - t)*.8);
+  const L = norm([.4, .8, .7]), list = [];
+  for (const f of GOT.faces){
+    const ps = f.p.map(q => { const x = q[0]*ca + q[2]*sa, z = -q[0]*sa + q[2]*ca, y = q[1] - GOT.mid; return [x, y*ct - z*st, y*st + z*ct]; });
+    const n = norm(newell(ps)); if (n[2] <= 0) continue;
+    let d = 0; for (const q of ps) d += q[2];
+    const base = f.c && String(f.c).replace('^', ''), m = MAT[base] || MAT.g;
+    list.push({ ps, d:d/ps.length, c:col(m[0]*(.35 + .75*Math.max(0, dot(n, L))) + m[1], base) });
+  }
+  list.sort((p, q) => p.d - q.d);
+  for (const it of list){ g.fillStyle = it.c; g.beginPath(); it.ps.forEach((q, i) => { const X = cx + q[0]*k, Y = cy - q[1]*k; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); g.fill(); }
+}
 function floatText(x, y, en, ja){
   const el = document.createElement('div'); el.className = 'float';
   el.textContent = en;
@@ -3981,7 +4042,7 @@ JOBS.push({
 /* ---------- balance: later CHARGEs are harder and pay more ----------
    JOB_HITS: about how many successes a good 10-12 s run of each job gets; pay per success is evened out by it,
    so a slow job (valve) pays more per success than a busy one (scrub). Combos count against the same number. */
-const JOB_HITS = { scrub:24, valve:7, leak:14, pump:6, tank:6, sort:11, fan:12, crust:5, vent:8, cart:10, stack:8, pipes:4 };
+const JOB_HITS = { scrub:24, valve:7, leak:22, pump:15, tank:6, sort:11, fan:18, crust:5, vent:8, cart:10, stack:13, pipes:2 };   // pump, stack, leak and fan tuned down and pipes up after playtest (12-22)
 const TIER_STEP = 1.4;
 const tierOf = j => Math.max(0, JOBS.indexOf(j));
 const tierMult = j => Math.pow(TIER_STEP, tierOf(j));
@@ -4071,6 +4132,8 @@ function startShift(job){
   const field = $('field'), controls = $('controls');
   const extra = hasGear('dict') ? 3 : 0;
   shift = { job, total:job.time + extra, left:job.time + extra, combo:0, best:0, hits:0, miss:0, made:0, phase:'cue', cue:1.8, inst:null };
+  // now and then a CHARGE is a jackpot: everything it makes counts five times (about one in twelve)
+  shift.jack = Math.random() < JACK_P ? JACK_X : 1;
   const api = {
     field, controls,
     fw: () => field.clientWidth || 320, fh: () => field.clientHeight || 360,
@@ -4079,7 +4142,7 @@ function startShift(job){
       shift.combo++; shift.hits++; shift.best = Math.max(shift.best, shift.combo);
       const H = JOB_HITS[shift.job.id] || 12;
       const mult = comboMult(shift.job, shift.combo) * (hasGear('helmet') ? 1.25 : 1) * tierMult(shift.job) * (12/H);
-      const amt = BASE * mult * rnd(.9, 1.1);
+      const amt = BASE * mult * rnd(.9, 1.1) * (shift.jack || 1);
       shift.made += amt;
       judge(x, y, '+' + amt.toFixed(DIGITS) + ' s', false);
       beep(620 + Math.min(shift.combo, 15)*30, .05);
@@ -4107,7 +4170,8 @@ function startShift(job){
   const hj = document.createElement('span'); hj.className = 'ja'; hj.textContent = job.desc[1] + (extra ? '（翻訳の本で+3秒）' : ''); cue.querySelector('.how').appendChild(hj);
   field.appendChild(cue); shift.cueEl = cue;
   controls.innerHTML = '<div class="hint">GET READY<span class="ja">準備</span></div>';
-  $('shift').classList.add('show');
+  $('shift').classList.add('show'); $('shift').classList.toggle('jack', shift.jack > 1);
+  if (shift.jack > 1){ banner('JACKPOT ×' + shift.jack, '大当たり：この回の酸素は' + shift.jack + '倍', 'Everything you make counts ' + shift.jack + ' times'); beep(1320, .12, 'square', .05); setTimeout(() => beep(1760, .2, 'square', .05), 140); }
   hide('shiftQuit', false);
   syncShift();
 }
@@ -4160,6 +4224,7 @@ function finishShift(quit){
     + L('Misses', 'ミス', shift.miss)
     + L('Best combo', '最大コンボ', shift.best)
     + L('Level ' + (tierOf(shift.job) + 1), 'レベル倍率', '×' + tierMult(shift.job).toFixed(2))
+    + (shift.jack > 1 ? L('JACKPOT', '大当たり', '×' + shift.jack) : '')
     + (hasGear('helmet') ? L('Helmet bonus', 'ヘルメット', '×1.25') : '')
     + '</div>'
     + '<div class="slip-total"><span>O2 MADE<span class="ja" style="display:block;font-size:10px;font-weight:400">できた酸素</span></span><span class="amt num">+' + fmt(made) + ' s</span></div>'
@@ -4234,8 +4299,8 @@ function grab(x, y){
   best.picked = true;
   const def = best.def;
   ware.bag.push(def.id); ware.bagCv.push(best.cv);
-  floatText(x, y, def.en, def.ja);
-  beep(740 + Math.random()*200, .06, 'square', .04);
+  showGot(def, best.cv);
+  beep(740 + Math.random()*200, .06, 'square', .04); setTimeout(() => beep(1180, .08, 'triangle', .04), 90); setTimeout(() => beep(1560, .12, 'triangle', .035), 190);
   if (def.id === 'manual'){
     const lj = lockedJobs();
     if (lj.length){ S.jobs[lj[0].id] = 1; banner('NEW CHARGE UNLOCKED', '新しいチャージ：' + lj[0].ja, lj[0].en.toUpperCase()); beep(1320, .25, 'triangle', .06); }
@@ -4558,6 +4623,7 @@ function frame(ts){
   }
   if (mode === 'room' || mode === 'ware') crtPost(t, dt);
   if (mode === 'room'){ try{ drawDials(); }catch(e){} }
+  try{ drawGot(); }catch(e){}
   syncCrt();
   if (p0){ const ms = performance.now() - p0; perfMs = perfMs*.9 + ms*.1; perfN++; if (perfN > 90 && perfMs > 26 && PXQ > 1){ PXQ = 1; perfN = 0; resize(); } }
   requestAnimationFrame(frame);
