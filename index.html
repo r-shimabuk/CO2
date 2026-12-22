@@ -446,6 +446,26 @@ body.thO .th-top .place::before{animation:pt-blink 2s steps(1) infinite}
 body.thO .th-keys .pal-btn.on, body.thO .th-keys .pal-btn[aria-pressed="true"]{box-shadow:inset 0 -2px 0 var(--hi)}
 body.thO .th-keys .binder-btn .bn-n::before{content:'';display:inline-block;width:4px;height:4px;background:#2f9a3e;margin-right:5px;vertical-align:1px}
 @keyframes pt-blink{50%{opacity:.15}}
+.mg-pick{z-index:60;background:rgba(10,10,8,.92)}
+.mg-box{width:min(92vw,420px);max-height:88vh;display:flex;flex-direction:column;gap:8px;border:1px solid #6f6a5c;background:#14130f;padding:10px}
+.mg-head{color:#ebe3c8;font-size:12px;letter-spacing:.08em}
+.mg-head .ja{display:block;font-size:10px;color:#8f8a78;margin-top:2px}
+.mg-list{display:grid;grid-template-columns:1fr;gap:4px;overflow:auto}
+.mg-item{flex-wrap:wrap}
+.mg-item .mg-en{flex:1;min-width:0}
+.mg-nums{flex-basis:100%;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr .6fr;gap:4px;margin-top:4px;padding-top:4px;border-top:1px solid #2f2d26}
+.mg-nums > span{display:flex;flex-direction:column;font-size:8px;color:#8f8a78;letter-spacing:.04em;min-width:0}
+.mg-nums i{font-style:normal;font-size:8px}
+.mg-nums b{font-weight:400;font-size:11px;color:#ebe3c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg-nums b.hi{color:#45d65a}
+.mg-foot{display:flex;gap:4px}
+.mg-copy{flex:1;background:#45d65a;color:#14130f;border:1px solid #45d65a;padding:7px;font:inherit;font-size:11px;cursor:pointer}
+.mg-copy.ghost{flex:none;background:#14130f;color:#ebe3c8;border-color:#6f6a5c}
+.mg-copy .ja{display:block;font-size:9px}
+.mg-item{display:flex;gap:6px;align-items:flex-start;text-align:left;background:#14130f;color:#ebe3c8;border:1px solid #6f6a5c;padding:6px;font:inherit;font-size:11px;cursor:pointer;min-height:40px}
+.mg-item:active{border-color:#45d65a}
+.mg-item .mg-no{color:#45d65a;flex:none}
+.mg-item .ja{display:block;font-size:9px;color:#8f8a78;margin-top:2px}
 /* finer green: a corner mark on every dark window, a small level bar, green units */
 body.thO .th-pack > div > *:not(.brand):not(.chips){background:linear-gradient(var(--hi),var(--hi)) right 3px top 3px/5px 1px no-repeat,linear-gradient(var(--hi),var(--hi)) right 3px top 3px/1px 5px no-repeat,var(--k)}
 body.thO .th-o2 .o2-label{display:flex;align-items:center;gap:0}
@@ -1375,7 +1395,8 @@ const BASE = 0.0165; // seconds of oxygen per success on the first job at its us
 const KEY = 'co2_proto_v1';
 const fresh = () => ({ o2:0, items:[], jobs:{scrub:1}, gear:{}, fix:{}, deco:{}, deep:0, shifts:0, runs:0, cleared:false, made:0, pal:'multi' });
 let S = fresh();
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+let MG = false;   // the minigame check mode: nothing is saved
+function save(){ if (MG) return; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function load(d){
   let src = d && d.items ? d : null;
   if (!src){ try{ const raw = localStorage.getItem(KEY); if (raw) src = JSON.parse(raw); }catch(e){} }
@@ -2884,16 +2905,17 @@ function renderWare(time){
   for (const it of list) drawPolyT(it.pts, it.fog < .75 ? it.wp : null, it.n, it.c, it.l, null, .045);
   present();
   // rings on rare finds + aisle signs, drawn crisp on top
-  ctx.textAlign = 'center';
+  ctx.textAlign = 'center'; WARE_HITS.length = 0;
   for (const sg of ware.segs){
     for (const it of sg.items){
       if (it.picked || !it.special) continue;
       const q = camSpace(it.c); if (q[2] < .5 || q[2] > FOG1) continue;
-      const [x, y] = camProj(q), r = it.r/q[2]*cam.F*(1.25 + .12*Math.sin(time*8));
-      // dotted ring of hard square dots
-      { const dd = Math.max(2, Math.round(2*DPR)), nn = Math.max(12, Math.round(r*Math.PI*2/7)); ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle = ORANGE;
+      const [x, y] = camProj(q), r = it.r/q[2]*cam.F*(1.25 + .12*Math.sin(time*8)), inReach = q[2] <= REACH;
+      if (inReach) WARE_HITS.push({ it, d:q[2], box:[x - r - 12, y - r - 30, x + r + 12, y + r + 12], tag:[0, 0, 0, 0] });
+      // dotted ring of hard square dots; faint until it is close enough to pick
+      { const dd = Math.max(2, Math.round(2*DPR)), nn = Math.max(12, Math.round(r*Math.PI*2/7)); ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle = ORANGE; ctx.globalAlpha = inReach ? 1 : .35;
         for (let i=0;i<nn;i++){ const a = i/nn*Math.PI*2 + time; ctx.fillRect(Math.round((x + Math.cos(a)*r)*DPR - dd/2), Math.round((y + Math.sin(a)*r)*DPR - dd/2), dd, dd); } ctx.restore(); }
-      pxText(ctx, '?', x*DPR, (y - r - 18)*DPR, Math.round(2*DPR), ORANGE, 'c');
+      pxText(ctx, inReach ? 'TAP' : '?', clamp(x, 16, W - 16)*DPR, (y - r - 18)*DPR, Math.round(2*DPR), inReach ? '#45d65a' : dimHex(ORANGE, .45), 'c');
     }
     if (sg.k % 4 === 0){
       const q = camSpace([0, 3.05, sg.zA]); if (q[2] > .8 && q[2] < FOG1){
@@ -2908,7 +2930,7 @@ function renderWare(time){
   const near = [];
   for (const sg of ware.segs) for (const it of sg.items){
     if (it.picked) continue;
-    const q = camSpace(it.c); if (q[2] < 1.6 || q[2] > 9) continue;
+    const q = camSpace(it.c); if (q[2] < 1.6 || q[2] > REACH) continue;   // only what can be picked gets a frame
     const [x, y] = camProj(q); if (x < 10 || x > W-10 || y < 150 || y > H-150) continue;
     near.push({it, q, x, y});
   }
@@ -2929,12 +2951,17 @@ function renderWare(time){
     let tx = clamp(x - tw/2, 4, W - tw - 4), ty = y - r - 6 - th;
     for (const p of placed){ if (tx < p.x + p.w && tx + tw > p.x && ty < p.y + p.h && ty + th > p.y) ty = p.y - th - 3; }
     placed.push({x:tx, y:ty, w:tw, h:th});
+    WARE_HITS.push({ it:n.it, d:n.q[2], box:[x - r - 10, y - r - 10, x + r + 10, y + r + 10], tag:[tx - 4, ty - 4, tx + tw + 4, ty + th + 4] });   // the frame and the name tag can both be tapped
     const hot = n.it.special, fg = hot ? DARK : (close ? tcol : tdim);
     ctx.fillStyle = hot ? ORANGE : DARK; rect(tx, ty, tw, th);
     ctx.fillStyle = close || hot ? tcol : tdim; rect(tx, ty, tw, lw); rect(tx, ty + th - lw, tw, lw); rect(tx, ty, lw, th); rect(tx + tw - lw, ty, lw, th);
     rect(x - lw/2, ty + th, lw, Math.max(0, y - r - ty - th));
     pxText(ctx, en, (tx + tw/2)*DPR, (ty + 4)*DPR, dd, fg, 'c');
     crispDraw(ctx, ja, '700 ' + fj + 'px "Space Grotesk", sans-serif', hot ? DARK : (close ? TC.white : tdim), tx + tw/2, ty + fs + fj + 1, 'c');
+    // a small green TAP mark on every tag, so it is clear what can be pressed
+    { const tk = Math.max(1, Math.round(DPR)), tw2 = pxW('TAP')*tk/DPR + 6, th2 = 7*tk/DPR + 4, gx = tx + tw - tw2 - 3, gy = ty - th2*.55;
+      const on = Math.floor(time*2.2 + n.q[2]) % 2 === 0 || close;
+      ctx.fillStyle = on ? '#45d65a' : '#1f5a28'; rect(gx, gy, tw2, th2); pxText(ctx, 'TAP', (gx + 3)*DPR, (gy + 2)*DPR, tk, DARK, 'l'); }
   }
   // countdown before the run, then a big GO
   if (ware.phase === 'count' || ware.goT > 0) drawCountdown(time);
@@ -4136,6 +4163,7 @@ function finishShift(quit){
   const made = shift.made;
   shift.phase = 'slip';
   S.o2 += made; S.made += made; save();
+  if (MG) mgNote(shift.job, made);
   hide('shiftQuit', true);
   $('controls').innerHTML = '';
   const slip = document.createElement('div'); slip.className = 'slip';
@@ -4150,14 +4178,14 @@ function finishShift(quit){
     + '</div>'
     + '<div class="slip-total"><span>O2 MADE<span class="ja" style="display:block;font-size:10px;font-weight:400">できた酸素</span></span><span class="amt num">+' + fmt(made) + ' s</span></div>'
     + '<div class="slip-total" style="border-top:none;margin-top:4px;padding-top:0"><span style="font-size:11px">TOTAL O2 / 酸素の合計</span><span class="num" style="font-size:15px">' + fmt(S.o2) + ' s</span></div>'
-    + '<div class="row"><button class="big-btn" id="slipAgain">ONE MORE<span class="ja">もう1回</span></button><button class="big-btn ghost" id="slipHome">ROOM<span class="ja">部屋へ</span></button></div>';
+    + '<div class="row"><button class="big-btn" id="slipAgain">ONE MORE<span class="ja">もう1回</span></button><button class="big-btn ghost" id="slipHome">' + (MG ? 'LIST<span class="ja">一覧へ</span>' : 'ROOM<span class="ja">部屋へ</span>') + '</button></div>';
   $('field').appendChild(slip);
   const job = shift.job;
   $('slipAgain').addEventListener('click', () => { startShift(job); });
   $('slipHome').addEventListener('click', closeShift);
   beep(990, .12, 'triangle', .05);
 }
-function closeShift(){ shift = null; $('shift').classList.remove('show'); $('field').innerHTML = ''; setMode('room'); }
+function closeShift(){ shift = null; $('shift').classList.remove('show'); $('field').innerHTML = ''; setMode('room'); if (MG) openMgPick(); }
 
 /* =========================================================
    WAREHOUSE flow
@@ -4201,13 +4229,18 @@ function tickWare(dt){
   }
   syncWare();
 }
+const REACH = 8;            // how far away a thing can be picked; the frames show exactly these
+const WARE_HITS = [];       // the frames and name tags drawn last frame, as tap areas
 function grab(x, y){
   if (!ware || ware.phase !== 'go') return;
   let best = null, bd = 1e9;
-  for (const sg of ware.segs) for (const it of sg.items){
+  // first the name tags and frames on screen: tapping anywhere on one picks that thing
+  const inB = (b) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3];
+  for (const h of WARE_HITS){ if (h.it.picked) continue; if (inB(h.tag) || inB(h.box)){ if (h.d < bd){ bd = h.d; best = h.it; } } }
+  if (!best) for (const sg of ware.segs) for (const it of sg.items){
     if (it.picked) continue;
-    const q = camSpace(it.c); if (q[2] < .5 || q[2] > 8) continue;
-    const sx = W/2 + q[0]/q[2]*cam.F, sy = H/2 - q[1]/q[2]*cam.F, r = Math.max(22, it.r/q[2]*cam.F*1.15);
+    const q = camSpace(it.c); if (q[2] < .5 || q[2] > REACH) continue;
+    const sx = W/2 + q[0]/q[2]*cam.F, sy = H/2 - q[1]/q[2]*cam.F, r = Math.max(34, it.r/q[2]*cam.F*1.3);
     const d = Math.hypot(sx - x, sy - y);
     if (d < r && q[2] < bd){ bd = q[2]; best = it; }
   }
@@ -4415,7 +4448,47 @@ $('resetYes').addEventListener('click', () => { const bv = S.bgmVol, sv = S.sfxV
 }
 { let ov = 41206.38; const tick = () => { const t = $('title'); if (!t || !t.classList.contains('show')) return; ov += (Math.random() - .48)*7.3; ov = clamp(ov, 41020, 41480); const el = $('outsideVal'); if (el) el.textContent = ov.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}); };
   if (typeof setInterval === 'function') setInterval(tick, 140); }
-$('title').addEventListener('pointerdown', () => { BGM.start(); show('title', false); beep(660, .08, 'triangle', .05); beginOpening(); });
+/* the title starts the game on release; holding it for 1.5 s opens the minigame check list instead (not shown anywhere on screen) */
+{ let holdT = null, held = false;
+  $('title').addEventListener('pointerdown', () => { held = false; clearTimeout(holdT); holdT = setTimeout(() => { held = true; holdT = null; openMgPick(); }, 1500); });
+  $('title').addEventListener('pointerup', () => { if (held || !holdT){ held = false; return; } clearTimeout(holdT); holdT = null; BGM.start(); show('title', false); beep(660, .08, 'triangle', .05); beginOpening(); });
+  $('title').addEventListener('pointercancel', () => { clearTimeout(holdT); holdT = null; }); }
+/* minigame check mode: pick any CHARGE and play it straight away; nothing is saved, the story is skipped */
+function openMgPick(){
+  MG = true; S.introSeen = 1; S.tutDone = 1; S.flyerOn = 1; show('title', false); try{ BGM.start(); }catch(e){}
+  let ov = $('mgPick');
+  if (!ov){ ov = document.createElement('div'); ov.className = 'ov mg-pick'; ov.id = 'mgPick'; document.body.appendChild(ov); }
+  ov.innerHTML = '<div class="mg-box"><div class="mg-head">MINIGAME CHECK<span class="ja">ミニゲームだけで遊ぶ（確認用・本編には保存されません。記録はこの端末に残ります）</span></div><div class="mg-list"></div></div>';
+  const list = ov.querySelector('.mg-list'), R = mgRec(), f = v => v == null ? '—' : fmtS(v);
+  JOBS.forEach((j, i) => { const b = document.createElement('button'); b.className = 'mg-item'; const r = R[j.id] || {}, [dn, dx] = mgDesign(j);
+    b.innerHTML = '<span class="mg-no">' + String(i + 1).padStart(2, '0') + '</span><span class="mg-en">' + j.en + '<span class="ja">' + j.ja + '</span></span>'
+      + '<span class="mg-nums"><span>GUIDE<i>目安</i><b>' + fmtS(dn) + '〜' + fmtS(dx) + '</b></span><span>FIRST<i>初回</i><b>' + f(r.first) + '</b></span><span>LAST<i>直近</i><b>' + f(r.last) + '</b></span><span>BEST<i>最高</i><b class="hi">' + f(r.best) + '</b></span><span>PLAYS<i>回数</i><b>' + (r.n || 0) + '</b></span></span>';
+    b.addEventListener('click', () => { show('mgPick', false); beep(660, .06, 'triangle', .04); startShift(j); }); list.appendChild(b); });
+  const row = document.createElement('div'); row.className = 'mg-foot';
+  row.innerHTML = '<button class="mg-copy" id="mgCopy">COPY RECORDS<span class="ja">記録をコピー</span></button><button class="mg-copy ghost" id="mgClear">CLEAR<span class="ja">記録を消す</span></button>';
+  ov.querySelector('.mg-box').appendChild(row);
+  $('mgCopy').addEventListener('click', () => { const t = mgText(); const done = () => { $('mgCopy').innerHTML = 'COPIED<span class="ja">コピーしました</span>'; };
+    try{ navigator.clipboard.writeText(t).then(done, () => { mgCopyOld(t); done(); }); }catch(e){ mgCopyOld(t); done(); } });
+  $('mgClear').addEventListener('click', () => { if (!$('mgClear').dataset.sure){ $('mgClear').dataset.sure = 1; $('mgClear').innerHTML = 'TAP AGAIN<span class="ja">もう一度押すと消えます</span>'; return; } try{ localStorage.removeItem(KEY + '_mg'); }catch(e){} openMgPick(); });
+  show('mgPick', true);
+}
+/* the minigame check records stay on this device, apart from the game's save */
+const fmtS = v => (v < 10 ? v.toFixed(4) : v.toFixed(2));
+function mgRec(){ try{ return JSON.parse(localStorage.getItem(KEY + '_mg') || '{}') || {}; }catch(e){ return {}; } }
+function mgNote(job, made){ const R = mgRec(), r = R[job.id] || {}; if (r.first == null) r.first = made; r.last = made; r.best = Math.max(r.best || 0, made); r.n = (r.n || 0) + 1; R[job.id] = r; try{ localStorage.setItem(KEY + '_mg', JSON.stringify(R)); }catch(e){} }
+function mgDesign(j){
+  // what the first level of this CHARGE gives at its usual pace: with a miss every fourth try, and with no misses
+  const H = JOB_HITS[j.id] || 12, tm = tierMult(j); let mx = 0, nm = 0, c = 0;
+  for (let k=1;k<=H;k++) mx += BASE*comboMult(j, k)*tm*12/H;
+  for (let k=0;k<H;k++){ if (k > 0 && k % 3 === 0) c = 0; c++; nm += BASE*comboMult(j, c)*tm*12/H; }
+  return [nm, mx];
+}
+function mgText(){ const R = mgRec();
+  return ['.CO2 MINIGAME RECORDS / ミニゲームの記録（酸素の秒数）', 'no. game | guide 目安 | first 初回 | last 直近 | best 最高 | plays 回数']
+    .concat(JOBS.map((j, i) => { const r = R[j.id] || {}, [dn, dx] = mgDesign(j), f = v => v == null ? '-' : fmtS(v);
+      return String(i + 1).padStart(2, '0') + ' ' + j.en + '（' + j.ja + '） | ' + fmtS(dn) + '〜' + fmtS(dx) + ' | ' + f(r.first) + ' | ' + f(r.last) + ' | ' + f(r.best) + ' | ' + (r.n || 0); })).join('\n'); }
+function mgCopyOld(t){ try{ const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }catch(e){} }
+if (typeof location !== 'undefined' && /minigame/i.test((location.search || '') + (location.hash || ''))) setTimeout(openMgPick, 0);
 for (const b of document.querySelectorAll ? document.querySelectorAll('#opPick button') : []){
   b.addEventListener('pointerdown', e => { e.stopPropagation(); S.introMode = b.dataset.op; S.introSeen = 0; S.flyerOn = 0; save(); show('title', false); beep(660, .08, 'triangle', .05); buildRoomBase(); roomDirty = true; beginOpening(); });
 }
@@ -4743,7 +4816,7 @@ function start(d){
 try{ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => CRISP.clear()); }catch(e){}
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data || null);
-if (window.__CO2_TEST) window.__CO2 = { get roomBase(){ return roomBase; }, facesOf, col, lumRoom, newell, norm, applyTheme, setFrame, FV, get S(){ return S; }, shuffleRoom, opTest:{ dark(v){ roomDark = v; }, sayk(k){ opSay(k); }, tv(z, pw, i, pt, lt){ camZoom = z; tvPow = pw; newsIdx = i; tvPT = pt; tvLT = lt == null ? 1 : lt; }, fly(t){ flyerAnim = t == null ? null : {t}; }, say(k, age){ opMsg = { l:OP_LINES[k], t0:TNOW - (age || 0) }; } }, JOBS, ITEMS, genSeg, startShift, tickShift, finishShift, closeShift, enterWarehouse, tickWare, grab, endRun, showResult, closeResult, renderRoom, renderWare, rebuildRoom, cam, get ware(){ return ware; }, get shift(){ return shift; }, setRun, frame };
+if (window.__CO2_TEST) window.__CO2 = { openMgPick, mgText, get MG(){ return MG; }, get roomBase(){ return roomBase; }, facesOf, col, lumRoom, newell, norm, applyTheme, setFrame, FV, get S(){ return S; }, shuffleRoom, opTest:{ dark(v){ roomDark = v; }, sayk(k){ opSay(k); }, tv(z, pw, i, pt, lt){ camZoom = z; tvPow = pw; newsIdx = i; tvPT = pt; tvLT = lt == null ? 1 : lt; }, fly(t){ flyerAnim = t == null ? null : {t}; }, say(k, age){ opMsg = { l:OP_LINES[k], t0:TNOW - (age || 0) }; } }, JOBS, ITEMS, genSeg, startShift, tickShift, finishShift, closeShift, enterWarehouse, tickWare, grab, endRun, showResult, closeResult, renderRoom, renderWare, rebuildRoom, cam, get ware(){ return ware; }, get shift(){ return shift; }, setRun, frame };
 }
 </script>
 <div id="crt" aria-hidden="true"><div class="crt-roll"></div></div>
