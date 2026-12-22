@@ -413,18 +413,18 @@ body.thO #crt{z-index:5}
 
 /* ---------- the top status, packed: small windows fitted edge to edge with one shared line ---------- */
 body.thO .hud{padding:8px 10px 0}
-body.thO .hud-in.th-pack{padding:0;border:1px solid var(--cr-line);box-shadow:none;background:var(--cr-line);display:grid;gap:1px;max-width:440px}
-body.thO .th-pack > div{display:flex;gap:1px;background:var(--cr-line);min-width:0}
-body.thO .th-pack > div > *{background:var(--k)}
+body.thO .hud-in.th-pack{padding:0;border:none;box-shadow:none;background:transparent;display:grid;gap:3px;max-width:440px}
+body.thO .th-pack > div{display:flex;gap:3px;background:transparent;min-width:0}
+body.thO .th-pack > div > *{background:var(--k);border:1px solid var(--cr-line)}
 body.thO .th-top{align-items:stretch}
 body.thO .th-top .brand{position:static;display:flex;align-items:center;padding:2px 7px;background:var(--cr);color:var(--k);font-size:12px;flex:none}
 body.thO .th-top .place{flex:1;display:flex;align-items:center;padding:2px 7px;font-size:10px;order:0;flex-basis:auto}
-body.thO .th-top .icon-btn{width:30px;height:auto;min-height:24px;border:none;flex:none}
-body.thO .th-keys{flex-wrap:wrap}
+body.thO .th-top .icon-btn{width:30px;height:auto;min-height:24px;border:1px solid var(--cr-line);flex:none}
+body.thO .th-keys{flex-wrap:wrap;row-gap:3px}
 body.thO .th-keys > *{flex:1 1 auto}
-body.thO .th-keys .pal-btn{border:none;min-height:26px;padding:2px 5px;font-size:10px;white-space:nowrap}
+body.thO .th-keys .pal-btn{border:1px solid var(--cr-line);min-height:26px;padding:2px 5px;font-size:10px;white-space:nowrap}
 body.thO .th-keys .pal-btn .ja{font-size:9px}
-body.thO .th-keys .chips{margin:0;display:flex;gap:0}
+body.thO .th-keys .chips{margin:0;display:flex;gap:0;padding:0}
 body.thO .th-keys .chip.binder-btn{border:none;width:100%;height:100%;min-height:26px;padding:2px 6px;font-size:10px;white-space:nowrap;background:var(--cr);color:var(--k)}
 body.thO .th-keys .chip.binder-btn .ja{font-size:9px;margin-left:3px}
 body.thO .th-keys .binder-btn .bn-n{margin-left:6px}
@@ -436,7 +436,7 @@ body.thO .th-o2 .o2-val{line-height:0}
 body.thO .th-dial{flex:none;width:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 0 3px;font-size:9px;color:var(--cr-dim);text-align:center;line-height:1.05}
 body.thO .th-dial canvas{width:44px;height:44px;display:block}
 body.thO .th-dial .ja{display:block;font-size:8px}
-body.thO .th-stats{margin:0;gap:1px;font-size:10px}
+body.thO .th-stats{margin:0;gap:3px;font-size:10px}
 body.thO .th-stats > span{flex:1;padding:3px 7px;display:flex;align-items:baseline;gap:4px;white-space:nowrap}
 body.thO .th-stats .ja{font-size:9px}
 body.thO .th-stats b{margin-left:auto;font-size:11px}
@@ -1377,7 +1377,7 @@ const GREY = [];
 const MAT_IX = { w:1, g:2, o:3, k:4, e:5, d:6, f:7, p:8, c:9, v:10, b:11, y:12 };
 /* red = brightness, green = which material (so the multi-colour mode knows what colour to dot with) */
 /* every material has a natural colour; a face is that colour times its light */
-const MATRGB = { w:[226,222,212], g:[138,142,148], o:[232,104,44], k:[52,52,58], e:[255,244,214], d:[226,218,204], f:[146,98,62], p:[240,236,226], c:[176,52,46], v:[88,150,70], b:[70,118,180], y:[228,178,56], ce:[214,210,200], cn:[120,118,114], cw:[150,148,142], bl:[122,122,122], wsg:[214,224,210], wtl:[208,222,232], wwd:[222,208,186], wdm:[238,218,214], fck:[214,214,210], yl:[250,212,20], tq:[46,190,184], rd:[226,52,48], pk:[242,124,162], fcp:[214,204,186], ftt:[206,206,176], fw:[222,210,190], wpl:[238,236,230], fpq:[204,176,140], wnv:[204,208,218], wgr:[220,230,222], wbr:[236,230,218], nr:[255,72,60], nc:[90,236,230], ny:[255,214,90], np:[255,120,190] };
+const MATRGB = { w:[226,222,212], g:[138,142,148], o:[232,104,44], k:[52,52,58], e:[255,244,214], d:[226,218,204], f:[146,98,62], p:[240,236,226], c:[176,52,46], v:[88,150,70], b:[70,118,180], y:[228,178,56], ce:[214,210,200], cn:[120,118,114], cw:[150,148,142], cwb:[150,148,142], bl:[122,122,122], wsg:[214,224,210], wtl:[208,222,232], wwd:[222,208,186], wdm:[238,218,214], fck:[214,214,210], yl:[250,212,20], tq:[46,190,184], rd:[226,52,48], pk:[242,124,162], fcp:[214,204,186], ftt:[206,206,176], fw:[222,210,190], wpl:[238,236,230], fpq:[204,176,140], wnv:[204,208,218], wgr:[220,230,222], wbr:[236,230,218], nr:[255,72,60], nc:[90,236,230], ny:[255,214,90], np:[255,120,190] };
 const COLC = new Map();
 const shadeRGB = (rgb, l) => { const f = Math.max(0, Math.min(1.3, l)); return [Math.min(255, Math.round(rgb[0]*f)), Math.min(255, Math.round(rgb[1]*f)), Math.min(255, Math.round(rgb[2]*f))]; };
 const col = (l, c) => { const q = Math.round(clamp(l, 0, 1.3)*120), key = c + q; let v = COLC.get(key); if (!v){ const r = shadeRGB(MATRGB[c] || [200,200,200], q/120); v = 'rgb(' + r[0] + ',' + r[1] + ',' + r[2] + ')'; COLC.set(key, v); } return v; };
@@ -1389,12 +1389,13 @@ const hex32 = h => (0xFF000000 | (parseInt(h.slice(5,7),16) << 16) | (parseInt(h
 const PAL_MULTI = ['#ff3d00','#ece6da','#8d9196','#f0692c','#34343a','#fff6dc','#cdbfa6','#9a6640','#f6f3ec','#b23a33','#5f9c4c','#4b7dbb','#e6b43c'].map(hex32);
 const PAL_TWO = PAL_MULTI.map(() => OR32);
 /* material: [albedo, emissive] */
-const MAT = { w:[1,0], g:[1,0], o:[1,.05], k:[1,0], e:[0,1], d:[1,0], f:[1,0], p:[1,.05], c:[1,0], v:[1,0], b:[1,0], y:[1,0], ce:[1,.22], cn:[1,0], cw:[1,0], bl:[1,0], wsg:[1,0], wtl:[1,0], wwd:[1,0], wdm:[1,0], yl:[1,0], tq:[1,0], rd:[1,0], pk:[1,.04], fck:[1,0], fcp:[1,0], ftt:[1,0], fw:[1,0], wpl:[1,0], fpq:[1,0], wnv:[1,0], wgr:[1,0], wbr:[1,0], nr:[0,1.05], nc:[0,1.05], ny:[0,1.05], np:[0,1.05] };
+const MAT = { w:[1,0], g:[1,0], o:[1,.05], k:[1,0], e:[0,1], d:[1,0], f:[1,0], p:[1,.05], c:[1,0], v:[1,0], b:[1,0], y:[1,0], ce:[1,.22], cn:[1,0], cw:[1,0], cwb:[1,0], bl:[1,0], wsg:[1,0], wtl:[1,0], wwd:[1,0], wdm:[1,0], yl:[1,0], tq:[1,0], rd:[1,0], pk:[1,.04], fck:[1,0], fcp:[1,0], ftt:[1,0], fw:[1,0], wpl:[1,0], fpq:[1,0], wnv:[1,0], wgr:[1,0], wbr:[1,0], nr:[0,1.05], nc:[0,1.05], ny:[0,1.05], np:[0,1.05] };
 // the narrow chamfers on edges: the same colour, catching a little more light
 for (const k of Object.keys(MAT)){ MAT[k + '^'] = [MAT[k][0]*1.42, MAT[k][1]]; if (MATRGB[k]) MATRGB[k + '^'] = MATRGB[k]; }
 const LK = norm([.35, .8, -.9]);     // sunlight comes in through the window (towards the light)
 const LF = norm([1, .6, 1]);         // weak fill from the camera side
 const lumRoom = (n, c) => { const m = MAT[c]; return m[0]*(.3 + .34*Math.max(0, dot(n, LK)) + .26*Math.max(0, dot(n, LF))) + m[1]; };   // always overcast outside: a dim room
+const lumWall = (n, c) => lumRoom(n, c)*1.4 + .07;   // the walls catch more of the grey daylight than the floor and ceiling: pale walls, dark room
 const lumWare = (n, c) => { const m = MAT[c]; return m[0]*(.36 + .5*Math.max(0, n[1]) + .36*Math.abs(n[0]) + .22*Math.max(0, n[2])) + m[1]; };
 function fin(faces, layer, lit){
   lit = lit || lumRoom;
@@ -1749,15 +1750,15 @@ const motes = []; for (let i=0;i<54;i++) motes.push({ u:Math.random(), v:Math.ra
 
 function buildRoomBase(){ const d0 = DETAIL; DETAIL = 1; try { return buildRoomBase0(); } finally { DETAIL = d0; } }
 function buildRoomBase0(){
-  const f = [], L0 = g => f.push(...fin(splitQuads(g, 1.0),0)), L1 = g => f.push(...fin(splitQuads(g, 1.0),1)), L2 = g => f.push(...fin(g,2));
+  const f = [], L0 = g => f.push(...fin(splitQuads(g, 1.0),0)), L1 = g => f.push(...fin(splitQuads(g, 1.0),1)), L2 = g => f.push(...fin(g,2)), LW = g => f.push(...fin(splitQuads(g, 1.0),0,lumWall));
   const wallM = decoPick('wall')[1], floorM = decoPick('floor')[1], ceilM = hasFix('fx_ceil') || wallM !== 'cw' ? 'ce' : 'cn';
   L0(B(-3.62,-.25,-3.62,3.62,0,3.62,floorM));
   // back wall with a window hole
-  L0(B(-3.62,0,-3.62,WIN.x0,3.2,-3.5,wallM)); L0(B(WIN.x1,0,-3.62,3.62,3.2,-3.5,wallM));
-  L0(B(WIN.x0,0,-3.62,WIN.x1,WIN.y0,-3.5,wallM)); L0(B(WIN.x0,WIN.y1,-3.62,WIN.x1,3.2,-3.5,wallM));
+  LW(B(-3.62,0,-3.62,WIN.x0,3.2,-3.5,wallM)); LW(B(WIN.x1,0,-3.62,3.62,3.2,-3.5,wallM));
+  LW(B(WIN.x0,0,-3.62,WIN.x1,WIN.y0,-3.5,wallM)); LW(B(WIN.x0,WIN.y1,-3.62,WIN.x1,3.2,-3.5,wallM));
   L0(B(WIN.x0,WIN.y0,-3.7,WIN.x1,WIN.y1,-3.62,'e'));
-  L0(B(-3.62,0,-3.5,-3.5,3.2,3.62,wallM));
-  L0(B(3.5,0,-3.62,3.62,3.2,3.62,wallM));
+  LW(B(-3.62,0,-3.5,-3.5,3.2,3.62,wallM));
+  LW(B(3.5,0,-3.62,3.62,3.2,3.62,wallM));
   L0(B(-3.62,3.2,-3.62,3.62,3.34,3.62,ceilM));
   if (hasFix('fx_ceil')){
     for (let x=-2.4; x<3.5; x+=1.2) L1(B(x-.012,3.185,-3.5,x+.012,3.2,3.5,'k'));
@@ -1803,7 +1804,7 @@ function buildRoomBase0(){
   // outside, far off in the grey air: the tops of a few buildings, so the window reads as a view out
   { const sky = [[.0,.42,.32],[.3,.5,.55],[.62,.36,.22],[.9,.58,.4],[1.3,.44,.3],[1.62,.5,.6],[1.95,.4,.25]];
     for (const [dx, w, h] of sky){ const x0 = WIN.x0 + dx, x1 = Math.min(WIN.x1, x0 + w*.9); if (x1 <= x0) continue;
-      L2([{p:[[x0, WIN.y0, -3.615], [x1, WIN.y0, -3.615], [x1, WIN.y0 + h, -3.615], [x0, WIN.y0 + h, -3.615]], c:'cw'}]); } }
+      L2([{p:[[x0, WIN.y0, -3.615], [x1, WIN.y0, -3.615], [x1, WIN.y0 + h, -3.615], [x0, WIN.y0 + h, -3.615]], c:'cwb'}]); } }
   if (hasFix('fx_curtain')) for (let y=WIN.y1-.1; y>WIN.y1-.66; y-=.09) L2(B(WIN.x0,y-.025,-3.58,WIN.x1,y,-3.54,'k'));
   else if (wallM === 'cw') for (let x=WIN.x0+.18; x<WIN.x1-.1; x+=.24) L2(P(x,-3.47,.022,.022,WIN.y0,WIN.y1,6,'g'));
   if (S.introSeen || S.flyerOn){
@@ -2781,7 +2782,7 @@ function genSeg0(k){
   if (k === -1){
     // outside the store: a grey street, the front wall with its open doorway and a faded sign
     faces.push(...fin(B(-7,-.02,.25,7,0,10,'cn'),0,W2).filter(f => f.n[1] > .5));
-    faces.push(...fin(B(-7,0,.05,-1.4,4.4,.25,'cw'),1,W2), ...fin(B(1.4,0,.05,7,4.4,.25,'cw'),1,W2), ...fin(B(-1.4,3.5,.05,1.4,4.4,.25,'cw'),1,W2));
+    faces.push(...fin(B(-7,0,.05,-1.4,4.4,.25,'cwb'),1,W2), ...fin(B(1.4,0,.05,7,4.4,.25,'cwb'),1,W2), ...fin(B(-1.4,3.5,.05,1.4,4.4,.25,'cwb'),1,W2));
     faces.push(...fin(B(-1.25,3.6,.25,1.25,4.15,.3,'o'),1,W2), ...fin(B(-1.1,3.7,.3,-.2,4.05,.32,'w'),1,W2), ...fin(B(.0,3.72,.3,.9,3.85,.32,'w'),1,W2), ...fin(B(.0,3.9,.3,.6,4.02,.32,'w'),1,W2));
     faces.push(...fin(B(-1.5,0,.25,-1.4,3.5,.35,'k'),1,W2), ...fin(B(1.4,0,.25,1.5,3.5,.35,'k'),1,W2));
     for (const x of [-4.5, 3.6]) faces.push(...fin(B(x,1.2,.25,x+1.3,2.6,.3,'e'),1,W2), ...fin(B(x+.05,1.25,.3,x+1.25,1.6,.32,'v'),1,W2));
@@ -4676,7 +4677,7 @@ function flyerFaces(t){
   const e = 1 - Math.pow(1 - k, 2.2), far = 1 - e;
   const x = stick[0] + far*2.9, y = stick[1] + far*.75 + Math.sin(k*8)*.18*far, z = stick[2] - far*.018;
   const spin = far*Math.sin(k*10)*1.05, tilt = .18 + far*Math.sin(k*7)*.9 + far*1.2, slap = k > .9 ? Math.sin((k - .9)/.1*Math.PI)*.012 : 0;
-  const haze = k < .86, HZ = { w:'cw', v:'cn', k:'cn', y:'cw' };
+  const haze = k < .86, HZ = { w:'cwb', v:'cn', k:'cn', y:'cwb' };
   const faces = tf(Z(B(-.2,-.28,0,.2,.28,.005,'w'),B(-.17,.12,.005,.17,.22,.009,'v'),B(-.17,-.02,.005,.1,.04,.009,'k'),B(-.17,-.12,.005,.04,-.08,.009,'k'),B(-.17,-.22,.005,.17,-.17,.009,'y')),
     p => { const cs = Math.cos(spin), sn = Math.sin(spin), px = p[0]*cs, pz = (p[0]*sn + p[2])*.12; return [px*Math.cos(tilt) - p[1]*Math.sin(tilt) + x, px*Math.sin(tilt) + p[1]*Math.cos(tilt) + y, pz + z + slap]; });
   const out = [];
