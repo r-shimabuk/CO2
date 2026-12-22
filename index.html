@@ -4523,8 +4523,8 @@ const OP_LINES = {
   tap:['TAP THE FLYER ON THE WINDOW', '窓のチラシをタップ', 0],
   how1:['THIS GAME 1/4 - MAKE EXTRA OXYGEN WITH THE GENERATOR.', '酸素生成機で余分な酸素を作る', 3],
   how2:['THIS GAME 2/4 - FILL TANKS WITH THAT OXYGEN.', '作った酸素をボンベに詰める', 3],
-  how3:['THIS GAME 3/4 - GO TO EVERGREEN TO FIND PLANTS.', 'エバーグリーンへ植物を探しに行く', 3],
-  how4:['THIS GAME 4/4 - BRING BACK ANYTHING USEFUL, TOO.', '役立ちそうな物も持ち帰る', 3],
+  how3:['THIS GAME 3/4 - GO TO EVERGREEN. FIND MANUALS FOR BETTER WAYS TO MAKE OXYGEN.', 'エバーグリーンで手順書を探し、効率のいい酸素の作り方を覚える', 3],
+  how4:['THIS GAME 4/4 - SOMEWHERE DEEP INSIDE, A REAL PLANT MAY STILL REMAIN.', '奥のどこかに、本物の植物が残っているかもしれない', 3],
   jiri:['ME> AT THIS RATE... I WILL NOT LAST LONG.', 'このままだとジリ貧だな…', 1],
   plant3:['ME> IF THERE ARE PLANTS... COULD I MAKE OXYGEN?', '植物が残っていれば、酸素が作れるんじゃないか…？', 1],
   huh:['ME> HUH...?', 'あれ…？', 1],
@@ -4613,8 +4613,8 @@ function tickTut(dt){
 const HOW = [
   ['MAKE EXTRA OXYGEN WITH THE GENERATOR.', '酸素生成機で余分な酸素を作る'],
   ['FILL TANKS WITH THAT OXYGEN.', '作った酸素をボンベに詰める'],
-  ['GO TO EVERGREEN TO FIND PLANTS.', 'エバーグリーンへ植物を探しに行く'],
-  ['BRING BACK ANYTHING USEFUL, TOO.', '役立ちそうな物も持ち帰る'] ];
+  ['GO TO EVERGREEN. FIND MANUALS FOR BETTER WAYS TO MAKE OXYGEN.', 'エバーグリーンで手順書を探し、効率のいい酸素の作り方を覚える'],
+  ['SOMEWHERE DEEP INSIDE, A REAL PLANT MAY STILL REMAIN.', '奥のどこかに、本物の植物が残っているかもしれない'] ];
 let howI = 0;
 function howShow(){ const [en, ja] = HOW[howI]; $('howN').textContent = (howI + 1) + '/' + HOW.length; const l = $('howLead'); l.textContent = en; const j = document.createElement('span'); j.className = 'ja'; j.textContent = ja; l.appendChild(j);
   $('howOk').innerHTML = howI < HOW.length - 1 ? 'NEXT<span class="ja">次へ</span>' : 'START<span class="ja">はじめる</span>'; }
