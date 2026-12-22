@@ -876,7 +876,7 @@ ITEMS.push({id:'giantplant', en:'The giant houseplant', ja:'巨大な観葉植�
   for (let i=0;i<14;i++){ const a = i/14*Math.PI*2 + (i%2)*.3, r = .35 + (i%3)*.22, y = 1.1 + (i%4)*.32, x = Math.cos(a)*r, z = Math.sin(a)*r;
     f.push(...tf(B(-.09,-.36,-.02,.09,.36,.02,'v'), p => { const c = Math.cos(a), sn = Math.sin(a), tilt = .7; const yy = p[1]*Math.cos(tilt), out = p[1]*Math.sin(tilt) + .25; return [x + c*out + -sn*p[0], y + yy, z + sn*out + c*p[0]]; })); }
   f.push(...Ba(0,2.05,0,.42,'v',8,5)); return f; }});
-const GIANT_K = 30;   // about 72 m in
+const GIANT_K = 97;   // about 235 m in: 90 s of walking at the steady pace (it can be picked from 8 m, about 87 s in)
 ITEMS.push({id:'ticket', en:'Shuffle ticket', ja:'模様替えチケット', cat:'ticket', h:.2, fx:['Use it to move everything in your room','部屋の物を全部入れ替えられる'],
   b:()=>Z(B(-.22,0,-.02,.22,.2,.02,'y'),B(-.2,.02,.02,.2,.18,.025,'o'),B(-.14,.07,.025,.14,.13,.03,'w'))});
 /* things that move a little on their own: live(t) gives the moving parts, in the item's own space */
@@ -3284,7 +3284,8 @@ function fvDraw(objs){
 }
 /* roguelike tag over a projected point */
 function fvTag(x, y, txt, hot){
-  const tc = txt === 'O2' ? TC.cyan : txt === 'CO2' ? TC.orange : txt === 'SEAL' ? TC.green : TC.yellow;
+  // green means aim, take or press: in the dark status look every filled tag is green; outlined tags are only information
+  const tc = hot && THEME.vivid ? '#45d65a' : txt === 'O2' ? TC.cyan : txt === 'CO2' ? TC.orange : txt === 'SEAL' ? TC.green : TC.yellow;
   const c = FV.ctx, d = Math.max(1, Math.round(1.5*DPR)), w = pxW(txt)*d + d*4, h = d*11;
   const X = Math.round(x*DPR - w/2), Y = Math.round((y - 14)*DPR);
   c.save(); c.setTransform(1,0,0,1,0,0); c.fillStyle = hot ? tc : DARK; c.fillRect(X, Y, w, h);
@@ -3550,49 +3551,55 @@ JOBS.push({
 });
 JOBS.push({
   id:'sort', en:'Filter sort', ja:'フィルター仕分け',
-  desc:['Clean filters go LEFT, dirty ones go RIGHT.','きれいなフィルターは左、汚れたものは右へ'],
+  desc:['Three kinds now. Clean filters go LEFT, sooty black ones go to the MIDDLE, oily brown ones go RIGHT.','3種類に仕分け。きれいなフィルターは左、黒いすす汚れは真ん中、茶色い油汚れは右へ'],
   time:10,
   start(api){
     const f = api.field; f.innerHTML = ''; fvMount(f);
     fvCam([0, 3.4, 7.6], [0, 0, -.6], 50);
+    // the kinds of filter, each with its own colour and its own bin: -1 left, 0 middle, 1 right
+    const KINDS = [{ k:'clean', c:'w', bin:-1, en:'CLEAN', ja:'きれい' }, { k:'soot', c:'k', bin:0, en:'SOOT', ja:'すす' }, { k:'oil', c:'f', bin:1, en:'OIL', ja:'油' }];
     const belt = [{ f:B(-1,-.3,-9,1,0,2,'k'), p:[0,0,0], L:-1 }];
     for (const x of [-1.15, 1.15]) belt.push({ f:B(-.12,-.3,-9,.12,.25,2,'y'), p:[x,0,0], L:-1 });
-    belt.push({ f:Z(B(-1.4,-1.2,-.8,1.4,.6,.8,'b'), B(-1.2,.5,-.6,1.2,.62,.6,'k')), p:[-2.5,-.6,1.2] }, { f:Z(B(-1.4,-1.2,-.8,1.4,.6,.8,'o'), B(-1.2,.5,-.6,1.2,.62,.6,'k')), p:[2.5,-.6,1.2] });
+    const BIN = c => Z(B(-1.1,-1.2,-.8,1.1,.6,.8,c), B(-.95,.5,-.6,.95,.62,.6,'k'));
+    belt.push({ f:BIN('w'), p:[-2.55,-.6,1.2] }, { f:BIN('cn'), p:[0,-1.9,2.9] }, { f:BIN('f'), p:[2.55,-.6,1.2] });
     const CART = Z(P(0,0,.42,.42,-.5,.5,12,'w'), P(0,0,.44,.44,.5,.62,12,'k'), P(0,0,.44,.44,-.62,-.5,12,'k'));
+    const SOOTC = Z(P(0,0,.42,.42,-.5,.5,12,'k'), P(0,0,.44,.44,.5,.62,12,'g'), P(0,0,.44,.44,-.62,-.5,12,'g'));
+    const OILC = Z(P(0,0,.42,.42,-.5,.5,12,'f'), P(0,0,.44,.44,.5,.62,12,'k'), P(0,0,.44,.44,-.62,-.5,12,'k'), Ba0(.2,.2,.42,.1,'o',6,3), Ba0(-.15,-.2,.42,.08,'o',6,3));
+    const LOOK = { clean:CART, soot:SOOTC, oil:OILC };
     const items = [], bits = []; let t = 0, next = .2, stripe = 0;
-    const add = () => items.push({ dirty:Math.random() < .5, z:-8.5, side:0, x:0, y:.5, done:false });
-    const front = () => items.find(it => !it.side && it.z > -2.2);
+    const add = () => items.push({ kind:KINDS[Math.floor(Math.random()*3)], z:-8.5, side:null, x:0, y:.5, done:false });
+    const front = () => items.find(it => it.side == null && it.z > -2.2);
     const send = dir => {
       const it = front(); if (!it){ return; }
       it.side = dir; const q = fvP([0, .6, it.z]);
-      if ((dir < 0) === !it.dirty){ api.hit(q[0], q[1]); burst(bits, [0, .6, it.z], it.dirty ? 'f' : 'c', 8); } else api.miss(q[0], q[1], 'Wrong bin');
+      if (dir === it.kind.bin){ api.hit(q[0], q[1]); burst(bits, [0, .6, it.z], it.kind.c, 8); } else api.miss(q[0], q[1], 'WRONG BIN / ちがう箱');
     };
-    api.onLeft = () => send(-1); api.onRight = () => send(1);
+    api.onLeft = () => send(-1); api.onMid = () => send(0); api.onRight = () => send(1);
     return {
       tick(dt){
         fvSize(); t += dt; next -= dt; stripe = (stripe + dt*2.2) % 1;
-        if (next <= 0){ add(); next = Math.max(.55, 1.0 - t*.03); }
-        const sp = 3.2 + t*.12;
+        if (next <= 0){ add(); next = Math.max(.6, 1.05 - t*.03); }
+        const sp = 3.0 + t*.11;
         for (const it of items){
-          if (it.side){ it.x += it.side*dt*9; it.y -= dt*2; if (Math.abs(it.x) > 2.5) it.done = true; continue; }
+          if (it.side != null){ if (it.side) { it.x += it.side*dt*9; it.y -= dt*2; } else { it.z += dt*7; it.y -= dt*5; } if (Math.abs(it.x) > 2.5 || it.y < -2) it.done = true; continue; }
           it.z += sp*dt; if (it.z > 1.6){ it.done = true; const q = fvP([0,.6,1.6]); api.miss(q[0], q[1], 'Missed'); }
         }
         for (let i=items.length-1;i>=0;i--) if (items[i].done) items.splice(i,1);
         stepBits(bits, dt);
         const objs = belt.slice();
         for (let z = -9 + stripe*1.2; z < 2; z += 1.2) objs.push({ f:B(-.95,0,-.05,.95,.02,.05,'g'), p:[0,0,z], L:-1 });
-        for (const it of items) objs.push({ f:CART, p:[it.x, it.y, it.z], c:null, rx:Math.PI/2, ry:0, s:1, l:0, ...(it.dirty ? { c:'f' } : {}) });
+        for (const it of items) objs.push({ f:LOOK[it.kind.k], p:[it.x, it.y, it.z], rx:Math.PI/2, ry:0, s:1, l:0 });
         objs.push({ f:B(-1.1,0,-.06,1.1,.04,.06,'e'), p:[0, .02, -1.6], L:-1 });
         fvDraw(objs.concat(bits));
-        const it = front(); if (it){ const q = fvP([0, 1.2, it.z]); fvTag(q[0], q[1], it.dirty ? 'DIRTY' : 'CLEAN', true); }
-        const ql = fvP([-2.3, .9, 1.2]), qr = fvP([2.3, .9, 1.2]); fvTag(ql[0], ql[1], 'CLEAN', false); fvTag(qr[0], qr[1], 'DIRTY', false);
+        const it = front(); if (it){ const q = fvP([0, 1.2, it.z]); fvTag(q[0], q[1], it.kind.en, true); }
+        const ql = fvP([-2.4, .9, 1.2]), qm = fvP([0, -.7, 2.6]), qr = fvP([2.4, .9, 1.2]); fvTag(ql[0], ql[1], 'CLEAN', false); fvTag(qm[0], qm[1], 'SOOT', false); fvTag(qr[0], qr[1], 'OIL', false);
       },
-      end(){ api.onLeft = api.onRight = null; }
+      end(){ api.onLeft = api.onMid = api.onRight = null; }
     };
   },
   controls(c, api){
     c.innerHTML = '';
-    for (const [k, en, ja] of [['onLeft', '◀ CLEAN', 'きれい'], ['onRight', 'DIRTY ▶', '汚れ']]){
+    for (const [k, en, ja] of [['onLeft', '◀ CLEAN', 'きれい'], ['onMid', '▼ SOOT', 'すす'], ['onRight', 'OIL ▶', '油']]){
       const b = document.createElement('button'); b.className = 'big-btn'; b.innerHTML = en + '<span class="ja">' + ja + '</span>';
       b.addEventListener('pointerdown', e => { e.preventDefault(); if (api[k]) api[k](); });
       c.appendChild(b);
@@ -3644,180 +3651,201 @@ const fvWX = (sx, dist) => (sx - FV.W/2)/FV.F*dist;
 const fvWY = (sy, dist) => -(sy - FV.H/2)/FV.F*dist;
 JOBS.push({
   id:'crust', en:'Crust breaker', ja:'炭の殻割り',
-  desc:['Slide the scraper and bounce the pellet into the carbon crust on the filter.','スクレーパーを動かし、玉を跳ね返してフィルターの炭の殻を割る'],
+  desc:['A few carbon crusts are left, hidden behind steel. The green line shows where the pellet will bounce. Tap to shoot, use the walls to reach them. Clear them all for a bonus.','炭の殻がいくつか、鉄のかげに離れて残っている。緑の線が玉の跳ね返る道すじ。タップで打ち、壁の反射で狙う。全部割るとボーナス'],
   time:12,
   start(api){
+    // like picking up a split in bowling: few targets, far apart, reached by banking off the walls
     const f = api.field; f.innerHTML = ''; fvMount(f);
     const DIST = 9; fvCam([0, -1.2, DIST], [0, .1, 0], 50);
-    const XW = 2.5, YT = 3.1, YB = -3.4;
+    const XW = 2.5, YT = 3.1, YB = -3.4, R = .13, PY = YB + .45;
     const frame = [{ f:Z(B(-XW-.25,YB,-.4,-XW,YT+.25,.3,'g'), B(XW,YB,-.4,XW+.25,YT+.25,.3,'g'), B(-XW-.25,YT,-.4,XW+.25,YT+.25,.3,'g'), B(-XW,YB,-.6,XW,YT,-.4,'k')), p:[0,0,0], L:-1 }];
-    for (let i=0;i<9;i++) frame.push({ f:B(-XW,-.012,-.4,XW,.012,-.38,'g'), p:[0, YB + .9 + i*.75, 0], L:-1 });   // filter mesh lines
-    const BLOCK = Br(-.27,-.13,-.18,.27,.13,.18,'cn',.03), BLOCK2 = Br(-.27,-.13,-.18,.27,.13,.18,'f',.03);
-    const PAD = Z(Br(-.6,-.08,-.2,.6,.08,.2,'o',.04), B(-.08,-.5,-.06,.08,-.08,.06,'g'));
-    const BALL = Ba0(0,0,0,.13,'w',8,5);
-    let blocks = [], pad = 0, bx = 0, by = YB + .5, vx = 0, vy = 0, held = true, t = 0, padTo = 0;
+    for (let i=0;i<9;i++) frame.push({ f:B(-XW,-.012,-.4,XW,.012,-.38,'g'), p:[0, YB + .9 + i*.75, 0], L:-1 });
+    const CRUST = Z(Br(-.3,-.16,-.2,.3,.16,.2,'k',.04), Ba0(-.1,.05,.18,.08,'cn',6,3), Ba0(.12,-.04,.18,.07,'cn',6,3));
+    const LAUNCH = Z(Br(-.5,-.1,-.25,.5,.1,.25,'o',.04), B(-.08,-.5,-.06,.08,-.1,.06,'g'));
+    const BALL = Ba0(0,0,0,R,'w',8,5);
+    const LAYOUTS = [
+      { c:[[-2.05,2.75],[2.05,2.75],[-2.05,.9],[2.05,.9]], s:[[0,1.7,.95,.14],[-1.35,.9,.14,.45],[1.35,.9,.14,.45]] },
+      { c:[[0,2.8],[-2.05,1.7],[2.05,.4]], s:[[0,2.0,.7,.14],[-1.3,1.7,.14,.5],[1.3,.4,.14,.45],[-.6,.2,.5,.12]] },
+      { c:[[-1.05,2.8],[1.05,2.8],[-2.1,.3],[2.1,.3]], s:[[0,2.05,1.5,.14],[-1.55,.3,.14,.45],[1.55,.3,.14,.45]] },
+      { c:[[-2.05,2.8],[.9,2.8],[2.05,1.2]], s:[[-1.1,2.1,1.0,.14],[1.35,2.2,.14,.5],[1.0,1.2,.6,.12]] } ];
+    let crusts = [], steel = [], li = -1, bx = 0, by = PY + .25, vx = 0, vy = 0, held = true, t = 0, aim = 0, shotHit = 0, shotT = 0, clearT = 0;
     const bits = [];
-    const fill = () => { blocks = []; for (let r=0;r<4;r++) for (let c=0;c<7;c++) blocks.push({ x:-1.95 + c*.65, y:YT - .45 - r*.36, hp:r === 0 ? 2 : 1 }); };
+    const fill = () => { let k; do { k = Math.floor(Math.random()*LAYOUTS.length); } while (k === li && LAYOUTS.length > 1); li = k; const L = LAYOUTS[k];
+      crusts = L.c.map(([x, y]) => ({ x, y, hp:1 })); steel = L.s.map(([x, y, hw, hh]) => ({ x, y, hw, hh, f:Br(-hw,-hh,-.2,hw,hh,.2,'g',.03) })); };
     fill();
-    const launch = () => { if (!held) return; held = false; const a = rnd(-.5, .5); vx = Math.sin(a)*4.2; vy = Math.cos(a)*4.2; };
-    const onMove = e => { e.preventDefault(); const [x] = fvXY(e); padTo = Math.max(-XW + .6, Math.min(XW - .6, fvWX(x, DIST))); };
-    const onDown = e => { onMove(e); launch(); };
-    FV.cv.addEventListener('pointerdown', onDown); FV.cv.addEventListener('pointermove', onMove);
-    api.onPress = launch;
+    // bounce the pellet off the frame and the steel; returns true if it touched something
+    const bounce = (p) => {
+      if (p.x < -XW + R){ p.x = -XW + R; p.vx = Math.abs(p.vx); }
+      if (p.x > XW - R){ p.x = XW - R; p.vx = -Math.abs(p.vx); }
+      if (p.y > YT - R){ p.y = YT - R; p.vy = -Math.abs(p.vy); }
+      for (const st of steel){
+        if (Math.abs(p.x - st.x) < st.hw + R && Math.abs(p.y - st.y) < st.hh + R){
+          const ox = st.hw + R - Math.abs(p.x - st.x), oy = st.hh + R - Math.abs(p.y - st.y);
+          if (ox < oy){ p.vx = Math.sign(p.x - st.x)*Math.abs(p.vx); p.x = st.x + Math.sign(p.x - st.x)*(st.hw + R + .001); }
+          else { p.vy = Math.sign(p.y - st.y)*Math.abs(p.vy); p.y = st.y + Math.sign(p.y - st.y)*(st.hh + R + .001); }
+          return true;
+        }
+      }
+      return false;
+    };
+    const SPD = 6.2;
+    const shoot = () => { if (!held) return; held = false; vx = Math.sin(aim)*SPD; vy = Math.cos(aim)*SPD; shotHit = 0; shotT = 0; beep(520, .05, 'triangle', .03); };
+    const onDown = e => { e.preventDefault(); shoot(); };
+    FV.cv.addEventListener('pointerdown', onDown); api.onPress = shoot;
+    // the line the pellet will take: a few bounces ahead, crusts ignored
+    const path = () => { const p = { x:0, y:PY + .25, vx:Math.sin(aim)*SPD, vy:Math.cos(aim)*SPD }, pts = []; let n = 0;
+      for (let i=0;i<260 && n < 3;i++){ p.x += p.vx/120; p.y += p.vy/120; const ovx = p.vx, ovy = p.vy, wall = (p.x < -XW + R || p.x > XW - R || p.y > YT - R); if (bounce(p) || wall) n++; if (i % 5 === 0) pts.push([p.x, p.y]); if (p.y < PY) break; }
+      return pts; };
     return {
       tick(dt){
-        fvSize(); t += dt;
-        pad += (padTo - pad)*Math.min(1, dt*18);
-        const PY = YB + .3;
-        if (held){ bx = pad; by = PY + .22; }
+        fvSize(); t += dt; clearT = Math.max(0, clearT - dt);
+        if (held){ aim = Math.sin(t*1.5)*.95; bx = 0; by = PY + .25; }
         else {
-          const sp = 1 + t*.035, steps = 3;
+          shotT += dt; const steps = 4;
           for (let s=0;s<steps;s++){
-            bx += vx*sp*dt/steps; by += vy*sp*dt/steps;
-            if (bx < -XW + .13){ bx = -XW + .13; vx = Math.abs(vx); }
-            if (bx > XW - .13){ bx = XW - .13; vx = -Math.abs(vx); }
-            if (by > YT - .13){ by = YT - .13; vy = -Math.abs(vy); }
-            if (vy < 0 && by < PY + .21 && by > PY - .1 && Math.abs(bx - pad) < .72){ const k = (bx - pad)/.72; const v = Math.hypot(vx, vy); vx = k*v*.8; vy = Math.sqrt(Math.max(.5, v*v - vx*vx)); beep(420, .03, 'square', .02); }
-            for (const b of blocks){
-              if (b.hp <= 0) continue;
-              if (Math.abs(bx - b.x) < .4 && Math.abs(by - b.y) < .26){
-                const ox = .4 - Math.abs(bx - b.x), oy = .26 - Math.abs(by - b.y);
-                if (ox < oy) vx = Math.sign(bx - b.x)*Math.abs(vx); else vy = Math.sign(by - b.y)*Math.abs(vy);
-                b.hp--; const q = fvP([b.x, b.y, .2]);
-                if (b.hp <= 0){ api.hit(q[0], q[1]); burst(bits, [b.x, b.y, .2], 'k', 7); } else beep(300, .03, 'square', .02);
+            const p = { x:bx + vx*dt/steps, y:by + vy*dt/steps, vx, vy };
+            if (bounce(p)) beep(230, .02, 'square', .015);
+            bx = p.x; by = p.y; vx = p.vx; vy = p.vy;
+            for (const c of crusts){
+              if (c.hp <= 0) continue;
+              if (Math.abs(bx - c.x) < .3 + R && Math.abs(by - c.y) < .16 + R){
+                const ox = .3 + R - Math.abs(bx - c.x), oy = .16 + R - Math.abs(by - c.y);
+                if (ox < oy) vx = Math.sign(bx - c.x)*Math.abs(vx); else vy = Math.sign(by - c.y)*Math.abs(vy);
+                c.hp = 0; shotHit++; const q = fvP([c.x, c.y, .2]); api.hit(q[0], q[1]); burst(bits, [c.x, c.y, .2], 'pv', 10); beep(880 + shotHit*120, .06, 'triangle', .04);
+                if (crusts.every(k => k.hp <= 0)){ const q2 = fvP([0, 1, .2]); api.hit(q2[0], q2[1]); api.hit(q2[0], q2[1]); judge(q2[0], q2[1] - 30, 'SPLIT CLEAR! / 全部割った', false); clearT = 1.2; beep(1320, .25, 'triangle', .06); }
                 break;
               }
             }
           }
-          if (by < YB){ const q = fvP([bx, YB + .4, 0]); api.miss(q[0], q[1], 'Dropped'); held = true; }
-          if (blocks.every(b => b.hp <= 0)) fill();
+          if (by < PY - .2 || shotT > 4){ if (!shotHit){ const q = fvP([bx, PY + .4, 0]); api.miss(q[0], q[1], 'NO HIT / 外れ'); } held = true; if (crusts.every(k => k.hp <= 0)) fill(); }
         }
         stepBits(bits, dt);
         const objs = frame.slice();
-        for (const b of blocks) if (b.hp > 0) objs.push({ f:b.hp > 1 ? BLOCK2 : BLOCK, p:[b.x, b.y, 0] });
-        objs.push({ f:PAD, p:[pad, PY, 0] }, { f:BALL, p:[bx, by, 0], l:.3 });
+        for (const st of steel) objs.push({ f:st.f, p:[st.x, st.y, 0] });
+        for (const c of crusts) if (c.hp > 0) objs.push({ f:CRUST, p:[c.x, c.y, 0] });
+        objs.push({ f:LAUNCH, p:[0, PY, 0], rz:aim }, { f:BALL, p:[bx, by, 0], l:.3 });
         fvDraw(objs.concat(bits));
-        if (held){ const q = fvP([pad, PY + .7, 0]); fvTag(q[0], q[1], 'TAP', true); }
-      },
-      end(){ FV.cv.removeEventListener('pointerdown', onDown); FV.cv.removeEventListener('pointermove', onMove); api.onPress = null; }
-    };
-  },
-  controls(c){ c.innerHTML = '<div class="hint">DRAG TO MOVE<span class="ja">ドラッグで動かす</span></div>'; }
-});
-JOBS.push({
-  id:'vent', en:'Duct drone', ja:'ダクトの点検',
-  desc:['Steer the drone through the duct. Take the O2, stay out of the gas.','ダクトの中でドローンを動かし、O2を取ってガスを避ける'],
-  time:12,
-  start(api){
-    const f = api.field; f.innerHTML = ''; fvMount(f);
-    fvCam([0, 2.3, 5.4], [0, -.3, -5], 58);
-    const DR = Z(Br(-.35,-.08,-.25,.35,.08,.25,'w',.04), Ba0(0,.02,.05,.14,'k',8,4,.7), ...[[-.42,-.3],[.42,-.3],[-.42,.3],[.42,.3]].map(([x,z]) => P(x,z,.17,.17,.06,.09,10,'g')), B(-.05,-.14,.2,.05,-.06,.28,'o'));
-    const GAS = tf(Ba0(0,0,0,.5,'y',8,5), p => [p[0]*1.2, p[1]*.85, p[2]]), O2 = Ba0(0,0,0,.24,'wtl',8,5);
-    const duct = [];
-    for (let z=-24; z<=4; z+=2) duct.push({ f:Z(B(-2.6,-1.9,-.08,2.6,-1.75,.08,'g'), B(-2.6,1.75,-.08,2.6,1.9,.08,'g'), B(-2.6,-1.9,-.08,-2.45,1.9,.08,'g'), B(2.45,-1.9,-.08,2.6,1.9,.08,'g')), p:[0,0,z], L:-1, base:z });
-    const walls = { f:Z(B(-2.5,-1.8,-26,2.5,-1.75,6,'k'), B(-2.55,-1.8,-26,-2.5,1.8,6,'k'), B(2.5,-1.8,-26,2.55,1.8,6,'k')), p:[0,0,0], L:-2 };
-    let dx = 0, dy = 0, tx = 0, ty = 0, t = 0, next = .3, scroll = 0, hurt = 0;
-    const obs = [], bits = [];
-    const onMove = e => { e.preventDefault(); const [x, y] = fvXY(e); tx = Math.max(-1.9, Math.min(1.9, (x/FV.W - .5)*4.6)); ty = Math.max(-1.3, Math.min(1.3, -(y/FV.H - .55)*3.6)); };
-    FV.cv.addEventListener('pointerdown', onMove); FV.cv.addEventListener('pointermove', onMove);
-    return {
-      tick(dt){
-        fvSize(); t += dt; next -= dt; hurt = Math.max(0, hurt - dt);
-        const sp = 7 + t*.35; scroll = (scroll + sp*dt) % 2;
-        dx += (tx - dx)*Math.min(1, dt*10); dy += (ty - dy)*Math.min(1, dt*10);
-        if (next <= 0){
-          next = Math.max(.28, .6 - t*.02);
-          const gas = Math.random() < .55; obs.push({ gas, x:rnd(-1.8, 1.8), y:rnd(-1.2, 1.2), z:-24, wob:rnd(0, 6) });
-          if (gas && t > 4 && Math.random() < .4) obs.push({ gas:true, x:rnd(-1.8, 1.8), y:rnd(-1.2, 1.2), z:-25, wob:rnd(0, 6) });
-        }
-        for (const o of obs){
-          o.z += sp*dt; o.wob += dt*2;
-          if (!o.done && Math.abs(o.z) < .45){
-            const r = o.gas ? .75 : .55;
-            if (Math.hypot(o.x - dx, o.y - dy) < r){
-              o.done = true; const q = fvP([o.x, o.y, 0]);
-              if (o.gas){ if (!hurt){ api.miss(q[0], q[1], 'Gas'); hurt = .7; } }
-              else { api.hit(q[0], q[1]); burst(bits, [o.x, o.y, 0], 'wtl', 6); }
-            }
-          }
-        }
-        for (let i=obs.length-1;i>=0;i--) if (obs[i].z > 1.4 || (obs[i].done && !obs[i].gas)) obs.splice(i,1);
-        stepBits(bits, dt);
-        const objs = [walls];
-        for (const d of duct) objs.push({ f:d.f, p:[0, 0, d.base + scroll], L:-1 });
-        for (const o of obs) objs.push(o.gas ? { f:GAS, p:[o.x + Math.sin(o.wob)*.1, o.y, o.z], ry:o.wob*.3 } : { f:O2, p:[o.x, o.y, o.z], l:.35 });
-        objs.push({ f:DR, p:[dx, dy, 0], s:1.7, rx:.35 + (ty - dy)*.4, ry:0, l:hurt > 0 && Math.floor(hurt*14)%2 ? .6 : 0 });
-        fvDraw(objs.concat(bits));
-        for (const o of obs){ if (o.z < -3 || o.z > -1 || o.done) continue; const q = fvP([o.x, o.y + .55, o.z]); fvTag(q[0], q[1], o.gas ? 'GAS' : 'O2', !o.gas); }
-      },
-      end(){ FV.cv.removeEventListener('pointerdown', onMove); FV.cv.removeEventListener('pointermove', onMove); }
-    };
-  },
-  controls(c){ c.innerHTML = '<div class="hint">DRAG TO STEER<span class="ja">ドラッグで操縦</span></div>'; }
-});
-JOBS.push({
-  id:'cart', en:'Tank cart run', ja:'ボンベ運び',
-  desc:['Push the tank cart along the catwalk. Tap to jump the gaps and crates, take the O2.','ボンベの台車を押して通路を進む。タップで穴と箱を飛び越え、O2を取る'],
-  time:14,
-  start(api){
-    const f = api.field; f.innerHTML = ''; fvMount(f);
-    fvCam([1.8, 1.6, 7.6], [1.8, .7, 0], 52);
-    const CART = Z(Br(-.55,.18,-.35,.55,.3,.35,'g',.03), P(0,0,.24,.24,.3,1.15,12,'wtl'), Ba0(0,1.15,0,.24,'wtl',10,4,.6), P(0,0,.07,.07,1.25,1.4,8,'k'), P(0,0,.1,.1,1.4,1.45,8,'o'),
-      ...[[-.38,-.36],[.38,-.36],[-.38,.36],[.38,.36]].map(([x,z]) => disc(x,.15,z,.15,.06,10,'k')), B(-.6,.3,-.03,-.55,1.0,.03,'k'), B(-.75,.95,-.25,-.55,1.0,.25,'k'));
-    const CRATE = Z(Br(-.35,0,-.35,.35,.62,.35,'f',.03), B(-.36,.27,-.36,.36,.35,.36,'k')), O2 = Ba0(0,0,0,.22,'wtl',8,5);
-    const SEG = 1.2;
-    let x = 0, y = 0, vy = 0, onGround = true, jumps = 0, t = 0, scroll = 0, stumble = 0, nextGen = 0;
-    const tiles = [], things = [], bits = [];
-    // the course: floor tiles with gaps, crates and O2 cans; built ahead as we go
-    const build = upto => {
-      while (nextGen < upto){
-        const k = nextGen; nextGen += SEG;
-        if (k < 8){ tiles.push(k); continue; }
-        const r = Math.random(), lastGap = tiles.length && tiles[tiles.length - 1] < k - SEG;
-        if (r < .14 && !lastGap){ /* a gap */ }
-        else { tiles.push(k); if (r > .78) things.push({ kind:'crate', x:k }); }
-        if (Math.random() < .35) things.push({ kind:'o2', x:k + SEG/2, y:1.5 + Math.random()*1.2 });
-      }
-    };
-    build(40);
-    const floorAt = px => tiles.some(k => px >= k - .05 && px < k + SEG + .05);
-    const jump = () => { if (onGround || jumps < 2){ vy = onGround ? 7.2 : 6.2; onGround = false; jumps++; beep(onGround ? 520 : 660, .05, 'triangle', .03); } };
-    const onDown = e => { e.preventDefault(); jump(); };
-    FV.cv.addEventListener('pointerdown', onDown); api.onPress = jump;
-    return {
-      tick(dt){
-        fvSize(); t += dt; stumble = Math.max(0, stumble - dt);
-        const sp = (stumble ? 1.5 : 4.6 + t*.16);
-        x += sp*dt; build(x + 30);
-        vy -= 22*dt; y += vy*dt;
-        if (y <= 0 && floorAt(x) && y > -.4){ y = 0; vy = 0; onGround = true; jumps = 0; }
-        else if (y > 0) onGround = false;
-        if (y < -3){ const q = fvP([x, 0, 0]); api.miss(q[0], q[1], 'Fell'); y = 2; vy = 0; while (!floorAt(x)) x += .3; }
-        for (const th of things){
-          if (th.done) continue;
-          if (th.kind === 'crate' && Math.abs(th.x - x) < .65 && y < .6){ th.done = true; stumble = .6; const q = fvP([x, 1, 0]); api.miss(q[0], q[1], 'Crate'); burst(bits, [th.x, .4, 0], 'f', 8); }
-          if (th.kind === 'o2' && Math.abs(th.x - x) < .5 && Math.abs(th.y - (y + .9)) < .7){ th.done = true; const q = fvP([th.x, th.y, 0]); api.hit(q[0], q[1]); burst(bits, [th.x, th.y, 0], 'wtl', 6); }
-        }
-        for (let i=tiles.length-1;i>=0;i--) if (tiles[i] < x - 8) tiles.splice(i,1);
-        for (let i=things.length-1;i>=0;i--) if (things[i].x < x - 8) things.splice(i,1);
-        fvCam([x + 1.8, 1.6, 7.6], [x + 1.8, .7, 0], 52);
-        stepBits(bits, dt);
-        const objs = [{ f:B(-20,4.4,-3,20,4.6,-2.8,'g'), p:[x,0,0], L:-2 }];
-        for (const k of tiles){ if (k > x + 14) continue; objs.push({ f:Z(B(0,-.25,-.8,SEG,0,.8,'g'), B(0,-.5,-.8,SEG,-.25,-.7,'k'), B(0,0,-.82,SEG,.9,-.78,'k'), B(SEG - .04,0,-.82,SEG,.9,-.78,'k')), p:[k,0,0], L:-1 }); }
-        for (const th of things){ if (th.done || th.x > x + 14) continue; objs.push(th.kind === 'crate' ? { f:CRATE, p:[th.x, 0, 0] } : { f:O2, p:[th.x, th.y + Math.sin(t*4 + th.x)*.08, 0], l:.35 }); }
-        objs.push({ f:CART, p:[x, y, 0], rx:0, ry:0, l:stumble && Math.floor(stumble*14)%2 ? .6 : 0 });
-        fvDraw(objs.concat(bits));
-        const nx = things.find(th => !th.done && th.x > x + 1.5 && th.x < x + 6);
-        if (nx){ const q = fvP([nx.x, (nx.kind === 'crate' ? .9 : nx.y + .45), 0]); fvTag(q[0], q[1], nx.kind === 'crate' ? 'CRATE' : 'O2', nx.kind !== 'crate'); }
-        const gap = (() => { for (let px = Math.ceil((x + 1)/SEG)*SEG; px < x + 6; px += SEG) if (!floorAt(px + .1)) return px; return null; })();
-        if (gap != null){ const q = fvP([gap + SEG/2, .5, 0]); fvTag(q[0], q[1], 'GAP', false); }
+        // green means aim: the path while you aim, and a mark on every crust still standing
+        const g = FV.ctx; g.fillStyle = '#45d65a';
+        if (held){ for (const [x, y] of path()){ const q = fvP([x, y, 0]); g.fillRect(Math.round(q[0]) - 1, Math.round(q[1]) - 1, 2, 2); } }
+        for (const c of crusts){ if (c.hp <= 0) continue; const q = fvP([c.x, c.y + .32, .2]); fvTag(q[0], q[1], 'TARGET', true); }
+        if (held){ const q = fvP([0, PY + .75, 0]); fvTag(q[0], q[1], 'TAP', true); }
       },
       end(){ FV.cv.removeEventListener('pointerdown', onDown); api.onPress = null; }
     };
   },
   controls(c, api){
     c.innerHTML = '';
-    const b = document.createElement('button'); b.className = 'big-btn'; b.innerHTML = 'JUMP<span class="ja">ジャンプ（2段まで）</span>';
+    const b = document.createElement('button'); b.className = 'big-btn'; b.innerHTML = 'SHOOT<span class="ja">打つ（緑の線をよく見て）</span>';
+    b.addEventListener('pointerdown', e => { e.preventDefault(); if (api.onPress) api.onPress(); });
+    c.appendChild(b);
+  }
+});
+JOBS.push({
+  id:'vent', en:'Duct drone', ja:'ダクトの点検',
+  desc:['Seen from the side. Drag up and down to move the drone. Fly into the blue O2 balls, keep away from the yellow gas.','横から見たダクト。上下にドラッグしてドローンを動かす。青いO2の玉は取り、黄色いガスは避ける'],
+  time:12,
+  start(api){
+    // seen from the side, like the other CHARGEs: the duct runs left to right, things come from the right
+    const f = api.field; f.innerHTML = ''; fvMount(f);
+    fvCam([0, 0, 9.5], [0, 0, 0], 50);
+    const DR = Z(Br(-.4,-.12,-.3,.4,.12,.3,'w',.04), Ba0(.18,.02,0,.13,'k',8,4,.7), P(-.32,0,.16,.16,.12,.16,10,'g'), P(.32,0,.16,.16,.12,.16,10,'g'), B(.38,-.04,-.05,.5,.04,.05,'o'));
+    const GAS = tf(Ba0(0,0,0,.55,'y',8,5), p => [p[0]*1.15, p[1]*.9, p[2]*.6]), O2 = Ba0(0,0,0,.3,'b',8,5);
+    const DX = -2.4, TOP = 1.7, BOT = -1.7;
+    const shell = { f:Z(B(-7,TOP,-1,7,TOP + .25,1,'g'), B(-7,BOT - .25,-1,7,BOT,1,'g'), B(-7,BOT,-1.05,7,TOP,-1,'k')), p:[0,0,0], L:-2 };
+    const ribs = []; for (let x=-8; x<=8; x+=1.6) ribs.push({ f:Z(B(-.08,TOP - .05,-1,.08,TOP + .3,1.05,'cn'), B(-.08,BOT - .3,-1,.08,BOT + .05,1.05,'cn')), base:x });
+    let dy = 0, ty = 0, t = 0, next = .6, scroll = 0, hurt = 0, glow = 0;
+    const obs = [], bits = [];
+    const onMove = e => { e.preventDefault(); const [, y] = fvXY(e); ty = Math.max(BOT + .4, Math.min(TOP - .4, -(y/FV.H - .5)*4.4)); };
+    FV.cv.addEventListener('pointerdown', onMove); FV.cv.addEventListener('pointermove', onMove);
+    const say = (x, y, txt, bad) => { const q = fvP([x, y, 0]); judge(q[0], q[1] - 26, txt, bad); };
+    return {
+      tick(dt){
+        fvSize(); t += dt; next -= dt; hurt = Math.max(0, hurt - dt); glow = Math.max(0, glow - dt*3);
+        const sp = 3.2 + t*.12; scroll = (scroll + sp*dt) % 1.6;
+        dy += (ty - dy)*Math.min(1, dt*9);
+        if (next <= 0){
+          next = Math.max(.55, 1.05 - t*.03);
+          const gas = Math.random() < .5, lane = [-1.05, 0, 1.05][Math.floor(Math.random()*3)];
+          obs.push({ gas, x:6.5, y:lane + rnd(-.15, .15), wob:rnd(0, 6) });
+        }
+        for (const o of obs){
+          o.x -= sp*dt; o.wob += dt*2;
+          if (!o.done && Math.abs(o.x - DX) < .5){
+            const r = o.gas ? .72 : .6;
+            if (Math.abs(o.y - dy) < r){
+              o.done = true; const q = fvP([o.x, o.y, 0]);
+              if (o.gas){ if (!hurt){ api.miss(q[0], q[1], 'HIT GAS / ガスに当たった'); hurt = .8; beep(150, .2, 'square', .05); } }
+              else { api.hit(q[0], q[1]); burst(bits, [o.x, o.y, 0], 'wtl', 8); glow = 1; }
+            }
+          }
+          if (o.gas && !o.done && !o.passed && o.x < DX - .6){ o.passed = true; say(DX, dy + .6, 'DODGED / よけた', false); }
+        }
+        for (let i=obs.length-1;i>=0;i--) if (obs[i].x < -7 || (obs[i].done && !obs[i].gas)) obs.splice(i,1);
+        stepBits(bits, dt);
+        const objs = [shell];
+        for (const r of ribs){ let x = r.base - scroll; if (x < -8) x += 16; objs.push({ f:r.f, p:[x, 0, 0], L:-1 }); }
+        for (const o of obs) objs.push(o.gas ? { f:GAS, p:[o.x, o.y + Math.sin(o.wob)*.06, 0], ry:o.wob*.3, c:o.done ? 'rd' : null } : { f:O2, p:[o.x, o.y, 0], l:.35 });
+        objs.push({ f:DR, p:[DX, dy, 0], s:1.8, rx:.5, l:glow*.5, c:hurt > 0 && Math.floor(hurt*12)%2 ? 'rd' : null });
+        fvDraw(objs.concat(bits));
+        // name what comes, so it is clear what to take and what to dodge
+        for (const o of obs){ if (o.done || o.x > 5.6 || o.x < DX + .6) continue; const q = fvP([o.x, o.y + (o.gas ? .78 : .5), 0]); fvTag(q[0], q[1], o.gas ? 'AVOID' : 'GET O2', !o.gas); }
+        { const q = fvP([DX, dy - .55, 0]); fvTag(q[0], q[1], t < 3.5 ? 'DRAG ▲ ▼' : 'YOU', true); }
+      },
+      end(){ FV.cv.removeEventListener('pointerdown', onMove); FV.cv.removeEventListener('pointermove', onMove); }
+    };
+  },
+  controls(c){ c.innerHTML = '<div class="hint">DRAG UP / DOWN<span class="ja">上下にドラッグで操縦</span></div>'; }
+});
+JOBS.push({
+  id:'cart', en:'Tank cart run', ja:'ボンベ運び',
+  desc:['Seen from the side, the cart keeps rolling. Tap to jump over the pipes and rubble. Each one you clear makes O2.','横から見た通路を台車が走り続ける。タップでジャンプして配管とがれきを飛び越える。越えるたびに酸素がたまる'],
+  time:14,
+  start(api){
+    // one button, one jump: no gaps, no double jump. It slowly speeds up.
+    const f = api.field; f.innerHTML = ''; fvMount(f);
+    const CART = Z(Br(-.55,.18,-.35,.55,.3,.35,'g',.03), P(0,0,.24,.24,.3,1.15,12,'wtl'), Ba0(0,1.15,0,.24,'wtl',10,4,.6), P(0,0,.07,.07,1.25,1.4,8,'k'), P(0,0,.1,.1,1.4,1.45,8,'o'),
+      ...[[-.38,-.36],[.38,-.36],[-.38,.36],[.38,.36]].map(([x,z]) => disc(x,.15,z,.15,.06,10,'k')), B(-.6,.3,-.03,-.55,1.0,.03,'k'), B(-.75,.95,-.25,-.55,1.0,.25,'k'));
+    const PIPE = Z(cylX(-.5,.5,.24,0,.22,10,'rd'), B(-.42,0,-.06,-.3,.3,.06,'k'), B(.3,0,-.06,.42,.3,.06,'k'));
+    const RUBBLE = Z(Br(-.34,0,-.3,.1,.42,.3,'cn',.03), Br(-.05,0,-.25,.36,.3,.28,'g',.03), Br(-.2,.4,-.2,.16,.62,.22,'cn',.03));
+    let x = 0, y = 0, vy = 0, onGround = true, t = 0, stumble = 0, nextX = 6;
+    const things = [], bits = [];
+    const build = upto => { while (nextX < upto){ const pipe = Math.random() < .5; things.push({ x:nextX, h:pipe ? .5 : .62, kind:pipe ? 'pipe' : 'rubble' }); nextX += rnd(4.2, 6.8); } };
+    build(40);
+    const jump = () => { if (!onGround) return; vy = 7.6; onGround = false; beep(560, .05, 'triangle', .03); };
+    const onDown = e => { e.preventDefault(); jump(); };
+    FV.cv.addEventListener('pointerdown', onDown); api.onPress = jump;
+    const floor = { f:Z(B(-30,-.25,-.8,30,0,.8,'g'), B(-30,-.5,-.8,30,-.25,-.7,'k')), p:[0,0,0], L:-1 };
+    const back = { f:Z(B(-30,0,-.84,30,2.6,-.8,'k'), B(-30,2.6,-.84,30,2.7,-.78,'cn')), p:[0,0,0], L:-2 };
+    return {
+      tick(dt){
+        fvSize(); t += dt; stumble = Math.max(0, stumble - dt);
+        const sp = stumble ? 2.4 : 4.4 + t*.12;
+        x += sp*dt; build(x + 30);
+        vy -= 22*dt; y += vy*dt;
+        if (y <= 0){ y = 0; vy = 0; onGround = true; }
+        for (const th of things){
+          if (th.done) continue;
+          if (Math.abs(th.x - x) < .55 && y < th.h - .05){ th.done = true; stumble = .45; const q = fvP([x, 1.2, 0]); api.miss(q[0], q[1], 'BUMP / ぶつかった'); burst(bits, [th.x, .4, 0], 'cn', 8); beep(160, .15, 'square', .05); }
+          else if (th.x < x - .6){ th.done = true; const q = fvP([th.x, th.h + .7, 0]); api.hit(q[0], q[1]); burst(bits, [th.x, th.h + .3, 0], 'wtl', 6); }
+        }
+        for (let i=things.length-1;i>=0;i--) if (things[i].x < x - 8) things.splice(i,1);
+        fvCam([x + 1.8, 1.5, 7.4], [x + 1.8, .7, 0], 52);
+        stepBits(bits, dt);
+        const objs = [{ f:back.f, p:[Math.floor(x/60)*60, 0, 0], L:-2 }, { f:floor.f, p:[Math.floor(x/30)*30 + 15, 0, 0], L:-1 }, { f:floor.f, p:[Math.floor(x/30)*30 + 45, 0, 0], L:-1 }];
+        for (let k = Math.floor((x - 4)/1.6)*1.6; k < x + 14; k += 1.6) objs.push({ f:B(-.04,0,-.82,.04,2.6,-.79,'cn'), p:[k, 0, 0], L:-1 });
+        for (const th of things){ if (th.x > x + 14 || (th.done && th.x < x - 2)) continue; objs.push({ f:th.kind === 'pipe' ? PIPE : RUBBLE, p:[th.x, 0, 0], c:th.done && th.hitc ? 'rd' : null }); }
+        objs.push({ f:CART, p:[x, y, 0], rx:0, ry:0, c:stumble && Math.floor(stumble*14)%2 ? 'rd' : null });
+        fvDraw(objs.concat(bits));
+        const nx = things.find(th => !th.done && th.x > x + .8 && th.x < x + 7);
+        if (nx){ const q = fvP([nx.x, nx.h + .5, 0]); fvTag(q[0], q[1], 'JUMP', false); }
+      },
+      end(){ FV.cv.removeEventListener('pointerdown', onDown); api.onPress = null; }
+    };
+  },
+  controls(c, api){
+    c.innerHTML = '';
+    const b = document.createElement('button'); b.className = 'big-btn'; b.innerHTML = 'JUMP<span class="ja">ジャンプ</span>';
     b.addEventListener('pointerdown', e => { e.preventDefault(); if (api.onPress) api.onPress(); });
     c.appendChild(b);
   }
@@ -3950,56 +3978,10 @@ JOBS.push({
   },
   controls(c){ c.innerHTML = '<div class="hint">TAP TO TURN<span class="ja">タップで回す</span></div>'; }
 });
-JOBS.push({
-  id:'piston', en:'Piston beat', ja:'ピストンの拍',
-  desc:['Tap as each O2 ring reaches the line, in time with the piston.','O2の輪が線に来た瞬間にタップ。ピストンの拍に合わせて'],
-  time:14,
-  start(api){
-    const f = api.field; f.innerHTML = ''; fvMount(f);
-    fvCam([0, 2.6, 6.2], [0, .2, -3], 54);
-    const BPM = 104, BEAT = 60/BPM, TRAVEL = 2.2, LEN = 12;
-    const PAT = [[0,1,2,3],[0,1,2,2.5,3],[0,.5,1,2,3],[0,1,1.5,2,3,3.5],[0,.75,1.5,2,3],[0,1,2,2.5,3,3.5]];
-    const notes = []; let t = 0, bar = 0, nextBar = 0, kick = 0;
-    const bits = [];
-    const RING = tf(torus(.38, .07, 16, 5, 'wtl'), p => [p[0], p[2], p[1]]);
-    const track = { f:Z(B(-.6,-.08,-LEN,.6,0,1.5,'k'), B(-.66,-.08,-LEN,-.6,.08,1.5,'o'), B(.6,-.08,-LEN,.66,.08,1.5,'o')), p:[0,0,0], L:-1 };
-    const line = { f:B(-.7,0,-.05,.7,.03,.05,'y'), p:[0,.01,0], L:-1 };
-    const tap = () => {
-      let best = null, bd = 1e9; for (const n of notes){ if (n.done) continue; const d = Math.abs(n.at - t); if (d < bd){ bd = d; best = n; } }
-      if (best && bd < .14){ best.done = true; const q = fvP([0, .5, 0]); api.hit(q[0], q[1]); burst(bits, [0, .4, 0], bd < .05 ? 'y' : 'wtl', bd < .05 ? 12 : 6); kick = 1; beep(bd < .05 ? 990 : 760, .05, 'triangle', .04); }
-      else { const q = fvP([0, .5, 0]); api.miss(q[0], q[1], 'Off beat'); }
-    };
-    const onDown = e => { e.preventDefault(); tap(); };
-    FV.cv.addEventListener('pointerdown', onDown); api.onPress = tap;
-    return {
-      tick(dt){
-        fvSize(); t += dt; kick = Math.max(0, kick - dt*5);
-        while (nextBar < t + TRAVEL + BEAT*4){ const p = PAT[bar < 2 ? 0 : Math.floor(Math.random()*PAT.length)]; for (const b of p) notes.push({ at:nextBar + 1 + b*BEAT, done:false }); bar++; nextBar += BEAT*4; }
-        for (const n of notes) if (!n.done && t > n.at + .16){ n.done = true; n.missed = true; const q = fvP([0, .5, 0]); api.miss(q[0], q[1], 'Missed'); }
-        for (let i=notes.length-1;i>=0;i--) if (notes[i].at < t - 1) notes.splice(i, 1);
-        stepBits(bits, dt);
-        const ph = ((t % BEAT)/BEAT), down = Math.pow(1 - ph, 3);
-        const objs = [track, line,
-          { f:Z(B(-1.5,0,-1.2,-1,2.2,-.7,'g'), B(1,0,-1.2,1.5,2.2,-.7,'g'), B(-1.5,2.2,-1.2,1.5,2.5,-.7,'g')), p:[0,0,0], L:-1 },
-          { f:Z(P(0,0,.12,.12,0,1,10,'w'), Br(-.6,-.2,-.25,.6,0,.25,'o',.03)), p:[0, 1.4 - down*.5 - kick*.15, -.95] }];
-        for (const n of notes){ if (n.done && !n.missed) continue; const z = -(n.at - t)/TRAVEL*LEN; if (z < -LEN || z > 1.4) continue; objs.push({ f:RING, p:[0, .45, z], l:.3, c:n.missed ? 'cn' : null }); }
-        fvDraw(objs.concat(bits));
-        const q = fvP([.95, .15, 0]); fvTag(q[0], q[1], 'TAP', false);
-      },
-      end(){ FV.cv.removeEventListener('pointerdown', onDown); api.onPress = null; }
-    };
-  },
-  controls(c, api){
-    c.innerHTML = '';
-    const b = document.createElement('button'); b.className = 'big-btn'; b.innerHTML = 'TAP<span class="ja">タップ</span>';
-    b.addEventListener('pointerdown', e => { e.preventDefault(); if (api.onPress) api.onPress(); });
-    c.appendChild(b);
-  }
-});
 /* ---------- balance: later CHARGEs are harder and pay more ----------
    JOB_HITS: about how many successes a good 10-12 s run of each job gets; pay per success is evened out by it,
    so a slow job (valve) pays more per success than a busy one (scrub). Combos count against the same number. */
-const JOB_HITS = { scrub:24, valve:7, leak:14, pump:6, tank:6, sort:11, fan:12, crust:12, vent:8, cart:10, stack:8, pipes:4, piston:22 };
+const JOB_HITS = { scrub:24, valve:7, leak:14, pump:6, tank:6, sort:11, fan:12, crust:5, vent:8, cart:10, stack:8, pipes:4 };
 const TIER_STEP = 1.4;
 const tierOf = j => Math.max(0, JOBS.indexOf(j));
 const tierMult = j => Math.pow(TIER_STEP, tierOf(j));
