@@ -1536,7 +1536,10 @@ function drawCounter(cvEl, text, o){
     return;
   } const unit = o.unit || '', maxW = o.maxW || (cvEl.parentNode ? cvEl.parentNode.clientWidth : 300) || 300;
   const dpr = DPR, lw = Math.max(1, Math.round(1.5*dpr)), gap = Math.max(2, Math.round((o.gap || 4)*dpr));
-  const chars = String(text).split('');
+  // lead: always show this many whole-number digits, so the counter keeps its size; the unused ones stay dark
+  let tx = String(text), nLead = 0;
+  if (o.lead){ const ip = tx.split('.')[0]; if (ip.length < o.lead){ nLead = o.lead - ip.length; tx = '0'.repeat(nLead) + tx; } }
+  const chars = tx.split('');
   // pick the biggest dot size that fits
   let d = Math.max(1, Math.round((o.dot || 6)*dpr));
   const layout = d => { const pad = Math.max(lw + d, Math.round(d*1.4)), bw = 5*d + pad*2, bh = 7*d + pad*2, nar = 3*d;
@@ -1551,6 +1554,7 @@ function drawCounter(cvEl, text, o){
     const ch = chars[i];
     if (ch === '.' || ch === ':'){ c.fillStyle = col; if (ch === '.') c.fillRect(x + d, H2 - L.pad - d*2, d*2, d*2); else { c.fillRect(x + d, L.pad + d*1.5|0, d, d); c.fillRect(x + d, H2 - L.pad - d*2.5|0, d, d); } x += L.nar + gap; continue; }
     const lock = o.lockFrom != null && i >= o.lockFrom;
+    if (i < nLead){ const dc = dimHex(col, .26); c.fillStyle = dc; c.fillRect(x, 0, L.bw, lw); c.fillRect(x, H2 - lw, L.bw, lw); c.fillRect(x, 0, lw, H2); c.fillRect(x + L.bw - lw, 0, lw, H2); pxText(c, '0', x + L.pad, L.pad, d, dc); x += L.bw + gap; continue; }
     if (THEME.win === 'flip'){ c.fillStyle = '#1b1b1d'; c.fillRect(x, 0, L.bw, H2); c.fillStyle = '#000'; c.fillRect(x, H2/2|0, L.bw, Math.max(1, d/2|0)); }
     else { c.fillStyle = col; c.fillRect(x, 0, L.bw, lw); c.fillRect(x, H2 - lw, L.bw, lw); c.fillRect(x, 0, lw, H2); c.fillRect(x + L.bw - lw, 0, lw, H2); }
     if (o.fill && i === o.fill) { c.fillRect(x, 0, L.bw, H2); pxText(c, ch, x + L.pad, L.pad, d, DARK); }
@@ -2075,7 +2079,7 @@ function tickO2Disp(dt){
   o2Tick -= dt;
   if (o2Tick <= 0){ const k = clamp((o2Disp - o2From)/gain, 0, 1); beep(1500 + k*900, .016, 'square', .022); o2Tick = .035; }
   if (o2Disp >= S.o2 - 1e-9){ o2Disp = S.o2; o2From = S.o2; beep(2600, .06, 'square', .03); }
-  drawCounter($('o2Val'), fmt(o2Disp), {unit:'S', dot:5, accent: THEME.vivid ? '#45d65a' : null});
+  drawCounter($('o2Val'), fmt(o2Disp), {unit:'S', dot:5, lead:2, accent: THEME.vivid ? '#45d65a' : null});
 }
 const tankFill = v => clamp(Math.log10(1 + v*20)/Math.log10(1 + 60), 0, 1);   // 0 s empty, about 3 s full
 function liveFaces(t){
@@ -3181,7 +3185,7 @@ function updateRoomHud(){
   syncTapes();
   { const b = $('shuffleBtn'), n = S.tickets || 0; if (b && b.classList){ b.innerHTML = 'SHUFFLE ×' + n + '<span class="ja">模様替え</span>'; b.classList.toggle('off', !n); } }
   if (o2Disp == null || o2Disp > S.o2) o2Disp = S.o2;
-  drawCounter($('o2Val'), fmt(o2Disp), {unit:'S', dot:5, accent: THEME.vivid ? '#45d65a' : null});
+  drawCounter($('o2Val'), fmt(o2Disp), {unit:'S', dot:5, lead:2, accent: THEME.vivid ? '#45d65a' : null});
   try{ drawDials(true); }catch(e){}
   $('deepVal').innerHTML = S.deep.toFixed(2) + '<span class="u">m</span>';
   $('itemsVal').innerHTML = S.items.length + '<span class="u">pcs</span>';
@@ -4135,7 +4139,7 @@ function syncShift(){
   drawCounter($('shiftTime'), Math.max(0, shift.left).toFixed(1), {dot:4, maxW:150});
   $('shiftBarFill').style.transform = 'scaleX(' + (shift.left/shift.total).toFixed(3) + ')';
   $('sCombo').textContent = shift.combo;
-  drawCounter($('sPay'), fmt(shift.made), {unit:'S', dot:2, maxW:190});
+  drawCounter($('sPay'), fmt(shift.made), {unit:'S', dot:2, maxW:190, lead:2});
 }
 function tickShift(dt){ const d0 = DETAIL; DETAIL = 1; try { return tickShift0(dt); } finally { DETAIL = d0; } }
 function tickShift0(dt){
@@ -4203,7 +4207,7 @@ function enterWarehouse(){
 }
 function syncWare(){
   if (!ware) return;
-  drawCounter($('wO2'), fmt(ware.left), {unit:'S', dot:9});
+  drawCounter($('wO2'), fmt(ware.left), {unit:'S', dot:9, lead:2});
   $('wDepth').textContent = Math.max(0, 1.4 - cam.z).toFixed(2) + ' m';
   $('wBag').textContent = ware.bag.length;
 }
@@ -4816,7 +4820,7 @@ function start(d){
 try{ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => CRISP.clear()); }catch(e){}
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data || null);
-if (window.__CO2_TEST) window.__CO2 = { openMgPick, mgText, get MG(){ return MG; }, get roomBase(){ return roomBase; }, facesOf, col, lumRoom, newell, norm, applyTheme, setFrame, FV, get S(){ return S; }, shuffleRoom, opTest:{ dark(v){ roomDark = v; }, sayk(k){ opSay(k); }, tv(z, pw, i, pt, lt){ camZoom = z; tvPow = pw; newsIdx = i; tvPT = pt; tvLT = lt == null ? 1 : lt; }, fly(t){ flyerAnim = t == null ? null : {t}; }, say(k, age){ opMsg = { l:OP_LINES[k], t0:TNOW - (age || 0) }; } }, JOBS, ITEMS, genSeg, startShift, tickShift, finishShift, closeShift, enterWarehouse, tickWare, grab, endRun, showResult, closeResult, renderRoom, renderWare, rebuildRoom, cam, get ware(){ return ware; }, get shift(){ return shift; }, setRun, frame };
+if (window.__CO2_TEST) window.__CO2 = { openMgPick, mgText, drawCounter, applyThemeO: () => applyTheme("O"), get MG(){ return MG; }, get roomBase(){ return roomBase; }, facesOf, col, lumRoom, newell, norm, applyTheme, setFrame, FV, get S(){ return S; }, shuffleRoom, opTest:{ dark(v){ roomDark = v; }, sayk(k){ opSay(k); }, tv(z, pw, i, pt, lt){ camZoom = z; tvPow = pw; newsIdx = i; tvPT = pt; tvLT = lt == null ? 1 : lt; }, fly(t){ flyerAnim = t == null ? null : {t}; }, say(k, age){ opMsg = { l:OP_LINES[k], t0:TNOW - (age || 0) }; } }, JOBS, ITEMS, genSeg, startShift, tickShift, finishShift, closeShift, enterWarehouse, tickWare, grab, endRun, showResult, closeResult, renderRoom, renderWare, rebuildRoom, cam, get ware(){ return ware; }, get shift(){ return shift; }, setRun, frame };
 }
 </script>
 <div id="crt" aria-hidden="true"><div class="crt-roll"></div></div>
