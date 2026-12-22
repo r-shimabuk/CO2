@@ -1814,8 +1814,8 @@ function buildRoomBase0(){
       L2([{p:[[x0, WIN.y0, -3.615], [x1, WIN.y0, -3.615], [x1, WIN.y0 + h, -3.615], [x0, WIN.y0 + h, -3.615]], c:'cwb'}]); } }
   if (hasFix('fx_curtain')) for (let y=WIN.y1-.1; y>WIN.y1-.66; y-=.09) L2(B(WIN.x0,y-.025,-3.58,WIN.x1,y,-3.54,'k'));
   else if (wallM === 'cw') for (let x=WIN.x0+.18; x<WIN.x1-.1; x+=.24) L2(P(x,-3.47,.022,.022,WIN.y0,WIN.y1,6,'g'));
-  if (S.introSeen || S.flyerOn){
-    // the flyer, stuck to the outside of the glass, a little crooked
+  if (S.flyerOn && !S.introSeen){
+    // the flyer, stuck to the outside of the glass, a little crooked (gone once it has been read)
     L2(tf(Z(B(-.2,-.28,0,.2,.28,.005,'w'),B(-.17,.12,.005,.17,.22,.009,'v'),B(-.17,-.02,.005,.1,.04,.009,'k'),B(-.17,-.12,.005,.04,-.08,.009,'k'),B(-.17,-.22,.005,.17,-.17,.009,'y')),
       p => { const a = .18; return [p[0]*Math.cos(a) - p[1]*Math.sin(a) + WIN.x0 + .42, p[0]*Math.sin(a) + p[1]*Math.cos(a) + WIN.y0 + .5, -3.6 + p[2]]; }));
   }
@@ -4303,7 +4303,7 @@ cv.addEventListener('pointerdown', e => {
           if (S.introTaps >= 3) setTimeout(() => { flyerArrive(); setTimeout(() => opSay('tap'), 1900); }, 700);
           return;
         }
-        if (S.flyerOn || S.introSeen){ openFlyer(); return; }
+        if (S.flyerOn && !S.introSeen){ openFlyer(); return; }
         banner('THE WINDOW WILL NOT OPEN', '窓は開かない', 'You cannot go outside any more / 外には出られない'); beep(180, .2, 'square', .04);
       }
       return;
@@ -4558,7 +4558,7 @@ function flyerArrive(){ if (flyerAnim || S.flyerOn) return; flyerAnim = { t:0 };
 function flyerStick(){ flyerAnim = null; S.flyerOn = 1; buildRoomBase(); roomDirty = true; beep(160, .08, 'square', .05); flyerOpenAt = -1; opSeq(['huh', 'what'], () => { opSay('tap'); opMsg.hold = 1; }); }
 let flyerShownAt = 0;
 function openFlyer(){ show('flyerCard', true); flyerShownAt = TNOW; if (opMsg && opMsg.hold) opMsg = null; }
-function finishOpening(){ S.introSeen = 1; S.flyerOn = 1; save(); updateRoomHud(); opSeq(['plant1', 'plant2', 'gogo'], () => { if (!S.tutDone) howTour(); else void 0; }); }
+function finishOpening(){ S.introSeen = 1; S.flyerOn = 1; save(); buildRoomBase(); roomDirty = true; updateRoomHud(); opSeq(['plant1', 'plant2', 'gogo'], () => { if (!S.tutDone) howTour(); else void 0; }); }
 
 /* after the flyer: one thing at a time, in the order you use them */
 const TUT = {
