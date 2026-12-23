@@ -767,7 +767,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="tapgo">TAP TO START / タップで開始</div>
   <div class="sndnote">SOUND ON<span class="ja">音が出ます。鳴らないときはマナーモードを確認</span></div>
   <div class="proto">PROTOTYPE — 試作版</div>
-  <div class="ver" id="verTag"><i></i>BUILD <b>v90</b><span class="ja">版</span></div>
+  <div class="ver" id="verTag"><i></i>BUILD <b>v94</b><span class="ja">版</span></div>
 </div>
 
 <!-- JOB BOARD -->
@@ -994,6 +994,19 @@ function P(cx,cz,r0,r1,y0,y1,n,c,a0){
   if (r0>0) f.push({p:b.slice(),c});
   if (r1>0) f.push({p:t.slice(),c});
   return orient(f,[cx,(y0+y1)/2,cz]);
+}
+/* an open cup: outer wall, a rim, an inner wall facing in, and a floor down inside (the mug, so it has a real hole) */
+function cupP(cx, cz, rO, rI, y0, y1, yIn, n, c, cIn, cFl){
+  const f = [], ring = (r, y) => { const q = []; for (let i=0;i<n;i++){ const a = i/n*Math.PI*2; q.push([cx + Math.cos(a)*r, y, cz + Math.sin(a)*r]); } return q; };
+  const face = (p, cc, want) => { const fc = {p, c:cc}; if (dot(newell(p), want) < 0) p.reverse(); f.push(fc); };
+  const ob = ring(rO, y0), ot = ring(rO, y1), it = ring(rI, y1), ib = ring(rI, yIn), oc = ring(rO - .006, y1 - .006);
+  for (let i=0;i<n;i++){ const j = (i + 1)%n, a = (i + .5)/n*Math.PI*2, rad = [Math.cos(a), 0, Math.sin(a)];
+    face([ob[i], ob[j], oc[j], oc[i]], c, rad);
+    face([oc[i], oc[j], ot[j], ot[i]], c + '^', [rad[0], .7, rad[2]]);
+    face([ot[i], ot[j], it[j], it[i]], c + '^', [0, 1, 0]);
+    face([it[i], it[j], ib[j], ib[i]], cIn, [-rad[0], 0, -rad[2]]); }
+  face(ib.slice(), cFl, [0, 1, 0]); face(ob.slice(), c, [0, -1, 0]);
+  return f;
 }
 /* low-poly ball */
 function Ba(cx,cy,cz,r,c,seg,rings,sy){
@@ -1875,7 +1888,7 @@ function catWeights(d){
         else f.push(...B(a, b, -.15, Math.min(x1 - .03, a + w), Math.min(y1 - .03, b + h), -.02 + r()*.12, 'k')); } }
     return Z(...f); }});
   // a black mug with quick white lines of people dancing
-  re('mug', {en:'Mug with dancing figures', ja:'踊る人のマグカップ', h:.26, by:'STYLE: KEITH HARING (1958–1990)', b:() => { const f = [P(0,0,.12,.12,0,.26,10,'k'), B(.12,.06,-.02,.2,.2,.02,'k')];
+  re('mug', {en:'Mug with dancing figures', ja:'踊る人のマグカップ', h:.26, by:'STYLE: KEITH HARING (1958–1990)', b:() => { const f = [...cupP(0, 0, .12, .104, 0, .26, .035, DETAIL ? 16 : 10, 'k', 'mgi', 'mgc'), B(.12,.06,-.02,.2,.2,.02,'k')];   // open at the top, with the inside showing
     const man = (x, up) => { const l = (x0, y0, x1, y1) => { const L = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0); f.push(...tf(B(0, -.005, 0, L, .005, .004, 'w'), p => { const q = rotZ(a)(p); return [q[0] + x0, q[1] + y0, q[2] + .118]; })); };
       f.push(...disc(x, .2, .12, .016, .004, 8, 'w')); l(x, .18, x, .11); l(x, .11, x - .025, .05); l(x, .11, x + .025, .05); l(x, .16, x - .035, up ? .2 : .13); l(x, .16, x + .035, up ? .2 : .13);
       l(x - .05, .22, x - .07, .24); l(x + .05, .22, x + .07, .24); };
@@ -2077,6 +2090,7 @@ const PAL_MULTI = ['#ff3d00','#ece6da','#8d9196','#f0692c','#34343a','#fff6dc','
 const PAL_TWO = PAL_MULTI.map(() => OR32);
 /* material: [albedo, emissive] */
 const MAT = { w:[1,0], g:[1,0], o:[1,.05], k:[1,0], e:[0,1], d:[1,0], f:[1,0], p:[1,.05], c:[1,0], v:[1,0], b:[1,0], y:[1,0], ce:[1,.22], pv:[1,.06], cn:[1,0], cw:[1,0], cwb:[1,0], bl:[1,0], wsg:[1,0], wtl:[1,0], wwd:[1,0], wdm:[1,0], yl:[1,0], tq:[1,0], rd:[1,0], pk:[1,.04], fck:[1,0], fcp:[1,0], ftt:[1,0], fw:[1,0], wpl:[1,0], fpq:[1,0], wnv:[1,0], wgr:[1,0], wbr:[1,0], nr:[0,1.05], nc:[0,1.05], ny:[0,1.05], np:[0,1.05], lv1:[1,0], lv2:[1,0], lv3:[1,.05], bk:[1,0], bk2:[1,0], fl0:[1,0] };
+Object.assign(MATRGB, { mgi:[22,21,25], mgc:[84,56,38] }); Object.assign(MAT, { mgi:[1,0], mgc:[1,.08] });
 Object.assign(MATRGB, { crb:[172,138,98], crd:[140,108,74], crt:[222,204,160], crl:[236,232,220], crk:[70,56,44] }); Object.assign(MAT, { crb:[1.3,.05], crd:[1.25,.05], crt:[1.2,.06], crl:[1.1,.08], crk:[1,0] });
 // the narrow chamfers on edges: the same colour, catching a little more light
 for (const k of Object.keys(MAT)){ MAT[k + '^'] = [MAT[k][0]*1.42, MAT[k][1]]; if (MATRGB[k]) MATRGB[k + '^'] = MATRGB[k]; }
@@ -2985,6 +2999,11 @@ function applyCam(){
 function wallAnchor(o){ const it = S.items[o.idx], tr = it && it.pl && it.pl.k === 'w' ? placeXf(o.def, it.pl) : null; if (!tr) return null;
   const p = [tr.x, tr.y, tr.z], n = tr.rot === 0 ? [0,0,1] : tr.rot < 0 ? [-1,0,0] : [1,0,0]; return { p, n, d:Math.hypot(p[0]-RC.pos[0], p[1]-RC.pos[1], p[2]-RC.pos[2]) }; }
 /* tap a thing in the room and the camera moves in on it, with its name and note; tap again and it pulls back */
+/* the artists' notes in short, plain Japanese, with full names as they are usually written in Japan (user 12-24) */
+const AX_NOTE_JA = {"tv": "古いテレビの箱を積んだロボット。ナムジュン・パイクは、古いテレビやラジオでロボットの家族を作った", "head": "デッサン用の石膏像。元の大理石の頭部は、今はルーヴル美術館にある", "cap": "デッサン用の石膏像。元の像は、ミケランジェロがメディチ家の礼拝堂のために彫った", "mug": "踊る人を、白い線でさっと描いたマグ。キース・ヘリングの絵は、太い線だけで楽しい動きが伝わる", "sofa": "まっすぐな線だけの、すっきりしたソファ。フローレンス・ノルは、整った家具やオフィスをデザインした", "chair": "持ち上げると驚くほど軽い椅子。ジオ・ポンティは、重さ約1.7kgの椅子をデザインした", "table": "チーク材の素朴なテーブル。ピエール・ジャンヌレは、インドの新しい街のために木の家具を作った", "lamp": "細い黒いアームの先に、小さなシェード。セルジュ・ムイユのランプは、虫の脚のような関節が美しい", "shelf": "簡素な木の棚。シャルロット・ペリアンは、木や籐のような身近な素材で家具を作った", "stool": "曲げた木の脚のスツール。アルヴァ・アアルトは、木をL字に曲げて脚にする方法を考えた", "drawer": "黒い引き出しのチェスト。倉俣史朗は、変わった形の引き出しの家具をいくつも作った", "books": "色紙を切り抜いたページだけの、文字のない本。ブルーノ・ムナーリは、目と手で読む本を作った", "comics": "人や動物や波を刷った木版のページ。葛飾北斎の「北斎漫画」は、絵の手本として広く読まれた", "paint1": "正方形の中に正方形を重ねた絵。ジョセフ・アルバースの絵は、となりの色で同じ色が違って見える", "paint2": "家電や家具の切り抜きを、ひとつの部屋に貼ったもの。リチャード・ハミルトンのコラージュ風", "portrait": "給水塔の白黒写真を9枚並べたもの。ベルント＆ヒラ・ベッヒャーは、同じ種類の建物を並べて見せた", "mountain": "朝に赤く染まった富士山の木版画。葛飾北斎の「冨嶽三十六景」の一枚のような絵", "stilllife": "暗い赤の地に、2つの色の面。マーク・ロスコの絵は、色の面がぼんやり光って見える", "clock": "棒の目盛りだけの、白い文字盤。マックス・ビルは、むだのない掛け時計をデザインした", "poster": "ひとつの顔を、派手な色で4回刷ったもの。アンディ・ウォーホル風だが、この顔は誰でもない", "shirt": "あざやかな円と面のシャツ。ソニア・ドローネーは、強い色が重なる布や服を作った", "jacket": "派手なピンクのジャケット。「ショッキングピンク」は、エルザ・スキャパレリを代表する色になった", "ax_paik_ticket": "ナムジュン・パイク展の半券。テレビを作品にした作家", "ax_paik_tv": "古いテレビと磁石。ナムジュン・パイクは、磁石でテレビの映像をゆがめて作品にした", "ax_buddha": "小さな仏像。ナムジュン・パイクの《TVブッダ》では、仏像が自分の映るテレビを見つめる", "ax_koons_cat": "ジェフ・クーンズの図録。表紙は文字だけ", "ax_koons_ticket": "ジェフ・クーンズ展の半券。ぴかぴかの《ラビット》が有名", "ax_fw_card": "落水荘の絵はがき。フランク・ロイド・ライトが設計した、滝の上の家", "ax_wr_lamp": "木と色ガラスのランプ。フランク・ロイド・ライト風の、あたたかい光", "ax_wr_chair": "背の高いオークの椅子。フランク・ロイド・ライト風の、まっすぐな背もたれ", "ax_lounger": "体にそって寝そべれる寝椅子。ル・コルビュジエ、ピエール・ジャンヌレ、シャルロット・ペリアンの寝椅子の風", "ax_corbu_book": "ル・コルビュジエの作品集。近代建築を代表する建築家", "ax_mon_rug": "赤・青・黄と黒い線のラグ。ピエト・モンドリアン風", "ax_boogie": "ブギウギのレコード。ピエト・モンドリアンは、ブギウギの音楽を絵にした", "ax_bauhaus_nb": "バウハウスのノート。ラースロー・モホイ＝ナジは、ここで教えていた", "ax_light_toy": "回って光を散らすおもちゃ。ラースロー・モホイ＝ナジは、光を動かす装置を作った", "ax_iron": "古いアイロン。マン・レイは、アイロンの底に鋲を並べて《贈り物》という作品にした", "ax_photo_paper": "印画紙の箱。マン・レイは、カメラを使わずにこれで写真を作った", "ax_mem_shelf": "にぎやかな色と形の棚。メンフィス風", "ax_mem_board": "くねくね柄の化粧板。メンフィス風", "ax_mem_flyer": "メンフィスのショールームのチラシ。派手な家具で世界を驚かせたグループ", "ax_gia_poster": "アルベルト・ジャコメッティ展のポスター。文字だけ", "ax_gia_cat": "アルベルト・ジャコメッティの図録。細く歩く人のブロンズで知られる", "crt": "取っ手のついた小さなテレビ。マルコ・ザヌーソ＆リチャード・サッパーの、持ち運べるテレビ風", "aquarium": "ガラスの箱に、拾った小さな物。ジョゼフ・コーネルの箱は、小さな物語が詰まっている", "lavalamp": "色のついた水の中で、ろうが上がったり下がったりする。エドワード・クレイヴン・ウォーカーの「アストロ」", "clock2": "あざやかな色の掛け時計。アレッサンドロ・メンディーニの、遊びのあるデザイン風", "bigcase": "派手な樹脂板の本棚。メンフィスの家具は、明るくて少し変", "cubeshelf": "白い開いた立方体を組んだもの。ソル・ルウィットは、同じ形のくり返しで作品を作った", "glasscase": "丁寧なスチールの台に載ったガラスのケース。カルロ・スカルパは、美術館の展示をデザインした", "crate": "梱包用の木箱の板。ヘリット・リートフェルトは、木箱の板で家具を作った", "paperback": "2色の帯の文庫本。ヤン・チヒョルトは、ペンギン・ブックスの表紙のルールを作った", "hardcover": "きっちりしたグリッドで組んだ3冊の本。ヨゼフ・ミューラー＝ブロックマンは、グリッドで知られる", "figure": "表面がざらざらした、細い人の像。アルベルト・ジャコメッティの人は、重さがないように見える", "trophy": "デッサン用の石膏像。ローマ時代の軍神の頭部で、飾りのある兜をかぶっている", "pendant": "シェードが電球を隠し、まぶしくない光にする。ポール・ヘニングセンのランプは、光がやさしい", "lantern": "竹の骨に和紙を張った明かり。イサム・ノグチの「AKARI」は、光が和紙ごしにやわらかく広がる", "mobile": "針金の腕に平たい形がつき、少しの風で回る。「モビール」という名前は、アレクサンダー・カルダーの動く作品から生まれた", "discoball": "光の点を散らす金属の球。オットー・ピーネは、穴に光を通して動く光の作品を作った", "birdcage": "曲げた針金で描いた鳥かご。アレクサンダー・カルダーは、針金で動物や人を作った", "chandelier": "細いアームに裸の電球。ジノ・サルファッティは、ミラノで照明の会社を作った", "neon_open": "市販の色つきの蛍光灯だけ。ダン・フレイヴィンは、蛍光灯の光で作品を作った", "neon_heart": "一色の画面を、刃で切り開いたもの。ルーチョ・フォンタナは、キャンバスを切って空間を見せた", "neon_bolt": "手で曲げたネオン管を、ゆるい針金で吊るしたもの。キース・ソニエは、ネオンを主な素材にした", "stringlights": "裸電球を連ねたひも。フェリックス・ゴンザレス＝トレスは、裸電球を連ねた作品を作った", "gridcab": "白地に小さな黒い四角のキャビネット。ヨーゼフ・ホフマンは四角が好きで、「四角のホフマン」と呼ばれた", "totem": "ぶつかり合う色の形を積んだもの。メンフィスの家具は、明るくて少し変", "tubechair": "曲げたスチールパイプと張った布。マルセル・ブロイヤーは、自転車のハンドルを見てパイプの家具を作った", "zigtable": "色がぶつかるジグザグの脚のテーブル。メンフィスの家具は、明るくて少し変", "flatshelf": "何も足さない合板の箱。ドナルド・ジャッドは、簡素な板で自分の家具を作った", "wavelamp": "派手な色と曲線のランプ。ヴェルナー・パントンは、あざやかな色が大好きだった", "cubechair": "黄色の枠に、太いピンクのクッション。メンフィスの家具は、明るくて少し変", "arclamp": "長いスチールの腕のランプ。カスティリオーニ兄弟は、既製の部品を上手に使った", "cubestools": "原色がぶつかる3つのスツール。メンフィスの家具は、明るくて少し変", "plydesk": "折り曲げたスチールの脚に、オークの天板。ジャン・プルーヴェは、曲げた鋼板で丈夫な家具を作った", "plychairs": "曲線に曲げた合板。チャールズ＆レイ・イームズは、合板を立体に曲げる実験を重ねた", "terrazzo": "まだら模様のテラゾーのテーブル。メンフィスの家具は、明るくて少し変", "divider": "黒い漆のついたて。アイリーン・グレイは、漆のついたてや家具を作った", "squiggle": "あちこちに傾く本棚。メンフィスの家具は、明るくて少し変", "tubesofa": "曲げたスチールパイプの骨組みのソファ。マルセル・ブロイヤーは、パイプの家具を最初に作った一人", "gridcabinet": "小さな四角の抜きのある扉。チャールズ・レニー・マッキントッシュは、家具を四角と格子で組み立てた", "mushlamp": "丸くつやのあるランプ。ヴェルナー・パントンは、丸い形とあざやかなプラスチックを好んだ", "glasstable": "向こうが透けて見えるテーブル。倉俣史朗は、アクリルやガラスで浮いているような家具を作った", "beanbag": "ぐにゃっとした、色あざやかな柔らかい椅子。ガエターノ・ペッシェの形は、遊び心にあふれている", "trolley": "車輪つきのプラスチックのワゴン。ジョエ・コロンボは、あざやかなプラスチックの家具をデザインした", "slabbench": "木の縁をそのまま残した厚い一枚板。ジョージ・ナカシマは、木の自然な形を生かした", "stepshelf": "端材を詰めた木の箱を、すべて黒く塗ったもの。ルイーズ・ネヴェルソンは、廃材で大きな黒い壁を作った"};
+for (const id in AX_NOTE_JA) if (ITEM_NOTE[id]) ITEM_NOTE[id] = [ITEM_NOTE[id][0], AX_NOTE_JA[id]];
+const BY_JA = {"KATSUSHIKA HOKUSAI": "葛飾北斎", "ALBERTO GIACOMETTI": "アルベルト・ジャコメッティ", "JEFF KOONS": "ジェフ・クーンズ", "LÁSZLÓ MOHOLY-NAGY": "ラースロー・モホイ＝ナジ", "MAN RAY": "マン・レイ", "NAM JUNE PAIK": "ナムジュン・パイク", "PIET MONDRIAN": "ピエト・モンドリアン", "MICHELANGELO": "ミケランジェロ", "ROMAN MARBLE": "古代ローマの大理石像", "FRANK LLOYD WRIGHT": "フランク・ロイド・ライト", "LE CORBUSIER": "ル・コルビュジエ", "MEMPHIS": "メンフィス", "MEMPHIS GROUP": "メンフィス", "EDWARD CRAVEN WALKER": "エドワード・クレイヴン・ウォーカー", "ACHILLE & PIER GIACOMO CASTIGLIONI": "アキッレ＆ピエール・ジャコモ・カスティリオーニ", "ALESSANDRO MENDINI": "アレッサンドロ・メンディーニ", "ALEXANDER CALDER": "アレクサンダー・カルダー", "ALVAR AALTO": "アルヴァ・アアルト", "ANDY WARHOL": "アンディ・ウォーホル", "BERND & HILLA BECHER": "ベルント＆ヒラ・ベッヒャー", "BRUNO MUNARI": "ブルーノ・ムナーリ", "CARLO SCARPA": "カルロ・スカルパ", "CHARLES & RAY EAMES": "チャールズ＆レイ・イームズ", "CHARLES RENNIE MACKINTOSH": "チャールズ・レニー・マッキントッシュ", "CHARLOTTE PERRIAND": "シャルロット・ペリアン", "DAN FLAVIN": "ダン・フレイヴィン", "DONALD JUDD": "ドナルド・ジャッド", "EILEEN GRAY": "アイリーン・グレイ", "ELSA SCHIAPARELLI": "エルザ・スキャパレリ", "FELIX GONZALEZ-TORRES": "フェリックス・ゴンザレス＝トレス", "FLORENCE KNOLL": "フローレンス・ノル", "GAETANO PESCE": "ガエターノ・ペッシェ", "GEORGE NAKASHIMA": "ジョージ・ナカシマ", "GERRIT RIETVELD": "ヘリット・リートフェルト", "GINO SARFATTI": "ジノ・サルファッティ", "GIO PONTI": "ジオ・ポンティ", "ISAMU NOGUCHI": "イサム・ノグチ", "JAN TSCHICHOLD": "ヤン・チヒョルト", "JEAN PROUVÉ": "ジャン・プルーヴェ", "JOE COLOMBO": "ジョエ・コロンボ", "JOSEF ALBERS": "ジョセフ・アルバース", "JOSEF HOFFMANN": "ヨーゼフ・ホフマン", "JOSEF MÜLLER-BROCKMANN": "ヨゼフ・ミューラー＝ブロックマン", "JOSEPH CORNELL": "ジョゼフ・コーネル", "KEITH HARING": "キース・ヘリング", "KEITH SONNIER": "キース・ソニエ", "LE CORBUSIER, P. JEANNERET, C. PERRIAND": "ル・コルビュジエ、ピエール・ジャンヌレ、シャルロット・ペリアン", "LOUISE NEVELSON": "ルイーズ・ネヴェルソン", "LUCIO FONTANA": "ルーチョ・フォンタナ", "MARCEL BREUER": "マルセル・ブロイヤー", "MARCO ZANUSO & RICHARD SAPPER": "マルコ・ザヌーソ＆リチャード・サッパー", "MARK ROTHKO": "マーク・ロスコ", "MAX BILL": "マックス・ビル", "OTTO PIENE": "オットー・ピーネ", "PIERRE JEANNERET": "ピエール・ジャンヌレ", "POUL HENNINGSEN": "ポール・ヘニングセン", "RICHARD HAMILTON": "リチャード・ハミルトン", "SERGE MOUILLE": "セルジュ・ムイユ", "SHIRO KURAMATA": "倉俣史朗", "SOL LEWITT": "ソル・ルウィット", "SONIA DELAUNAY": "ソニア・ドローネー", "VERNER PANTON": "ヴェルナー・パントン"};
+function byJa(by){ const n = String(by || '').replace(/^[A-Z ]+:\s*/, '').replace(/\s*\(.*$/, ''); let best = ''; for (const k in BY_JA) if (n.startsWith(k) && k.length > best.length) best = k; return best ? BY_JA[best] : ''; }
 let roomZ = null, zTipEl = null;
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 function zoomReset(){ roomZ = null; camZoom = 0; camFocus = null; if (zTipEl){ zTipEl.remove(); zTipEl = null; } }
@@ -3001,7 +3020,7 @@ function zoomTo(o){
   const def = o.def, note = ITEM_NOTE[def.id];
   zTipEl = document.createElement('div'); zTipEl.className = 'ztip';
   const by = def.by ? String(def.by).replace(/\s*\([^)]*\)\s*$/, '') : '';   // the maker without the years
-  zTipEl.innerHTML = '<b>' + esc(def.en.toUpperCase()) + '</b><span class="ja">' + esc(def.ja) + (by ? '<i>' + esc(by) + '</i>' : '') + '</span>' + (note ? '<span class="zn">' + esc(note[1]) + '</span>' : '') + '<span class="zh">TAP TO GO BACK / タップで戻る</span>';   // the note in Japanese only
+  zTipEl.innerHTML = '<b>' + esc(def.en.toUpperCase()) + '</b><span class="ja">' + esc(def.ja) + (by ? '<i>' + esc(by) + (byJa(def.by) ? ' ' + esc(byJa(def.by)) : '') + '</i>' : '') + '</span>' + (note ? '<span class="zn">' + esc(note[1]) + '</span>' : '') + '<span class="zh">TAP TO GO BACK / タップで戻る</span>';   // the note in Japanese only
   zTipEl.style.top = Math.round((RC.vy1 || H*.6) - 8) + 'px'; zTipEl.style.transform = 'translate(-50%, -100%)';
   document.body.appendChild(zTipEl);
   // fit the thing into the part of the picture the note leaves free
@@ -3731,7 +3750,7 @@ function rollItem(depth){
   // most furniture, lamps and pictures are artists' pieces now: a kind with no plain finds left draws from its artists' pieces
   let list = CAT_LIST[cat] && CAT_LIST[cat].length ? CAT_LIST[cat] : ITEMS.filter(it => it.cat === cat && it.ax).map(it => it.id);
   if (!list.length) list = CAT_LIST.junk;
-  const own = new Set(S.items.map(it => it.id).concat(ware && ware.bag ? ware.bag : [])), fresh = list.filter(id => !own.has(id));
+  const own = new Set(S.items.map(it => it.id).concat(ware && ware.bag ? ware.bag : [])), fresh = list.filter(id => !own.has(id) || (id === 'cassette' && tapesOwned() < TRACKS.length - 1));   // a cassette keeps turning up while there are tapes left to find
   return pick(fresh.length ? fresh : list);   // mostly things not yet in the room
 }
 /* fixed finds so the first runs have something to aim for */
@@ -3999,7 +4018,10 @@ const TRACKS = [
   { id:'tape01', en:'TAPE 01  AIR WORKS', ja:'テープ 01　換気の音', file:'bgm/tape01.mp3', loop:40, gain:4.37 },
   { id:'tape02', en:'TAPE 02  STATIC GARDEN', ja:'テープ 02　雑音の庭', file:'bgm/tape02.mp3', loop:40, gain:4.27 },
   { id:'tape03', en:'TAPE 03  NIGHT SHIFT', ja:'テープ 03　夜勤', file:'bgm/tape03.mp3', loop:34.285714, gain:4.62 },
-  { id:'tape04', en:'TAPE 04  LAST BUS', ja:'テープ 04　最終バス', file:'bgm/tape04.mp3', loop:45.714286, gain:5.31 }   /* gains even the five songs out to the same loudness (measured 12-23) */
+  { id:'tape04', en:'TAPE 04  LAST BUS', ja:'テープ 04　最終バス', file:'bgm/tape04.mp3', loop:45.714286, gain:5.31 },
+  { id:'tape05', en:'TAPE 05  FILTER CHANGE', ja:'テープ 05　フィルター交換', file:'bgm/tape05.mp3', loop:41.73913, gain:4.90 },
+  { id:'tape06', en:'TAPE 06  PRESSURE GAUGE', ja:'テープ 06　圧力計', file:'bgm/tape06.mp3', loop:36.923077, gain:4.63 },
+  { id:'tape07', en:'TAPE 07  NIGHT VENT', ja:'テープ 07　夜の換気口', file:'bgm/tape07.mp3', loop:48, gain:5.31 }   /* gains even the songs out to the same loudness (EBU R128, measured 12-23/24) */
 ];
 const tapesOwned = () => Math.min(TRACKS.length - 1, Math.max(S.introSeen ? 1 : 0, S.tapes || 0));   // tape 01 comes with the opening
 const curTrack = () => TRACKS[Math.min(S.track != null ? S.track : (S.introSeen ? 1 : 0), tapesOwned())] || TRACKS[0];
@@ -4108,7 +4130,7 @@ function showGot(def, cv, hold){
   el.querySelector('.got-ja').textContent = def.ja + 'を手に入れた！';
   el.querySelector('.got-note').textContent = note[0];
   el.querySelector('.got-note-ja').textContent = note[1];
-  el.querySelector('.got-by').textContent = def.by || '';
+  el.querySelector('.got-by').textContent = (def.by || '') + (byJa(def.by) ? ' / ' + byJa(def.by) : '');
   el.classList.remove('out'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   const faces = facesCv(def, cv || 0); let lo = 1e9, hi = -1e9, rr = 0;
   for (const f of faces) for (const q of f.p){ lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); rr = Math.max(rr, Math.hypot(q[0], q[2])); }
@@ -6399,7 +6421,7 @@ cv.addEventListener('pointerdown', e => {
     }
     const def = hit.o.def;
     if (hit.o.box){ openStore(); return; }
-    if (S.introSeen && S.tutDone && !opMsg){ zoomTo(hit.o); return; }
+    if (S.introSeen && S.tutDone && !opQ && !(opMsg && opMsg.hold)){ if (opMsg) opMsg = null; zoomTo(hit.o); return; }   // a passing line (the window, low supplies) no longer stops the close look
     tipEl = document.createElement('div'); tipEl.className = 'tip';
     tipEl.textContent = def.en;
     const j = document.createElement('span'); j.className = 'ja'; j.textContent = def.ja; tipEl.appendChild(j);
@@ -6482,7 +6504,7 @@ function openInv(){
   for (const r of rows){
     if (grp(r.def) !== lastCat){ lastCat = grp(r.def); const h = document.createElement('div'); h.className = 'inv-cat'; const cn = CAT_NAME[lastCat] || [lastCat.toUpperCase(), '']; h.innerHTML = cn[0] + '<span class="ja">' + cn[1] + '</span>'; list.appendChild(h); }
     const note = ITEM_NOTE[r.def.id] || ['', ''], b = document.createElement('button'); b.className = 'mg-item inv-item' + (r.it.off ? ' off' : '');
-    b.innerHTML = '<span class="mg-en">' + r.def.en + '<span class="ja">' + r.def.ja + '</span>' + (r.def.by ? '<span class="inv-by">' + r.def.by + '</span>' : '') + '<span class="inv-note">' + note[0] + '<span class="ja">' + note[1] + '</span></span></span><span class="inv-sw">' + (r.it.off ? 'OFF<span class="ja">しまう</span>' : 'ON<span class="ja">置く</span>') + '</span>';
+    b.innerHTML = '<span class="mg-en">' + r.def.en + '<span class="ja">' + r.def.ja + '</span>' + (r.def.by ? '<span class="inv-by">' + r.def.by + (byJa(r.def.by) ? ' / ' + byJa(r.def.by) : '') + '</span>' : '') + '<span class="inv-note">' + note[0] + '<span class="ja">' + note[1] + '</span></span></span><span class="inv-sw">' + (r.it.off ? 'OFF<span class="ja">しまう</span>' : 'ON<span class="ja">置く</span>') + '</span>';
     b.addEventListener('click', () => { toggleItem(r.i); beep(r.it.off ? 330 : 660, .05, 'triangle', .03); openInv(); });
     list.appendChild(b);
   }
@@ -6530,7 +6552,7 @@ function openDexView(ids, i, all){
     const cat = def.ax ? ['ART & DESIGN', '作家もの'] : (CAT_NAME[def.cat] || [String(def.cat).toUpperCase(), '']);
     ov.innerHTML = '<div class="mg-box dex-v"><div class="mg-head">No. ' + String(no).padStart(3, '0') + ' / ' + String(all.length).padStart(3, '0') + '  ' + cat[0] + '<span class="ja">' + cat[1] + '</span></div>'
       + '<div class="dex-body"><div class="dex-stage"><canvas id="dexCv" width="200" height="200"></canvas></div>'
-      + '<div class="dex-name">' + def.en + '<span class="ja">' + def.ja + '</span></div>' + (def.by ? '<div class="dex-by">' + def.by + '</div>' : '')
+      + '<div class="dex-name">' + def.en + '<span class="ja">' + def.ja + '</span></div>' + (def.by ? '<div class="dex-by">' + def.by + (byJa(def.by) ? ' / ' + byJa(def.by) : '') + '</div>' : '')
       + (note[0] ? '<div class="dex-note">' + note[0] + '<span class="ja">' + note[1] + '</span></div>' : '')
       + '</div>'
       + '<div class="mg-foot"><button class="mg-copy ghost" id="dexPrev" style="flex:1">PREV<span class="ja">前へ</span></button><button class="mg-copy ghost" id="dexNext" style="flex:1">NEXT<span class="ja">次へ</span></button><button class="mg-copy ghost" id="dexClose" style="flex:1">CLOSE<span class="ja">閉じる</span></button></div></div>';
@@ -6675,7 +6697,7 @@ if (document.addEventListener){ let lastEnd = 0;
 $('titleBtn') && $('titleBtn').addEventListener('click', () => { save(); try{ location.reload(); }catch(e){} });
 /* moving a save to another browser: everything (the game and the minigame records) as one line of text.
    CO2SAVE1: then base64 of {app, v, s, mg}. A save from any earlier version loads, and load() brings it up to date */
-const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 90;
+const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 94;
 function saveCode(){ save(); let mg = {}; try{ mg = JSON.parse(localStorage.getItem(KEY + '_mg') || '{}') || {}; }catch(e){}
   const json = JSON.stringify({ app:'co2', v:SAVE_V, s:S, mg }); return SAVE_TAG + btoa(unescape(encodeURIComponent(json))); }
 function readSaveCode(t){
