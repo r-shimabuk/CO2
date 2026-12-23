@@ -110,6 +110,14 @@ button{font-family:inherit}
 .bd-sub{font-size:10px;color:var(--ink-dim);letter-spacing:.06em;margin:-6px 0 12px}
 .bd-h{font-size:10px;font-weight:700;color:var(--orange);letter-spacing:.08em;margin:16px 0 6px;border-top:1px solid var(--ink-dim);padding-top:10px}
 .bd-h .ja{font-size:9px;color:var(--ink-dim);margin-left:6px;font-weight:400}
+.st-list{display:flex;flex-direction:column;gap:5px;max-height:52vh;overflow-y:auto;margin:0 -4px;padding:0 4px}
+.st-row{display:flex;gap:8px;align-items:center;border:1.5px solid var(--orange-faint);padding:7px 9px}
+.st-row .nm{flex:1;min-width:0;font-size:12px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis}
+.st-row .nm .ja{display:block;font-size:9.5px;font-weight:400;color:var(--ink-dim)}
+.st-row .nm small{display:block;font-size:8.5px;letter-spacing:.06em;color:var(--ink-dim)}
+.st-row .pal-btn{flex:none;padding:5px 8px;font-size:11px}
+.st-row .pal-btn .ja{display:block;font-size:8.5px}
+.st-row.pick{border-color:var(--hi,#45d65a);border-style:solid}
 .bd-list{display:flex;flex-direction:column;gap:6px}
 .bd-row{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--orange);padding:8px 10px}
 .bd-row.lock{border-color:var(--ink-dim);border-style:dashed;color:var(--ink-dim)}
@@ -271,6 +279,10 @@ body.fr3 #roomBar .big-btn:active{transform:translate(3px,3px);box-shadow:1px 1p
 .howto b{color:var(--orange)}
 .tapgo{margin-top:26px;font-size:11px;font-weight:700;color:var(--orange);letter-spacing:.1em;animation:blink 1.3s ease-in-out infinite}
 @keyframes blink{50%{opacity:.35}}
+.ver{position:absolute;right:12px;bottom:12px;font-family:var(--mono,monospace);font-size:9px;letter-spacing:.1em;color:var(--ink-dim);display:flex;align-items:center;gap:4px}
+.ver b{font-weight:400;color:#45d65a}
+.ver .ja{font-size:8px;letter-spacing:0;margin-left:2px}
+.ver i{width:4px;height:4px;background:#45d65a;animation:blink 1.6s steps(2) infinite}
 .proto{position:absolute;bottom:14px;left:0;right:0;font-size:9px;color:var(--ink-dim);letter-spacing:.08em}
 
 .jobs{margin-top:16px;display:flex;flex-direction:column;gap:8px}
@@ -292,6 +304,16 @@ body.fr3 #roomBar .big-btn:active{transform:translate(3px,3px);box-shadow:1px 1p
 .job .go{border:none;background:var(--orange);color:var(--white);font-weight:700;font-size:11px;padding:10px 12px;min-width:64px;min-height:44px;cursor:pointer;letter-spacing:.06em}
 .job .go:disabled{background:transparent;color:var(--ink-dim);border:1.5px solid var(--ink-dim)}
 
+.res-sup{display:flex;gap:6px;margin-top:12px}
+.res-sup .rs{flex:1;border:1.5px solid currentColor;padding:6px 8px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:6px;align-items:center}
+.res-sup .rs i{grid-row:1/3;width:8px;height:22px;background:repeating-linear-gradient(#e0a800 0 4px,transparent 4px 6px)}
+.res-sup .rs i.w{background:repeating-linear-gradient(#1f9fbf 0 4px,transparent 4px 6px)}
+.res-sup .k{font-size:11px;font-weight:700;letter-spacing:.08em;display:flex;justify-content:space-between;gap:4px}
+.res-sup .k .ja{font-size:9px;font-weight:400;letter-spacing:0}
+.res-sup b{font-size:26px;line-height:1;text-align:right}
+.res-sup small{grid-column:2;text-align:right;font-size:9.5px;opacity:.8}
+.res-sup b.pop{animation:rsPop .25s}
+@keyframes rsPop{50%{transform:scale(1.18)}}
 .res-list{margin-top:14px;font-size:12.5px;font-weight:700;border-top:2px dashed rgba(22,17,13,.55)}
 .res-line{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dotted rgba(22,17,13,.45)}
 .res-line .ja{display:block;font-size:10px;font-weight:400;opacity:.85}
@@ -737,6 +759,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="tapgo">TAP TO START / タップで開始</div>
   <div class="sndnote">SOUND ON<span class="ja">音が出ます。鳴らないときはマナーモードを確認</span></div>
   <div class="proto">PROTOTYPE — 試作版</div>
+  <div class="ver" id="verTag"><i></i>BUILD <b>v87</b><span class="ja">版</span></div>
 </div>
 
 <!-- JOB BOARD -->
@@ -772,6 +795,15 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
     <div class="bd-list" id="binderList"></div>
     <div id="binderGear"></div>
     <div class="row"><button class="big-btn ghost" id="binderClose">CLOSE<span class="ja">閉じる</span></button></div>
+  </div>
+</div>
+
+<div class="ov" id="storeCard">
+  <div class="card">
+    <h2 id="stTitle">STORAGE BOXES<span class="ja">段ボール</span></h2>
+    <div class="bd-sub" id="stSub"></div>
+    <div class="st-list" id="stList"></div>
+    <div class="row"><button class="big-btn ghost" id="stClose">CLOSE<span class="ja">閉じる</span></button></div>
   </div>
 </div>
 
@@ -811,6 +843,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
 <div class="ov" id="result">
   <div class="card solid">
     <h2 id="resTitle">BACK HOME<span class="ja">帰宅</span></h2>
+    <div class="res-sup" id="resSup"><div class="rs"><i class="f"></i><span class="k">FOOD<span class="ja">集めた食料</span></span><b class="num" id="rsF">+0</b><small class="num" id="rsF2"></small></div><div class="rs"><i class="w"></i><span class="k">H2O<span class="ja">集めた水</span></span><b class="num" id="rsW">+0</b><small class="num" id="rsW2"></small></div></div>
     <div class="res-list" id="resList"></div>
     <div class="res-sum"><span>ITEMS / 持ち帰った物</span><span class="amt num" id="resCount">0</span></div>
     <div class="res-sum" style="margin-top:4px;font-size:11px"><span>DEPTH / 到達した奥行き</span><span class="num" id="resDepth">0 m</span></div>
@@ -1480,7 +1513,7 @@ ITEMS.push(
   {id:'sup_water', en:'Bottled water', ja:'水のボトル', cat:'supply', h:.5, b:() => Z(P(0,0,.1,.11,0,.03,10,'wtl'), P(0,0,.11,.11,.03,.3,10,'wtl'), P(0,0,.112,.112,.14,.22,10,'b'), P(0,0,.113,.113,.165,.195,10,'w'),
     P(0,0,.11,.06,.3,.4,10,'wtl'), P(0,0,.05,.045,.4,.44,10,'wtl'), P(0,0,.05,.05,.44,.5,8,'b'), P(0,0,.035,.035,.08,.27,8,'tq'))}
 );
-const SUP = { food:{ pick:4, use:6 }, water:{ pick:5, use:8 }, low:25, pen:.85, start:60 };   // per pick-up, per CHARGE, below this it is short, and the oxygen made while short
+const SUP = { food:{ pick:4, use:6 }, water:{ pick:5, use:8 }, low:25, pen:.85, start:30 };   // per pick-up, per CHARGE, below this it is short, and the oxygen made while short
 const BYID = {}; for (const it of ITEMS){ BYID[it.id] = it; }
 /* ---------- finer models (about PS2): bevelled parts, cushions, tapered legs, inset fronts, knobs ---------- */
 const plain = fn => (...a) => { const d = DETAIL; DETAIL = 0; try { return fn(...a); } finally { DETAIL = d; } };   // small parts stay simple
@@ -2035,6 +2068,7 @@ const PAL_MULTI = ['#ff3d00','#ece6da','#8d9196','#f0692c','#34343a','#fff6dc','
 const PAL_TWO = PAL_MULTI.map(() => OR32);
 /* material: [albedo, emissive] */
 const MAT = { w:[1,0], g:[1,0], o:[1,.05], k:[1,0], e:[0,1], d:[1,0], f:[1,0], p:[1,.05], c:[1,0], v:[1,0], b:[1,0], y:[1,0], ce:[1,.22], pv:[1,.06], cn:[1,0], cw:[1,0], cwb:[1,0], bl:[1,0], wsg:[1,0], wtl:[1,0], wwd:[1,0], wdm:[1,0], yl:[1,0], tq:[1,0], rd:[1,0], pk:[1,.04], fck:[1,0], fcp:[1,0], ftt:[1,0], fw:[1,0], wpl:[1,0], fpq:[1,0], wnv:[1,0], wgr:[1,0], wbr:[1,0], nr:[0,1.05], nc:[0,1.05], ny:[0,1.05], np:[0,1.05], lv1:[1,0], lv2:[1,0], lv3:[1,.05], bk:[1,0], bk2:[1,0], fl0:[1,0] };
+Object.assign(MATRGB, { crb:[172,138,98], crd:[140,108,74], crt:[222,204,160], crl:[236,232,220], crk:[70,56,44] }); Object.assign(MAT, { crb:[1.3,.05], crd:[1.25,.05], crt:[1.2,.06], crl:[1.1,.08], crk:[1,0] });
 // the narrow chamfers on edges: the same colour, catching a little more light
 for (const k of Object.keys(MAT)){ MAT[k + '^'] = [MAT[k][0]*1.42, MAT[k][1]]; if (MATRGB[k]) MATRGB[k + '^'] = MATRGB[k]; }
 const LK = norm([.35, .8, -.9]);     // sunlight comes in through the window (towards the light)
@@ -2681,14 +2715,44 @@ const SURF = new Set(['table','glasstable','terrazzo','zigtable','plydesk','draw
 function roleOf(def){ if (def.cat === 'shelf' && (def.h > 1)) return 'tall'; return ROLE_OF[def.id] || (isSmall(def) ? 'small' : 'big'); }
 const ROLE_ORDER = ['tall','rug','table','sofa','seat','bedside','side','flamp','low','big','small'];
 const ROLE_RANK = ['sofa','tubesofa','ax_lounger','slabbench','glasstable','plydesk'];   // inside a role: the real sofa first, the coffee table before the desk
+/* the room shows at most ROOM_CAP things (light enough for a slow phone); the rest goes into cardboard boxes in the corner, kept, never deleted */
+const ROOM_CAP = 40, BOX_CELLS = new Set([3, 4, 10]);   // the floor just past the foot of the bed
+let BOX_N = 0;
+const boxedIdx = () => S.items.map((it, i) => i).filter(i => S.items[i].box && BYID[S.items[i].id]);
+const roomIdx = () => S.items.map((it, i) => i).filter(i => !S.items[i].box && BYID[S.items[i].id]);
+function capRoom(){
+  const live = roomIdx(); if (live.length <= ROOM_CAP){ BOX_N = boxedIdx().length; return; }
+  // when the room is full, odds and ends go into the boxes first, the artists' pieces last; among equals, the newest
+  const keep = i => { const d = BYID[S.items[i].id]; return d.ax ? 3 : d.cat === 'junk' ? 0 : d.cat === 'book' || d.cat === 'clothes' ? 1 : 2; };
+  const out = live.slice().sort((a, b) => keep(a) - keep(b) || b - a).slice(0, live.length - ROOM_CAP);
+  for (const i of out) S.items[i].box = 1;
+  BOX_N = boxedIdx().length;
+}
+const BOX_DEF = { id:'__boxes', en:'Storage boxes', ja:'段ボール', cat:'box' };
+function boxFaces(n){
+  // a pile of cardboard boxes: bevelled bodies, a tape strip over the flaps, a paper label, the flap seam; one more box for every few things kept
+  const k = Math.min(9, Math.max(1, Math.ceil(n/4))), out = [];
+  const spots = [[0,0,0],[.44,0,0],[0,.44,0],[.44,.44,0],[0,0,1],[.44,.22,1],[0,.44,1],[.44,0,1],[.22,.22,2]];
+  for (let i=0;i<k;i++){ const [dx, dz, lv] = spots[i], h = .3 + ((i*37) % 5)*.01, w = .2 - ((i*13) % 3)*.01, d = .2 - ((i*7) % 3)*.008, rot = (((i*29) % 7) - 3)*.035;
+    let y0 = 0; for (let j=0;j<i;j++){ const q = spots[j]; if (Math.abs(q[0] - dx) < .3 && Math.abs(q[1] - dz) < .3 && q[2] < lv) y0 = Math.max(y0, (q[2] + 1)*.31); }
+    const c = i % 3 === 2 ? 'crd' : 'crb', F = Z(Br(-w, 0, -d, w, h, d, c, .018),
+      B0(-w + .004, h, -.035, w - .004, h + .004, .035, 'crt'),
+      B0(-w - .002, h - .1, -.035, -w + .001, h + .002, .035, 'crt'), B0(w - .001, h - .1, -.035, w + .002, h + .002, .035, 'crt'),
+      B0(-w + .03, h + .001, -.004, w - .03, h + .006, .004, 'crk'),
+      B0(-.075, h*.42, d - .001, .06, h*.42 + .085, d + .004, 'crl'), B0(-.06, h*.42 + .06, d + .003, .035, h*.42 + .067, d + .006, 'crk'), B0(-.06, h*.42 + .038, d + .003, .0, h*.42 + .045, d + .006, 'crk'),
+      B0(-w + .02, .02, d - .001, -w + .07, .07, d + .004, 'crk'));
+    out.push(...tf(F, p => { const q = rotY(rot)(p); return [q[0] - 2.2 + dx, q[1] + y0, q[2] - .05 + dz]; })); }
+  return fin(out, 2);
+}
 function planRoom(){
+  capRoom();
   cellH = CELLS.map(()=>0); wallUsed = new Set(); wallExtra = 0; shelfSlots = new Map([['w', wallShelfSlots()]]); ceilUsed = new Set(); ceilExtra = 0;
   const seed = S.rugSeed || 7, hash = s => { let h = seed*131; for (let i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) % 1000003; return (h % 1000)/1000; };
   const used = new Map(), tops = new Map(); let L = 0, Rt = 0;
   const order = [], floor = [], rest = [];
-  S.items.forEach((it, idx) => { const def = BYID[it.id]; if (!def) return; if (def.wall || def.cat === 'hang') rest.push(idx); else floor.push(idx); });
+  S.items.forEach((it, idx) => { const def = BYID[it.id]; if (!def || it.box) return; if (def.wall || def.cat === 'hang') rest.push(idx); else floor.push(idx); });
   // walls and ceiling keep the places they were given
-  for (const idx of rest){ const it = S.items[idx], def = BYID[it.id]; if (!it.pl || (it.pl.k === 'w' && it.pl.s >= WALL_SLOTS.length)) it.pl = placementFor(def); commitPlacement(def, it.pl, idx); order.push(idx); }
+  for (const idx of rest){ const it = S.items[idx], def = BYID[it.id]; if (!it.pl || it.pl.k == null || (it.pl.k === 'w' && it.pl.s >= WALL_SLOTS.length)){ const cv = it.pl && it.pl.cv; it.pl = placementFor(def); if (cv != null) it.pl.cv = cv; } commitPlacement(def, it.pl, idx); order.push(idx); }
   const ordOf = idx => S.items[idx].ord ?? idx;
   floor.sort((a, b) => ROLE_ORDER.indexOf(roleOf(BYID[S.items[a].id])) - ROLE_ORDER.indexOf(roleOf(BYID[S.items[b].id])) || ((ROLE_RANK.indexOf(S.items[a].id) + 1 || 99) - (ROLE_RANK.indexOf(S.items[b].id) + 1 || 99)) || ordOf(a) - ordOf(b));
   const put = (idx, sp, r, onTop) => { const it = S.items[idx], def = BYID[it.id], cv = it.pl && it.pl.cv != null ? it.pl.cv : Math.floor(hash(it.id + 'c')*5);
@@ -2702,7 +2766,7 @@ function planRoom(){
       const tc = [...tops.keys()].filter(c => tops.get(c) < 1 && cellH[c] + hh < 2.4).sort((a, b) => cellH[a] - cellH[b] || hash(it.id + a) - hash(it.id + b));
       if (tc.length){ const c = tc[0]; tops.set(c, tops.get(c) + 1); put(idx, SPOTS.find(s => s.c === c) || {c, x:CELLS[c][0], z:CELLS[c][1]}, Math.floor(hash(it.id)*4), true); continue; }
     }
-    const fits = sp => !used.has(sp.c) && !RESERVED.has(sp.c) && !(sp.low && hh > .75) && !(role === 'tall' && sp.x === 0 && sp.z === -3 && hh > 1.6 && false);
+    const fits = sp => !used.has(sp.c) && !RESERVED.has(sp.c) && !(BOX_N && BOX_CELLS.has(sp.c)) && !(sp.low && hh > .75) && !(role === 'tall' && sp.x === 0 && sp.z === -3 && hh > 1.6 && false);
     // every spot is open to everything, but a thing's own kind of spot comes first; tall things stay on the walls
     const onWall = sp => sp.z === -3 || Math.abs(sp.x) === 3;
     let cand = SPOTS.filter(fits); if (role === 'tall' && cand.some(onWall)) cand = cand.filter(onWall);
@@ -2735,6 +2799,7 @@ function rebuildRoom(){
     if (it.pl.k === 'f' && it.pl.y < .01){ let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9; for (const fc of faces) for (const q of fc.p){ x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]); z0=Math.min(z0,q[2]); z1=Math.max(z1,q[2]); } shadow = shadowQuad(x0-.05, z0-.05, x1+.05, z1+.05); }
     roomObjs.push({idx, def, faces, shadow, dy:0, vy:0, delay:0});
   });
+  if (BOX_N){ const faces = boxFaces(BOX_N); roomObjs.push({idx:-1, def:BOX_DEF, faces, shadow:shadowQuad(-2.45, -.3, -1.52, .63), dy:0, vy:0, delay:0, box:1}); }
   // every lamp and neon sign lights what is near it
   LIGHTS = [];
   for (const o of roomObjs){ if (!LAMP_IDS.has(o.def.id)) continue; let x=0,y=0,z=0,n=0; for (const fc of o.faces){ x += fc.m[0]; y += fc.m[1]; z += fc.m[2]; n++; }
@@ -2743,7 +2808,7 @@ function rebuildRoom(){
   for (const o of roomObjs) relight(o.faces);
   roomDirty = true;
 }
-const GAP = 6, TEL_ROW = 28, TEL_H = 2*TEL_ROW + GAP + GAP + 33, BTN_H = 70;
+const GAP = 6, TEL_ROW = 28, SUP_H = TEL_ROW, TEL_H = TEL_ROW + GAP + SUP_H + GAP + 33, BTN_H = 70;   // one row of readings, the food and water gauges in the second row's place, the story line: the same height as before, so the camera keeps its size
 function fitRoom(){
   // HUD, camera, windows and the two buttons stack with the same gap between each
   let top = Math.min(250, H*.32), x0 = 16, x1 = W - 16;
@@ -3271,6 +3336,28 @@ function worldWindows(x0, y0, x1, y1, t, list){
   });
   return y0 + rows*(rh + gap);
 }
+/* food and water: two large gauges of ten LED blocks under the camera; short of 25 they blink red */
+let supFlashUntil = 0;
+const SUP_COL = { food:'#ffd84a', water:'#4fd1e8' };
+function drawSupply(t, x0, x1, y, h){
+  if (!(h > 20)) return;
+  const w = (x1 - x0 - GAP)/2, d2 = Math.max(1, Math.round(2*DPR)), now = Date.now(), flash = now < supFlashUntil, ty = y + (h - 14)/2;
+  [['food', 'FOOD', '食料'], ['water', 'H2O', '水']].forEach(([k, en, ja], i) => {
+    const x = x0 + i*(w + GAP), v = Math.round(S[k] == null ? SUP.start : S[k]), low = v < SUP.low, col = SUP_COL[k];
+    const blink = (low || flash) && (Math.floor(t*(flash ? 6 : 3)) % 2), lc = low ? '#ff5a3a' : col;
+    frameBox(ctx, x, y, w, h, flash && blink ? '#ffffff' : dimHex(lc, .6), DARK);
+    pxText(ctx, en, (x + 5)*DPR, ty*DPR, d2, low ? lc : TC.white);
+    const lw = pxW(en)*d2/DPR, jf = '500 8px "Space Grotesk", sans-serif', jw = crispText(ja, jf, '#fff').w;
+    crispDraw(ctx, ja, jf, low ? lc : dimHex(TC.white, .7), x + 5 + lw + 3, ty + 14, 'l');
+    const vs = String(v), vw = pxW(vs)*d2/DPR; pxText(ctx, vs, (x + w - 5)*DPR, ty*DPR, d2, low ? lc : col, 'r');
+    const lx0 = x + 5 + lw + 3 + jw + 5, lx1 = x + w - 5 - Math.max(vw, 22) - 5, n = 10, gap = 2, bw = Math.max(1.5, (lx1 - lx0 - gap*(n - 1))/n);
+    ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+    for (let q=0;q<n;q++){ const on = v > q*10 + .5;
+      ctx.fillStyle = on ? (low ? (blink ? lc : dimHex(lc, .35)) : (flash && blink ? '#ffffff' : col)) : dimHex(TC.white, .14);
+      ctx.fillRect(Math.round((lx0 + q*(bw + gap))*DPR), Math.round((y + 5)*DPR), Math.max(1, Math.round(bw*DPR)), Math.round((h - 10)*DPR)); }
+    ctx.restore();
+  });
+}
 function worldTelemetry(t){
   const x0 = RC.vx0, x1 = RC.vx1, y0 = RC.ty0, y1 = RC.ty1; if (!(y1 - y0 > 30)) return;
   const f3 = (v, n) => v.toFixed(n), st = THEME.win;
@@ -3286,7 +3373,11 @@ function worldTelemetry(t){
     { title:'O2 BANK', cc:TC.orange, n:fmt(S.o2).slice(0, 8), a:st === 'wave' ? [clamp(S.o2/MIN_ENTRY, 0, 1), .3, .6, clamp(S.o2/MIN_ENTRY, 0, 1)*.8] : [clamp(S.o2/MIN_ENTRY, 0, 1)], lamp: st === 'flip' && S.o2 < MIN_ENTRY ? '#ffe600' : null }
   ];
   if (st === 'wave') list[0].a = bars(7, 5);
-  const yEnd = worldWindows(x0, y0, x1, y1, t, list);
+  // the food and water gauges take the places of UPTIME, TEMP and POWER
+  const keep = list.filter(it => it.title === 'AIR MIX' || it.title === 'PRESSURE' || it.title === 'O2 BANK');
+  const rowEnd = worldWindows(x0, y0, x1, Math.min(y1, y0 + (st === 'ring' ? 46 : 30)), t, keep) || y0;
+  const sy = rowEnd + GAP, sh = Math.min(SUP_H, y1 - sy); drawSupply(t, x0, x1, sy, sh);
+  const yEnd = sh > 20 ? sy + sh : rowEnd;
   if (st === 'wave' && yEnd && y1 - yEnd > 14) uiText(ctx, 'readings jump every night around 3am...', x0 + 6, Math.min(y1 - 4, yEnd + 14), 13, '#e8352b', 'l', 'hand', 700);
   if (st === 'ring' && yEnd && y1 - yEnd > 14) uiText(ctx, 'DAY ' + String(Math.max(1, S.runs + 1)).padStart(3,'0') + ' \u2014 ' + S.items.length + ' things in the room', x0 + 4, Math.min(y1 - 4, yEnd + 13), 10, dimHex(THEME.ink, .8), 'l', 'type');
   if (st === 'flip' && yEnd && y1 - yEnd > 14 && Math.floor(t*2) % 2 === 0) pxBold(ctx, '! SECTOR 4  NO MOTION  ALL DOORS LOCKED', (x0 + 4)*DPR, (yEnd + 2)*DPR, Math.max(1, Math.round(DPR)), '#ff2d2d');
@@ -3438,14 +3529,12 @@ function drawTelemetry(t){
     ['POWER', TC.violet, [{k:'KW', v:f3(.812 + wob(t,.8,6,2)*.03, 4), big:1}, {bar:.55 + wob(t,.6,1,1)*.15}, {k:'PANEL', v:f3(.137 + wob(t,2.1,3,6)*.02, 3), dim:1}]],
     ['O2 BANK', TC.orange, [{k:'S', v:fmt(o2Disp == null ? S.o2 : o2Disp), big:1}, {bar:clamp(S.o2/MIN_ENTRY, 0, 1)}, {k:'MADE', v:fmt(S.made), dim:1}]]
   ];
-  const rowH = Math.min(TEL_ROW, (y1 - y0 - gap)/2);
-  if (rowH < 24){ // short screens: a single row
-    for (let i=0;i<3;i++){ const [ti, cc, li] = W1[i]; telWindow(x0 + i*(cw + gap), y0, cw, y1 - y0, ti, li, t, cc); }
-    return;
-  }
-  for (let i=0;i<6;i++){ const [ti, cc, li] = W1[i]; telWindow(x0 + (i%3)*(cw + gap), y0 + Math.floor(i/3)*(rowH + gap), cw, rowH, ti, li, t, cc); }
+  // the food and water gauges took the places of UPTIME, ROOM and POWER, which were only there to look busy
+  if (y1 - y0 < TEL_ROW + gap + SUP_H){ drawSupply(t, x0, x1, y0, Math.min(SUP_H, y1 - y0)); return; }   // short screens: food and water only
+  [W1[0], W1[1], W1[5]].forEach(([ti, cc, li], i) => telWindow(x0 + i*(cw + gap), y0, cw, TEL_ROW, ti, li, t, cc));
+  drawSupply(t, x0, x1, y0 + TEL_ROW + gap, SUP_H);
   // story: what the radio and the television let slip, typed out a line at a time
-  const ly = y0 + 2*(rowH + gap);
+  const ly = y0 + TEL_ROW + gap + SUP_H + gap;
   if (y1 - ly > 30) drawStory(x0, ly, x1 - x0, Math.min(y1 - ly, 33), t);
 }
 function drawWareTelemetry(t){
@@ -4116,14 +4205,8 @@ function drawGizmo(){
     sq(x - grow, mid - h/2 - grow, w + 2*grow, d, col); sq(x - grow, mid + h/2 - d + grow, w + 2*grow, d, col); sq(x - grow, mid - h/2 - grow, d, h + 2*grow, col); sq(x + w - d + grow, mid - h/2 - grow, d, h + 2*grow, col);
     if (pulse) sq(x + d, mid - h/2 + d, w - 2*d, h - 2*d, col);
     pxText(g, txt, x + 3*d, mid - 3.5*d, d, pulse ? '#0e0d0b' : col); x += w + 6*d; }
-  // 6. a little level meter: eight columns of dots that jump about (its place goes to food and water once the game has begun)
-  if (!(S.introSeen && !MG)) { for (let i=0;i<8;i++){ const lv = Math.floor(2.5 + 2.5*Math.sin(t*(5 + i*1.7) + i*2.1) + Math.sin(t*13 + i)); for (let k=0;k<5;k++) sq(x + i*3*d, mid + 4*d - k*2*d, 2*d, d, k < lv ? (k >= 4 ? '#ff5a3a' : k >= 3 ? '#ffd84a' : hi) : dim); } x += 26*d; }
-  // 7. food and water: two rows of ten LED dots that go out as they are used, blinking red when short
-  if (S.introSeen && !MG){ const rows = [['FOOD', S.food || 0, '#ffd84a'], ['H2O', S.water || 0, '#4fd1e8']], lw = Math.max(pxW('FOOD'), pxW('H2O'))*d + 3*d;
-    rows.forEach(([lab, v, col], r) => { const y0 = mid - 7.5*d + r*8*d, low = v < SUP.low, blink = low && (Math.floor(t*3) % 2);
-      pxText(g, lab, x, y0, d, low ? '#ff5a3a' : cr);
-      for (let i=0;i<10;i++){ const on = v > i*10 + .5; sq(x + lw + i*2*d, y0 + d, d, 5*d, on ? (low ? (blink ? '#ff5a3a' : dim) : col) : dim); } });
-    x += lw + 20*d + 6*d; }
+  // 6. a little level meter: eight columns of dots that jump about
+  { for (let i=0;i<8;i++){ const lv = Math.floor(2.5 + 2.5*Math.sin(t*(5 + i*1.7) + i*2.1) + Math.sin(t*13 + i)); for (let k=0;k<5;k++) sq(x + i*3*d, mid + 4*d - k*2*d, 2*d, d, k < lv ? (k >= 4 ? '#ff5a3a' : k >= 3 ? '#ffd84a' : hi) : dim); } x += 26*d; }
   // 8. a ticker in a box up to the dice: a line of dot text running past
   { const right = c.width - 6*d - 3*15*d - 2*3*d - 6*d, bw = right - x;
     if (bw > 30*d){ const y0 = mid - 6*d, bh = 12*d; sq(x, y0, bw, d, dim); sq(x, y0 + bh - d, bw, d, dim);
@@ -6205,7 +6288,7 @@ function endRun(outOfAir){
   // put the haul into the room now, so a reload never loses it
   ware.newIdx = [];
   ware.bag.forEach((id, i) => { const def = BYID[id]; if (def.cat === 'fix' || def.cat === 'ticket' || def.cat === 'supply') return; if (S.items.some(q => q.id === id)) return; /* one of each thing in the room */ const pl = placementFor(def); if (ware.bagCv[i] != null) pl.cv = ware.bagCv[i]; commitPlacement(def, pl, S.items.length); S.items.push({id, pl, ord:S.items.reduce((m, q, k) => Math.max(m, q.ord ?? k), -1) + 1}); ware.newIdx.push(S.items.length - 1); });
-  save();
+  capRoom(); save();
   const a = $('airlock'); if (a) a.remove();
   if (outOfAir){
     const al = document.createElement('div'); al.className = 'airlock'; al.id = 'airlock';
@@ -6227,8 +6310,19 @@ function showResult(){
     const j = document.createElement('span'); j.className = 'ja'; j.textContent = def.ja; l.appendChild(j);
     const r = document.createElement('span'); r.className = 'tag';
     r.textContent = def.ax ? 'ART & DESIGN / 作家もの' : def.cat === 'ticket' ? 'TICKET / チケット' : def.cat === 'fix' ? 'ROOM / 部屋に追加' : def.cat === 'manual' ? 'NEW RECIPE / レシピ解放' : def.cat === 'gear' ? 'GEAR / 装備' : def.cat === 'armor' ? 'RARE / レア' : def.cat === 'junk' ? 'JUNK / ゴミ' : def.cat.toUpperCase();
+    if (S.items.some(q => q.id === id && q.box)) r.textContent = 'INTO A BOX / 段ボールへ';   // the room is full: it waits in the boxes
     row.appendChild(l); row.appendChild(r); list.appendChild(row);
   }
+  { const box = $('resSup'), on = !MG && ware.phase !== 'goal' && ware.food != null; box.style.display = on ? '' : 'none';
+    if (on){ const f = ware.food || 0, wv = ware.water || 0, T = Math.min(1.4, .35 + (f + wv)/90), pnow = () => (typeof performance !== 'undefined' ? performance.now() : Date.now()), t0 = pnow(); let last = -1;
+      $('rsF2').textContent = ''; $('rsW2').textContent = ''; $('rsF').textContent = '+0'; $('rsW').textContent = '+0';
+      const step = () => { const k = Math.min(1, (pnow() - t0)/(T*1000)), a = Math.round(f*k), b = Math.round(wv*k);
+        $('rsF').textContent = '+' + a; $('rsW').textContent = '+' + b;
+        if (a + b !== last){ if (last >= 0) beep(1100 + (a + b)*9, .02, 'square', .02); last = a + b; }
+        if (k < 1) requestAnimationFrame(step);
+        else { $('rsF2').textContent = 'NOW ' + Math.round(S.food || 0) + '/100 / 今'; $('rsW2').textContent = 'NOW ' + Math.round(S.water || 0) + '/100 / 今';
+          ['rsF', 'rsW'].forEach(id => { const e = $(id); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }); beep(1760, .06, 'triangle', .04); } };
+      setTimeout(() => requestAnimationFrame(step), 250); } }
   $('resCount').textContent = ware.bag.length;
   $('resDepth').textContent = ware.depth.toFixed(2) + ' m';
   show('result', true);
@@ -6290,6 +6384,7 @@ cv.addEventListener('pointerdown', e => {
       return;
     }
     const def = hit.o.def;
+    if (hit.o.box){ openStore(); return; }
     if (S.introSeen && S.tutDone && !opMsg){ zoomTo(hit.o); return; }
     tipEl = document.createElement('div'); tipEl.className = 'tip';
     tipEl.textContent = def.en;
@@ -6300,6 +6395,40 @@ cv.addEventListener('pointerdown', e => {
     const t = tipEl; setTimeout(() => { if (tipEl === t){ t.remove(); tipEl = null; } }, 2200);
   }
 });
+/* the storage boxes: what is kept, and swapping a kept thing for one in the room */
+let stPick = -1;
+function stCat(def){ const c = def.ax ? CAT_NAME.design : CAT_NAME[def.cat]; return c ? c[0] + ' / ' + c[1] : String(def.cat || '').toUpperCase(); }
+function stRow(i, label, ja, fn){ const it = S.items[i], def = BYID[it.id], r = document.createElement('div'); r.className = 'st-row';
+  const n = document.createElement('div'); n.className = 'nm'; n.textContent = def.en; const j = document.createElement('span'); j.className = 'ja'; j.textContent = def.ja; n.appendChild(j);
+  const sm = document.createElement('small'); sm.textContent = stCat(def); n.appendChild(sm);
+  const b = document.createElement('button'); b.className = 'pal-btn'; b.innerHTML = label + '<span class="ja">' + ja + '</span>'; b.addEventListener('click', e => { e.stopPropagation(); fn(); });
+  r.appendChild(n); r.appendChild(b); return r; }
+function stRender(){
+  const L = $('stList'); L.innerHTML = ''; const kept = boxedIdx(), shown = roomIdx();
+  if (stPick < 0){
+    $('stTitle').childNodes[0].textContent = 'STORAGE BOXES ';
+    $('stSub').textContent = shown.length + ' IN THE ROOM / 部屋に' + shown.length + '品　' + kept.length + ' IN BOXES / 箱に' + kept.length + '品（部屋は' + ROOM_CAP + '品まで）';
+    if (!kept.length){ const e = document.createElement('div'); e.className = 'res-empty'; e.textContent = 'The boxes are empty. / 箱は空です'; L.appendChild(e); }
+    kept.slice().reverse().forEach(i => L.appendChild(stRow(i, 'TAKE OUT', '部屋に出す', () => {
+      if (roomIdx().length < ROOM_CAP){ stSwap(i, -1); return; }
+      stPick = i; stRender(); beep(880, .04, 'triangle', .03); })));
+  } else {
+    const def = BYID[S.items[stPick].id];
+    $('stTitle').childNodes[0].textContent = 'SWAP ';
+    $('stSub').textContent = 'The room is full. Pick one to pack away for ' + def.en + ' / ' + def.ja + 'と入れ替えて、箱にしまう物を選ぶ';
+    const back = document.createElement('div'); back.className = 'st-row pick'; back.innerHTML = '<div class="nm">' + esc(def.en) + '<span class="ja">' + esc(def.ja) + '（箱から出す物）</span></div>';
+    const bb = document.createElement('button'); bb.className = 'pal-btn'; bb.innerHTML = 'BACK<span class="ja">戻る</span>'; bb.addEventListener('click', e => { e.stopPropagation(); stPick = -1; stRender(); }); back.appendChild(bb); L.appendChild(back);
+    shown.forEach(i => L.appendChild(stRow(i, 'PACK', 'しまう', () => stSwap(stPick, i))));
+  }
+}
+function stSwap(outI, inI){
+  const a = S.items[outI]; a.box = 0; a.pl = { cv: a.pl && a.pl.cv };
+  if (inI >= 0){ const b = S.items[inI]; b.box = 1; b.ord = 0; }
+  a.ord = Math.max(0, ...S.items.map(q => q.ord || 0)) + 1;   // the thing taken out keeps its place in the room
+  stPick = -1; save(); rebuildRoom(); roomDirty = true; stRender(); beep(1320, .05, 'square', .03); setTimeout(() => beep(1760, .05, 'square', .025), 60);
+}
+function openStore(){ stPick = -1; stRender(); show('storeCard', true); beep(660, .05, 'triangle', .035); }
+$('stClose').addEventListener('click', () => { show('storeCard', false); stPick = -1; });
 const runBtn = $('runBtn');
 const setRun = on => { running = on && !!ware && ware.phase !== 'end'; runBtn.classList.toggle('held', running); };
 runBtn.addEventListener('pointerdown', e => { e.preventDefault(); setRun(true); try{ runBtn.setPointerCapture(e.pointerId); }catch(_){} });
@@ -6523,7 +6652,7 @@ if (document.addEventListener){ let lastEnd = 0;
 $('titleBtn') && $('titleBtn').addEventListener('click', () => { save(); try{ location.reload(); }catch(e){} });
 /* moving a save to another browser: everything (the game and the minigame records) as one line of text.
    CO2SAVE1: then base64 of {app, v, s, mg}. A save from any earlier version loads, and load() brings it up to date */
-const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 86;
+const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 87;
 function saveCode(){ save(); let mg = {}; try{ mg = JSON.parse(localStorage.getItem(KEY + '_mg') || '{}') || {}; }catch(e){}
   const json = JSON.stringify({ app:'co2', v:SAVE_V, s:S, mg }); return SAVE_TAG + btoa(unescape(encodeURIComponent(json))); }
 function readSaveCode(t){
@@ -6738,10 +6867,11 @@ const OP_LINES = {
   hit:['ME> HM? SOMETHING HIT THE WINDOW...', 'ん、窓に何か……チラシ？', 1],
   tap:['TAP THE FLYER ON THE WINDOW', '窓のチラシをタップ', 0],
   how1:['THIS GAME 1/3 - MAKE OXYGEN.', '酸素を作る', 3],
-  how2:['THIS GAME 2/3 - SEARCH EVERGREEN ON THAT OXYGEN.', '作った分の酸素でホームセンターを探索する', 3],
+  how2:['THIS GAME 2/3 - USE THAT OXYGEN TO FETCH FOOD AND WATER FROM EVERGREEN.', '作った分の酸素で、ホームセンターに食べ物と水を取りに行く', 3],
   how3:['THIS GAME 3/3 - TAKE HOME WHAT YOU FIND.', '見つけたものは家に持ち帰る', 3],
   fake1:['ME> IS THIS...!!!', 'これは…！！！', 1],
   fake2:['ME> ...A FAKE.', '……にせものか', 1],
+  short:['ME> THE FOOD AND WATER ARE NEARLY GONE...', '食べ物も水も、もう残りわずかか…', 1],
   jiri:['ME> AT THIS RATE... I WILL NOT LAST LONG.', 'このままだとジリ貧だな…', 1],
   plant3:['ME> IF THERE ARE PLANTS... COULD I MAKE OXYGEN?', '植物が残っていれば、酸素が作れるんじゃないか…？', 1],
   huh:['ME> HUH...?', 'あれ…？', 1],
@@ -6840,7 +6970,7 @@ function tickTut(dt){
 }
 const HOW = [
   ['MAKE OXYGEN.', '酸素を作る'],
-  ['SEARCH EVERGREEN ON THAT OXYGEN.', '作った分の酸素でホームセンターを探索する'],
+  ['USE THAT OXYGEN TO FETCH FOOD AND WATER FROM EVERGREEN.', '作った分の酸素で、ホームセンターに食べ物と水を取りに行く'],
   ['TAKE HOME WHAT YOU FIND.', '見つけたものは家に持ち帰る'] ];
 let howI = 0;
 function howShow(){ const [en, ja] = HOW[howI]; $('howN').textContent = (howI + 1) + '/' + HOW.length; const l = $('howLead'); l.textContent = en; const j = document.createElement('span'); j.className = 'ja'; j.textContent = ja; l.appendChild(j);
@@ -6876,7 +7006,7 @@ function tickOpening(dt){
       else { const u = opT - BACK, seg = FL.find(q => u >= q[0] && u < q[1]); const on = seg ? seg[2] : 1; viewBlack = 0; roomDark = on ? 0 : 1; if (on && !lightOnSnd){ lightOnSnd = 1; beep(2900, .02, 'square', .02); } if (!on) lightOnSnd = 0; }
       if (opT > BACK + BD){ viewBlack = 0; roomDark = 0; camZoom = 0; newsEnd = opT; tvPow = 0; if (!S.tapes){ S.tapes = 1; save(); BGM.switchTo(1); } }
     } else {
-      if (!jiriSaid && opT > newsEnd + 2.8){ jiriSaid = 1; opSeq(['jiri'], () => { flyerDue = opT + 5.5; }); }
+      if (!jiriSaid && opT > newsEnd + 2.8){ jiriSaid = 1; supFlashUntil = Date.now() + 3200; opSeq(['short', 'jiri'], () => { flyerDue = opT + 5.5; }); }
       if (flyerDue && opT > flyerDue && !flyerAnim && !S.flyerOn){ flyerDue = 0; flyerArrive(); }
       if (flyerOpenAt && opT > flyerOpenAt && flyerOpenAt > 0){ flyerOpenAt = -1; openFlyer(); }
     }
@@ -6970,7 +7100,7 @@ function start(d){
 try{ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => CRISP.clear()); }catch(e){}
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data || null);
-if (window.__CO2_TEST) window.__CO2 = { saveCode, readSaveCode, zoomTo, tickRoomZoom, get roomObjs(){ return roomObjs; }, get roomZ(){ return roomZ; }, openMgPick, mgText, drawCounter, toggleItem, openInv, applyThemeO: () => applyTheme("O"), get MG(){ return MG; }, get roomBase(){ return roomBase; }, facesOf, col, lumRoom, newell, norm, applyTheme, setFrame, FV, get S(){ return S; }, shuffleRoom, opTest:{ dark(v){ roomDark = v; }, sayk(k){ opSay(k); }, tv(z, pw, i, pt, lt){ camZoom = z; tvPow = pw; newsIdx = i; tvPT = pt; tvLT = lt == null ? 1 : lt; }, fly(t){ flyerAnim = t == null ? null : {t}; }, say(k, age){ opMsg = { l:OP_LINES[k], t0:TNOW - (age || 0) }; } }, JOBS, ITEMS, genSeg, startShift, tickShift, finishShift, closeShift, enterWarehouse, tickWare, grab, endRun, showResult, closeResult, renderRoom, renderWare, renderGoal, GOAL, openGoal, tickGoal, openItemView, ivGo, goalCheck, IV, openBook, openDexView, thumbOf, CRANK, wevStart, get wev(){ return wev; }, rebuildRoom, drawGizmo, GZ, CAT_NAME, cam, get ware(){ return ware; }, get mode(){ return mode; }, set mode(v){ mode = v; }, get shift(){ return shift; }, setRun, frame };
+if (window.__CO2_TEST) window.__CO2 = { capRoom, stSwap, openStore, boxedIdx, roomIdx, ROOM_CAP, showResult, drawSupply, saveCode, readSaveCode, zoomTo, tickRoomZoom, get roomObjs(){ return roomObjs; }, get roomZ(){ return roomZ; }, openMgPick, mgText, drawCounter, toggleItem, openInv, applyThemeO: () => applyTheme("O"), get MG(){ return MG; }, get roomBase(){ return roomBase; }, facesOf, col, lumRoom, newell, norm, applyTheme, setFrame, FV, get S(){ return S; }, shuffleRoom, opTest:{ dark(v){ roomDark = v; }, sayk(k){ opSay(k); }, tv(z, pw, i, pt, lt){ camZoom = z; tvPow = pw; newsIdx = i; tvPT = pt; tvLT = lt == null ? 1 : lt; }, fly(t){ flyerAnim = t == null ? null : {t}; }, say(k, age){ opMsg = { l:OP_LINES[k], t0:TNOW - (age || 0) }; } }, JOBS, ITEMS, genSeg, startShift, tickShift, finishShift, closeShift, enterWarehouse, tickWare, grab, endRun, showResult, closeResult, renderRoom, renderWare, renderGoal, GOAL, openGoal, tickGoal, openItemView, ivGo, goalCheck, IV, openBook, openDexView, thumbOf, CRANK, wevStart, get wev(){ return wev; }, rebuildRoom, drawGizmo, GZ, CAT_NAME, cam, get ware(){ return ware; }, get mode(){ return mode; }, set mode(v){ mode = v; }, get shift(){ return shift; }, setRun, frame };
 }
 </script>
 <div id="crt" aria-hidden="true"><div class="crt-roll"></div></div>
