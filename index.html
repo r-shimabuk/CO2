@@ -226,8 +226,8 @@ body.fr3 #roomBar .big-btn:active{transform:translate(3px,3px);box-shadow:1px 1p
 #title{background:var(--bg);z-index:80;flex-direction:column;text-align:center;cursor:pointer}
 .logo-wrap{height:84px;display:flex;align-items:center;justify-content:center}
 .logo{position:relative;font-family:var(--mono);font-size:72px;line-height:1;color:var(--orange);padding:4px 18px 0;display:flex}
-.logo::before{content:"";position:absolute;inset:0;background:var(--orange);transform:scaleX(0);transform-origin:50% 50%;animation:lgBg .35s 2.0s cubic-bezier(.3,1.4,.5,1) forwards;z-index:-1}
-.logo sub{font-size:24px}
+.logo::before{content:"";position:absolute;inset:0;background:#45d65a;transform:scaleX(0);transform-origin:50% 50%;animation:lgBg .35s 2.0s cubic-bezier(.3,1.4,.5,1) forwards;z-index:-1}
+.logo sub{font-size:44px;line-height:1}
 .logo .lg-c,.logo .lg-o,.logo .lg-h,.logo .lg-dot{position:relative;display:inline-block;white-space:pre}
 .logo{transform-origin:50% 50%;animation:lgCol .25s 2.05s forwards,lgGrow .7s 1.1s cubic-bezier(.5,0,.3,1) both}
 .logo .lg-h{overflow:hidden;max-width:6.2ch;vertical-align:top;animation:lgShut .7s 1.1s cubic-bezier(.6,0,.3,1) forwards;color:var(--ink-dim)}
@@ -351,6 +351,21 @@ body.fr3 #roomBar .big-btn:active{transform:translate(3px,3px);box-shadow:1px 1p
 button,.ov,.mg-box,.field{touch-action:manipulation}
 .job.crank{opacity:.75;border-style:dashed}
 .job.crank .job-name{font-size:12px}
+.dex-ov{background:rgba(10,10,8,.6)}
+.mg-box.dex-v{width:min(84vw,300px);padding:9px;gap:7px;box-shadow:0 0 0 3px #14130f,0 0 0 4px #3a362e}
+.dex-v .mg-head{font-size:11px}
+.dex-v .mg-foot .mg-copy{padding:7px 4px;font-size:11px}
+.dex-v .dex-body{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.dex-stage{align-self:center;width:120px;height:120px;background-image:radial-gradient(#2a2720 1px,transparent 1px);background-size:5px 5px;border:1px dotted #3a362e}
+.dex-stage canvas{display:block;width:100%;height:100%}
+.dex-name{color:#ebe3c8;font-size:14px;font-weight:700;line-height:1.25}
+.dex-name .ja,.dex-note .ja{display:block;font-size:10.5px;font-weight:400;color:#8f8a78;margin-top:2px}
+.dex-by{color:#45d65a;font-size:10px;letter-spacing:.06em}
+.dex-note{color:#ebe3c8;font-size:10.5px;line-height:1.5;border-top:1px dotted #3a362e;padding-top:6px}
+.dex-facts{display:flex;gap:6px}
+.dex-facts>span{border:1px solid #3a362e;padding:4px 8px;font-size:9px;color:#8f8a78;letter-spacing:.08em}
+.dex-facts b{color:#ebe3c8;font-size:13px;margin-left:6px}
+.dex-facts .ja{display:block;font-size:8.5px}
 .dex-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px}
 .dex-c{position:relative;display:flex;flex-direction:column;align-items:stretch;background:#14130f;color:#ebe3c8;border:1px solid #6f6a5c;font:inherit;font-size:8px;padding:2px 2px 3px;cursor:pointer;line-height:1.15;overflow:hidden;min-width:0}
 .dex-c .dex-img{display:block;width:100%;aspect-ratio:1/1;background-image:radial-gradient(#2a2720 1px,transparent 1px);background-size:4px 4px}
@@ -643,7 +658,6 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
     <div class="th-keys">
       <button class="pal-btn" id="shuffleBtn">SHUFFLE<span class="ja">模様替え</span></button>
       <button class="pal-btn" id="tapeBtn">TAPES<span class="ja">曲</span></button>
-      <button class="pal-btn" id="invBtn">ITEMS<span class="ja">持ち物</span></button>
       <button class="pal-btn" id="bookBtn">BOOK<span class="ja">図鑑</span></button>
       <button class="pal-btn" id="mailBtn">MAIL<span class="ja">受信</span></button>
       <div class="chips" id="chips"></div>
@@ -943,7 +957,7 @@ function leaf(a, b){ return tf(tf(tf(P(0,0,.09,0,0,.5,4,'v'), rotZ(a)), rotY(b))
 /* ---------- item catalogue ----------
    floor items: footprint within ±0.45, origin at bottom centre
    wall items (wall:1): face +z, centred on y=0, back at z=0          */
-const ITEM_NOTE = {"can": ["An empty drink can. The label has faded.", "飲み物の空き缶。ラベルは色あせている"], "bottle": ["A glass bottle. No cap, no smell.", "ガラスのビン。ふたはなく、匂いもしない"], "cardboard": ["A flattened box from the stock room.", "倉庫の奥にあった、つぶれたダンボール"], "tire": ["A worn car tyre. Nobody drives now.", "すり減った車のタイヤ。今は誰も車に乗らない"], "tv": ["The screen is cracked. It will not turn on.", "画面が割れている。電源は入らない"], "bucket": ["A plastic bucket. Still holds water.", "プラスチックのバケツ。水はまだ漏れない"], "cone": ["A traffic cone from the car park.", "駐車場にあったカラーコーン"], "duck": ["A rubber duck. It squeaks once.", "ゴムのアヒル。一度だけ鳴った"], "sock": ["One sock. The other is not here.", "片方の靴下。もう片方は見つからない"], "globe": ["The borders on it are out of date.", "描かれている国境は、もう古い"], "head": ["A shop mannequin head. No wig.", "店のマネキンの頭。かつらはない"], "boot": ["A single work boot, size 27.", "片方だけの作業用ブーツ。27センチ"], "fan": ["An electric fan. Moves the air, makes none.", "扇風機。空気は動かすが、作りはしない"], "cap": ["A cap with the store name worn off.", "店の名前がすり切れたキャップ"], "mug": ["A mug with a chip on the rim.", "ふちの欠けたマグカップ"], "radio": ["A radio with no batteries.", "電池の入っていないラジオ"], "sofa": ["A two-seat sofa from the display floor.", "売り場に展示されていた2人掛けのソファ"], "chair": ["A plain dining chair.", "ふつうのダイニングチェア"], "table": ["A low table. Fits beside a bed.", "低いテーブル。ベッドの横に置ける"], "lamp": ["A floor lamp. Warm bulb, still good.", "フロアランプ。暖かい色の電球はまだ点く"], "shelf": ["A bookshelf with one loose board.", "板が一枚ゆるい本棚"], "stool": ["A round stool. Wobbles a little.", "丸イス。少しぐらつく"], "drawer": ["A chest of drawers. The bottom one sticks.", "引き出し。いちばん下が引っかかる"], "plant": ["Plastic leaves, a price tag still on the pot. It makes no oxygen.", "プラスチックの葉。鉢には値札のまま。酸素は作らない"], "cactus": ["A plastic cactus. Never needs water.", "プラスチックのサボテン。水はいらない"], "leafy": ["Silk leaves on wire stems. Dusty.", "針金の茎に布の葉。ほこりをかぶっている"], "books": ["A stack of books. Some pages are stuck together.", "本の山。ページがくっついたものもある"], "comics": ["Old comics. The last volume is missing.", "古いマンガ。最終巻だけない"], "armor": ["A suit of armour from a hobby shelf.", "趣味の売り場にあった甲冑"], "paint1": ["An abstract painting. No signature.", "抽象画。サインはない"], "paint2": ["A sunset. The sky outside has not looked like this for years.", "夕日の絵。外の空はもう何年もこんな色をしていない"], "portrait": ["A portrait of someone nobody remembers.", "誰も覚えていない人の肖像画"], "mountain": ["A painting of a green mountain.", "緑の山の絵"], "stilllife": ["A vase of flowers, in oil paint.", "花瓶の花の油絵"], "clock": ["Stopped at 4:12.", "4時12分で止まっている"], "poster": ["A poster of the planets.", "惑星のポスター"], "shirt": ["A pressed shirt on a hanger.", "アイロンのかかったシャツ"], "jacket": ["A light jacket. One button left.", "薄手のジャケット。ボタンはひとつだけ"], "helmet": ["Work helmet. +25% oxygen per CHARGE.", "作業用ヘルメット。チャージの酸素 +25%"], "sneakers": ["Running shoes. You walk faster in the warehouse.", "運動靴。倉庫を速く歩ける"], "dict": ["A translation book. +3 s on each CHARGE.", "翻訳の本。チャージの時間 +3秒"], "manual": ["A recipe for a new way to make oxygen.", "新しい酸素の作り方が書かれたレシピ"], "fx_wall": ["A roll of plain wallpaper.", "無地の壁紙のロール"], "fx_floor": ["A box of parquet blocks.", "寄木の床材の箱"], "fx_ceil": ["A stack of ceiling tiles.", "天井パネルの束"], "fx_rug": ["A rolled-up rug.", "巻いたラグ"], "fx_pc": ["An old computer. It still boots.", "古いパソコン。まだ起動する"], "fx_fan": ["A ventilation fan for the wall.", "壁につける換気扇"], "fx_curtain": ["Curtains and a blind for the window.", "窓のカーテンとブラインド"], "fx_bedding": ["A clean set of bedding, still sealed.", "未開封の布団一式"], "fx_tv": ["An old television that still shows the news.", "まだニュースが映る古いテレビ"], "fx_radio": ["A radio that still picks up a station.", "まだ局が入るラジオ"], "fx_wall2": ["Sage green wallpaper.", "セージ色の壁紙"], "fx_wall3": ["A can of pale blue paint.", "薄い青のペンキ"], "fx_wall4": ["Oak panels for one wall.", "壁一面ぶんのオークの板"], "fx_wall5": ["Pale pink wallpaper.", "淡いピンクの壁紙"], "fx_wall6": ["A can of pale grey paint.", "薄いグレーのペンキ"], "fx_wall7": ["A can of mint paint.", "ミント色のペンキ"], "fx_wall8": ["White brick slips for a wall.", "壁に貼る白いレンガタイル"], "fx_rug2": ["A round rug.", "丸いラグ"], "fx_rug3": ["A zigzag rug.", "ジグザグ模様のラグ"], "fx_floor2": ["Grey floor tiles.", "グレーの床タイル"], "fx_floor3": ["A roll of oat carpet.", "ベージュの絨毯のロール"], "fx_floor4": ["Tatami mats, still smelling of straw.", "まだい草の匂いがする畳"], "giantplant": ["A real plant. Its leaves move by themselves.", "本物の植物。葉がひとりでに動く"], "ticket": ["Use it in your room to rearrange everything.", "部屋で使うと、家具をすべて入れ替えられる"], "crt": ["A little TV. It works.", "小さなテレビ。映る"], "aquarium": ["A fish tank. No fish.", "水槽。魚はいない"], "lavalamp": ["A lava lamp. The wax still rises.", "ラバランプ。ろうはまだ上がっていく"], "metronome": ["A metronome. Keeps time for no one.", "メトロノーム。誰のためでもなく拍を刻む"], "clock2": ["A wall clock. Still ticking.", "壁掛け時計。まだ動いている"], "bigcase": ["A tall bookcase, empty.", "空の大きな本棚"], "cubeshelf": ["A cube shelf, empty.", "空のキューブ棚"], "glasscase": ["A glass display cabinet, empty.", "空のガラスの飾り棚"], "crate": ["A wooden crate, empty.", "空の木箱"], "paperback": ["A paperback with a bus ticket as a bookmark.", "バスの切符がしおりの文庫本"], "hardcover": ["Three hardcovers from the same series.", "同じシリーズのハードカバー3冊"], "figure": ["A tiny robot figure. One arm moves.", "小さなロボットのフィギュア。片腕が動く"], "snowglobe": ["A snow globe of a town that is gone.", "もうない町のスノードーム"], "candle": ["Half a candle.", "使いかけのろうそく"], "jar": ["A jar full of loose buttons.", "ばらばらのボタンが詰まったビン"], "cassette": ["A cassette tape. Play it in your room.", "カセットテープ。部屋で流せる"], "trophy": ["A small trophy. The name plate is blank.", "小さなトロフィー。名札は空白"], "shell": ["A seashell. Nobody here has seen the sea.", "貝殻。ここにいる誰も海を見たことがない"], "minicactus": ["A tiny fake cactus with a price tag.", "値札つきの、ちいさなフェイクサボテン"], "pendant": ["A pendant lamp for the ceiling.", "天井から吊るすランプ"], "lantern": ["A paper lantern.", "紙のちょうちん"], "mobile": ["A hanging mobile. Turns in any draught.", "吊るすモビール。少しの風で回る"], "hplant": ["A fake hanging plant. Plastic vines.", "吊り鉢のフェイクグリーン。プラスチックのつる"], "discoball": ["A mirror ball. Throws small lights.", "ミラーボール。小さな光を散らす"], "birdcage": ["An empty birdcage.", "空の鳥かご"], "chandelier": ["A chandelier from the lighting aisle.", "照明売り場のシャンデリア"], "neon_open": ["An OPEN sign. The store is not.", "OPENの看板。店は開いていない"], "neon_heart": ["A heart in neon tube.", "ネオン管のハート"], "neon_bolt": ["A lightning bolt in neon tube.", "ネオン管のイナズマ"], "stringlights": ["A string of small bulbs.", "小さな電球のガーランド"], "gridcab": ["A cabinet with a grid front.", "格子の扉のキャビネット"], "totem": ["A stacked totem shelf.", "積み上げたトーテムの棚"], "tubechair": ["A lounge chair on a bent tube frame.", "曲げたパイプのラウンジチェア"], "zigtable": ["A zigzag side table.", "ジグザグのサイドテーブル"], "flatshelf": ["A flat-pack shelf, built once.", "一度組み立てられた組み立て棚"], "wavelamp": ["A lamp with a wavy stem.", "くねくねした支柱のランプ"], "cubechair": ["A boxy armchair.", "箱型のアームチェア"], "arclamp": ["A floor lamp on a long arc.", "長いアーチのフロアランプ"], "cubestools": ["Three cube stools.", "3つのキューブのスツール"], "plydesk": ["A flat-pack desk.", "組み立て式のデスク"], "plychairs": ["Plywood chairs, stacked.", "重ねた合板の椅子"], "terrazzo": ["A terrazzo side table.", "テラゾーのサイドテーブル"], "divider": ["A screen of colour panels.", "色面のついたて"], "squiggle": ["A bookcase that bends.", "くねくね曲がった本棚"], "tubesofa": ["A sofa on a tube frame.", "パイプフレームのソファ"], "gridcabinet": ["A cabinet of small grid doors.", "小さな格子の扉のキャビネット"], "mushlamp": ["A mushroom-shaped table lamp.", "きのこの形のテーブルランプ"], "glasstable": ["A glass coffee table.", "ガラスのローテーブル"], "beanbag": ["A bean bag. Takes your shape.", "ビーズクッション。体の形になる"], "trolley": ["A three-tier trolley.", "3段のワゴン"], "slabbench": ["A bench made of one thick slab.", "厚い一枚板のベンチ"], "stepshelf": ["A shelf built like a stair.", "階段の形の棚"]};
+const ITEM_NOTE = {"can": ["An empty drink can. The label has faded.", "飲み物の空き缶。ラベルは色あせている"], "bottle": ["A glass bottle. No cap, no smell.", "ガラスのビン。ふたはなく、匂いもしない"], "cardboard": ["A flattened box from the stock room.", "倉庫の奥にあった、つぶれたダンボール"], "tire": ["A worn car tyre. Nobody drives now.", "すり減った車のタイヤ。今は誰も車に乗らない"], "tv": ["The screen is cracked. It will not turn on.", "画面が割れている。電源は入らない"], "bucket": ["A plastic bucket. Still holds water.", "プラスチックのバケツ。水はまだ漏れない"], "cone": ["A traffic cone from the car park.", "駐車場にあったカラーコーン"], "duck": ["A rubber duck. It squeaks once.", "ゴムのアヒル。一度だけ鳴った"], "sock": ["One sock. The other is not here.", "片方の靴下。もう片方は見つからない"], "globe": ["The borders on it are out of date.", "描かれている国境は、もう古い"], "head": ["A shop mannequin head. No wig.", "店のマネキンの頭。かつらはない"], "boot": ["A single work boot, size 27.", "片方だけの作業用ブーツ。27センチ"], "fan": ["An electric fan. Moves the air, makes none.", "扇風機。空気は動かすが、作りはしない"], "cap": ["A cap with the store name worn off.", "店の名前がすり切れたキャップ"], "mug": ["A mug with a chip on the rim.", "ふちの欠けたマグカップ"], "radio": ["A radio with no batteries.", "電池の入っていないラジオ"], "sofa": ["A two-seat sofa from the display floor.", "売り場に展示されていた2人掛けのソファ"], "chair": ["A plain dining chair.", "ふつうのダイニングチェア"], "table": ["A low table. Fits beside a bed.", "低いテーブル。ベッドの横に置ける"], "lamp": ["A floor lamp. Warm bulb, still good.", "フロアランプ。暖かい色の電球はまだ点く"], "shelf": ["A bookshelf with one loose board.", "板が一枚ゆるい本棚"], "stool": ["A round stool. Wobbles a little.", "丸イス。少しぐらつく"], "drawer": ["A chest of drawers. The bottom one sticks.", "引き出し。いちばん下が引っかかる"], "plant": ["Plastic leaves, a price tag still on the pot. It makes no oxygen.", "プラスチックの葉。鉢には値札のまま。酸素は作らない"], "cactus": ["A plastic cactus. Never needs water.", "プラスチックのサボテン。水はいらない"], "leafy": ["Silk leaves on wire stems. Dusty.", "針金の茎に布の葉。ほこりをかぶっている"], "books": ["A stack of books. Some pages are stuck together.", "本の山。ページがくっついたものもある"], "comics": ["Old comics. The last volume is missing.", "古いマンガ。最終巻だけない"], "armor": ["A suit of armour from a hobby shelf.", "趣味の売り場にあった甲冑"], "paint1": ["An abstract painting. No signature.", "抽象画。サインはない"], "paint2": ["A sunset. The sky outside has not looked like this for years.", "夕日の絵。外の空はもう何年もこんな色をしていない"], "portrait": ["A portrait of someone nobody remembers.", "誰も覚えていない人の肖像画"], "mountain": ["A painting of a green mountain.", "緑の山の絵"], "stilllife": ["A vase of flowers, in oil paint.", "花瓶の花の油絵"], "clock": ["Stopped at 4:12.", "4時12分で止まっている"], "poster": ["A poster of the planets.", "惑星のポスター"], "shirt": ["A pressed shirt on a hanger.", "アイロンのかかったシャツ"], "jacket": ["A light jacket. One button left.", "薄手のジャケット。ボタンはひとつだけ"], "helmet": ["Work helmet. +25% oxygen per CHARGE.", "作業用ヘルメット。チャージの酸素 +25%"], "sneakers": ["Running shoes. You walk faster in the warehouse.", "運動靴。倉庫を速く歩ける"], "dict": ["A translation book. +3 s on each CHARGE.", "翻訳の本。チャージの時間 +3秒"], "manual": ["A recipe for a new way to make oxygen.", "新しい酸素の作り方が書かれたレシピ"], "fx_wall": ["A roll of plain wallpaper.", "無地の壁紙のロール"], "fx_floor": ["A box of parquet blocks.", "寄木の床材の箱"], "fx_ceil": ["A stack of ceiling tiles.", "天井パネルの束"], "fx_rug": ["A rolled-up rug.", "巻いたラグ"], "fx_pc": ["An old computer. It still boots.", "古いパソコン。まだ起動する"], "fx_fan": ["A ventilation fan for the wall.", "壁につける換気扇"], "fx_curtain": ["Curtains for the window. Nobody closes them: the light is too rare.", "窓のカーテン。光が貴重なので、誰も閉めない"], "fx_bedding": ["A clean set of bedding, still sealed.", "未開封の布団一式"], "fx_tv": ["An old television that still shows the news.", "まだニュースが映る古いテレビ"], "fx_radio": ["A radio that still picks up a station.", "まだ局が入るラジオ"], "fx_wall2": ["Sage green wallpaper.", "セージ色の壁紙"], "fx_wall3": ["A can of pale blue paint.", "薄い青のペンキ"], "fx_wall4": ["Oak panels for one wall.", "壁一面ぶんのオークの板"], "fx_wall5": ["Pale pink wallpaper.", "淡いピンクの壁紙"], "fx_wall6": ["A can of pale grey paint.", "薄いグレーのペンキ"], "fx_wall7": ["A can of mint paint.", "ミント色のペンキ"], "fx_wall8": ["White brick slips for a wall.", "壁に貼る白いレンガタイル"], "fx_rug2": ["A round rug.", "丸いラグ"], "fx_rug3": ["A zigzag rug.", "ジグザグ模様のラグ"], "fx_floor2": ["Grey floor tiles.", "グレーの床タイル"], "fx_floor3": ["A roll of oat carpet.", "ベージュの絨毯のロール"], "fx_floor4": ["Tatami mats, still smelling of straw.", "まだい草の匂いがする畳"], "giantplant": ["A real plant. Its leaves move by themselves.", "本物の植物。葉がひとりでに動く"], "ticket": ["Use it in your room to rearrange everything.", "部屋で使うと、家具をすべて入れ替えられる"], "crt": ["A little TV. It works.", "小さなテレビ。映る"], "aquarium": ["A fish tank. No fish.", "水槽。魚はいない"], "lavalamp": ["A lava lamp. The wax still rises.", "ラバランプ。ろうはまだ上がっていく"], "metronome": ["A metronome. Keeps time for no one.", "メトロノーム。誰のためでもなく拍を刻む"], "clock2": ["A wall clock. Still ticking.", "壁掛け時計。まだ動いている"], "bigcase": ["A tall bookcase, empty.", "空の大きな本棚"], "cubeshelf": ["A cube shelf, empty.", "空のキューブ棚"], "glasscase": ["A glass display cabinet, empty.", "空のガラスの飾り棚"], "crate": ["A wooden crate, empty.", "空の木箱"], "paperback": ["A paperback with a bus ticket as a bookmark.", "バスの切符がしおりの文庫本"], "hardcover": ["Three hardcovers from the same series.", "同じシリーズのハードカバー3冊"], "figure": ["A tiny robot figure. One arm moves.", "小さなロボットのフィギュア。片腕が動く"], "snowglobe": ["A snow globe of a town that is gone.", "もうない町のスノードーム"], "candle": ["Half a candle.", "使いかけのろうそく"], "jar": ["A jar full of loose buttons.", "ばらばらのボタンが詰まったビン"], "cassette": ["A cassette tape. Play it in your room.", "カセットテープ。部屋で流せる"], "trophy": ["A small trophy. The name plate is blank.", "小さなトロフィー。名札は空白"], "shell": ["A seashell. Nobody here has seen the sea.", "貝殻。ここにいる誰も海を見たことがない"], "minicactus": ["A tiny fake cactus with a price tag.", "値札つきの、ちいさなフェイクサボテン"], "pendant": ["A pendant lamp for the ceiling.", "天井から吊るすランプ"], "lantern": ["A paper lantern.", "紙のちょうちん"], "mobile": ["A hanging mobile. Turns in any draught.", "吊るすモビール。少しの風で回る"], "hplant": ["A fake hanging plant. Plastic vines.", "吊り鉢のフェイクグリーン。プラスチックのつる"], "discoball": ["A mirror ball. Throws small lights.", "ミラーボール。小さな光を散らす"], "birdcage": ["An empty birdcage.", "空の鳥かご"], "chandelier": ["A chandelier from the lighting aisle.", "照明売り場のシャンデリア"], "neon_open": ["An OPEN sign. The store is not.", "OPENの看板。店は開いていない"], "neon_heart": ["A heart in neon tube.", "ネオン管のハート"], "neon_bolt": ["A lightning bolt in neon tube.", "ネオン管のイナズマ"], "stringlights": ["A string of small bulbs.", "小さな電球のガーランド"], "gridcab": ["A cabinet with a grid front.", "格子の扉のキャビネット"], "totem": ["A stacked totem shelf.", "積み上げたトーテムの棚"], "tubechair": ["A lounge chair on a bent tube frame.", "曲げたパイプのラウンジチェア"], "zigtable": ["A zigzag side table.", "ジグザグのサイドテーブル"], "flatshelf": ["A flat-pack shelf, built once.", "一度組み立てられた組み立て棚"], "wavelamp": ["A lamp with a wavy stem.", "くねくねした支柱のランプ"], "cubechair": ["A boxy armchair.", "箱型のアームチェア"], "arclamp": ["A floor lamp on a long arc.", "長いアーチのフロアランプ"], "cubestools": ["Three cube stools.", "3つのキューブのスツール"], "plydesk": ["A flat-pack desk.", "組み立て式のデスク"], "plychairs": ["Plywood chairs, stacked.", "重ねた合板の椅子"], "terrazzo": ["A terrazzo side table.", "テラゾーのサイドテーブル"], "divider": ["A screen of colour panels.", "色面のついたて"], "squiggle": ["A bookcase that bends.", "くねくね曲がった本棚"], "tubesofa": ["A sofa on a tube frame.", "パイプフレームのソファ"], "gridcabinet": ["A cabinet of small grid doors.", "小さな格子の扉のキャビネット"], "mushlamp": ["A mushroom-shaped table lamp.", "きのこの形のテーブルランプ"], "glasstable": ["A glass coffee table.", "ガラスのローテーブル"], "beanbag": ["A bean bag. Takes your shape.", "ビーズクッション。体の形になる"], "trolley": ["A three-tier trolley.", "3段のワゴン"], "slabbench": ["A bench made of one thick slab.", "厚い一枚板のベンチ"], "stepshelf": ["A shelf built like a stair.", "階段の形の棚"]};
 const ITEMS = [
   // junk
   {id:'can', en:'Empty can', ja:'空き缶', cat:'junk', h:.32, b:()=>Z(P(0,0,.12,.12,0,.3,7,'g'),P(0,0,.1,.1,.3,.32,7,'w'))},
@@ -1009,7 +1023,7 @@ ITEMS.push(
   {id:'fx_rug', en:'Rolled rug', ja:'ラグ', cat:'fix', h:.3, fx:['A rug on the floor','床にラグ'], b:()=>Z(tf(P(0,0,.14,.14,-.42,.42,8,'o'),p=>[p[1],p[0]+.15,p[2]]),tf(P(0,0,.145,.145,-.1,.1,8,'b'),p=>[p[1],p[0]+.15,p[2]]))},
   {id:'fx_pc', en:'Old computer', ja:'古いパソコン', cat:'fix', h:.55, fx:['A desk and a working terminal','机と動くパソコン'], b:()=>Z(B(-.3,0,-.25,.3,.12,.25,'w'),B(-.25,.12,-.22,.25,.55,.18,'w'),B(-.2,.18,.18,.2,.48,.2,'e'),B(-.28,.0,.28,.28,.03,.42,'w'))},
   {id:'fx_fan', en:'Ventilation fan', ja:'換気扇', cat:'fix', h:.45, fx:['A fan that spins in the vent','通気口で回る換気扇'], b:()=>Z(B(-.22,0,-.08,.22,.45,.08,'g'),disc(0,.225,.08,.18,.02,10,'k'),B(-.16,.21,.1,.16,.24,.12,'w'),B(-.015,.08,.1,.015,.37,.12,'w'))},
-  {id:'fx_curtain', en:'Curtains', ja:'カーテン', cat:'fix', h:.18, fx:['Curtains and blinds for the window','窓にカーテンとブラインド'], b:()=>Z(B(-.35,0,-.25,.35,.09,.25,'c'),B(-.33,.09,-.23,.33,.18,.23,'c'))},
+  {id:'fx_curtain', en:'Curtains', ja:'カーテン', cat:'fix', h:.18, fx:['Curtains for the window, kept open','窓のカーテン。開けたまま左右に寄せる'], b:()=>Z(B(-.35,0,-.25,.35,.09,.25,'c'),B(-.33,.09,-.23,.33,.18,.23,'c'))},
   {id:'fx_bedding', en:'Bedding', ja:'布団', cat:'fix', h:.28, fx:['A colourful blanket for the bed','ベッドに色のある布団'], b:()=>Z(B(-.4,0,-.3,.4,.2,.3,'o'),B(-.25,.2,-.15,.25,.28,.15,'w'))},
   {id:'fx_tv', en:'Old television', ja:'古いテレビ', cat:'fix', h:.6, fx:['A TV that still gets one channel','ひとつだけ映るテレビ'], b:()=>Z(B(-.32,0,-.26,.32,.5,.22,'k'),B(-.26,.08,.22,.18,.44,.24,'e'),B(.22,.3,.22,.28,.36,.25,'g'),B(.22,.16,.22,.28,.22,.25,'g'),B(-.02,.5,-.02,.02,.6,.02,'g'))},
   {id:'fx_radio', en:'Working radio', ja:'鳴るラジオ', cat:'fix', h:.5, fx:['A radio that plays by the bed','ベッドの横で鳴るラジオ'], b:()=>Z(B(-.26,0,-.1,.26,.3,.1,'b'),disc(-.12,.15,.1,.08,.02,8,'k'),B(.04,.1,.1,.2,.2,.12,'e'),B(.18,.3,-.02,.2,.5,.0,'g'))}
@@ -1157,7 +1171,7 @@ Object.assign(ITEM_NOTE, {
   ax_gia_cat:['Walking Man II is from 1960, in bronze.', 'ジャコメッティの図録。《歩く男 II》は1960年のブロンズ'],
   balloondog:['A party balloon twisted into a dog. The price tag is still on.', 'パーティー用の風船をひねった犬。値札がついたまま']
 });
-const AX_IDS = ITEMS.filter(it => it.ax).map(it => it.id);
+let AX_IDS = ITEMS.filter(it => it.ax).map(it => it.id);
 const GIANT_K = 96;   // the door at the end of the aisles: about 230 m in; it can be pushed from about 89 s of walking
 ITEMS.push({id:'ticket', en:'Shuffle ticket', ja:'模様替えチケット', cat:'ticket', h:.2, fx:['Use it to move everything in your room','部屋の物を全部入れ替えられる'],
   b:()=>Z(B(-.22,0,-.02,.22,.2,.02,'y'),B(-.2,.02,.02,.2,.18,.025,'o'),B(-.14,.07,.025,.14,.13,.03,'w'))});
@@ -1667,6 +1681,272 @@ function catWeights(d){
   const ramp = (from, per, cap) => d > from ? Math.min(cap, (d - from)*per) : 0;
   return { junk:1, book:.08 + ramp(0,.01,.2), plant:ramp(12,.0015,.015), furniture:ramp(5,.03,.26), art:ramp(6,.02,.16), clothes:ramp(6,.015,.1), shelf:ramp(7,.015,.12), hang:ramp(9,.015,.12) };
 }
+/* ---------- artists' finds, second set: ordinary finds turned into pieces in an artist's manner (never a copy of one real work) ---------- */
+(function(){
+  const R = (k => () => (k = (k*9301 + 49297) % 233280)/233280);
+  const re = (id, o) => { const it = ITEMS.find(q => q.id === id); if (it) Object.assign(it, {ax:1}, o); };
+  // ---- plaster casts for drawing class, cut in flat planes like a planes-of-the-head study ----
+  const orient = (a, b, c) => { const m = [(a[0]+b[0]+c[0])/3, (a[1]+b[1]+c[1])/3 + .0, (a[2]+b[2]+c[2])/3], n = newell([a,b,c]);
+    return (n[0]*m[0] + n[1]*m[1] + n[2]*m[2] >= 0) ? [a,b,c] : [a,c,b]; };
+  const g2 = (u, v, a, b, su, sv) => Math.exp(-(((u - a)/su)**2) - (((v - b)/sv)**2));
+  // the head as a low grid on an egg, pushed out and in where a face has its planes
+  const headGrid = (o, NT, NP, grow, keep) => { const P0 = [];
+    for (let j=0;j<=NP;j++){ const ph = -Math.PI/2 + j/NP*Math.PI, row = [];
+      for (let i=0;i<NT;i++){ const th = i/NT*Math.PI*2, x = Math.sin(th)*Math.cos(ph), y = Math.sin(ph), z = Math.cos(th)*Math.cos(ph);
+        let rx = .078*(o.wide||1), ry = .112, rz = .095;
+        if (y < 0){ const k = -y; rx *= 1 - k*k*(.42 - (o.jaw||0)); rz *= 1 - k*k*.22; }
+        if (z < 0) rz *= 1.1;
+        let X = x*rx, Y = y*ry + (y < 0 ? y*y*.012 : 0), Z = z*rz;
+        const az = Math.atan2(x, z), el = ph; let d = 0;
+        if (!grow && o.mask){ if (z > 0) Z *= .86; }
+        else if (!grow){
+          d += (o.nose||.034)*g2(az, el, 0, -.14, .12, .2) + .008*g2(az, el, 0, -.33, .16, .06) - .007*g2(az, el, 0, -.43, .2, .045) + (o.chin||.012)*g2(az, el, 0, -.66, .26, .12);
+          d -= (o.eye||.016)*(g2(az, el, .33, .1, .15, .1) + g2(az, el, -.33, .1, .15, .1));
+          d += (o.brow||.009)*g2(az, el, 0, .24, .6, .08) + .007*(g2(az, el, .6, -.08, .2, .16) + g2(az, el, -.6, -.08, .2, .16));
+          d -= .006*(g2(az, el, .35, -.35, .14, .16) + g2(az, el, -.35, -.35, .14, .16));   // hollow under the cheekbones
+        } else { d += grow + (o.lump ? (Math.sin(i*2.3 + j*1.7)*Math.cos(i*1.1 - j*2.9))*o.lump : 0); }
+        const L = Math.hypot(X, Y, Z) || 1; row.push([X + X/L*d, Y + Y/L*d, Z + Z/L*d, az, el]); }
+      P0.push(row); }
+    const f = [];
+    for (let j=0;j<NP;j++) for (let i=0;i<NT;i++){ const a = P0[j][i], b = P0[j][(i+1)%NT], c = P0[j+1][(i+1)%NT], e = P0[j+1][i];
+      const mid = [(a[3]+c[3])/2, (a[4]+c[4])/2]; if (keep && !keep(Math.abs(c[3] - a[3]) > 3 ? Math.PI : mid[0], mid[1])) continue;
+      for (const t of [[a,b,c],[a,c,e]]){ const q = t.map(p => p.slice(0,3)); if (Math.hypot(...sub(q[0],q[1])) < 1e-5 || Math.hypot(...sub(q[1],q[2])) < 1e-5 || Math.hypot(...sub(q[0],q[2])) < 1e-5) continue; f.push({c:'wpl', p:orient(...q)}); } }
+    return f; };
+  // the face itself, cut in planes: rows from the hairline to the chin, columns from the middle out to the side (mirrored)
+  const FX = [0,.022,.045,.065,.08], FY = [.075,.05,.03,.012,-.005,-.03,-.045,-.06,-.072,-.09,-.11], FW = [1,1,1,1,1,1,.97,.93,.88,.8,.7];
+  const FZ = [[.082,.079,.07,.055,.035],[.092,.089,.08,.064,.042],[.096,.095,.088,.07,.046],[.094,.076,.072,.068,.046],[.1,.084,.083,.072,.048],
+    [.122,.09,.086,.072,.046],[.1,.092,.084,.068,.04],[.098,.093,.08,.06,.032],[.09,.088,.074,.052,.026],[.096,.09,.07,.045,.02],[.078,.07,.05,.028,.01]];
+  const faceMask = (o) => { const f = [], G = [];
+    for (let r=0;r<FY.length;r++){ const row = [];
+      for (let c=-4;c<=4;c++){ const k = Math.abs(c); let z = FZ[r][k] + (o.dz ? o.dz(r, k) : 0), w = FW[r]*(o.jawW && r > 5 ? o.jawW : 1)*(o.wide||1);
+        row.push([Math.sign(c)*FX[k]*w, FY[r]*(o.long||1), z]); }
+      G.push(row); }
+    for (let r=0;r<G.length-1;r++) for (let c=0;c<8;c++){ const a = G[r][c], b = G[r][c+1], d = G[r+1][c+1], e = G[r+1][c];
+      // split each cell along the diagonal that points to the middle, so the planes meet in ridges like a carved study
+      const t = c < 4 ? [[a,b,d],[a,d,e]] : [[a,b,e],[b,d,e]];
+      for (const q of t) f.push({c:'wpl', p:orient(...q)}); }
+    for (const s of [-1, 1]) f.push(...tf(Z(B(-.012,-.004,-.006,.012,.006,.006,'wpl')), p => [p[0] + s*.034*(o.wide||1), p[1] + .013*(o.long||1), p[2] + .078]));   // the eyeballs in their sockets
+    return f; };
+  const sculpt = (o) => { const f = headGrid({...o, mask:1}, 22, 14); f.push(...faceMask(o));
+    for (const s of [-1, 1]) f.push(...tf(Ba(0,0,0,.024,'wpl',6,4,1.5), p => [p[0]*.45 + s*.079*(o.wide||1), p[1] - .01, p[2] - .012]));   // ears
+    if (o.hair) f.push(...o.hair(o)); return f; };
+  // octagonal stepped base, as on a drawing-class cast
+  const P8 = plain(P), A8 = Math.PI/8;
+  const plinth = () => Z(P8(0,0,.12,.12,0,.025,8,'wpl',A8), P8(0,0,.11,.08,.025,.055,8,'wpl',A8), P8(0,0,.07,.07,.055,.08,8,'wpl',A8), P8(0,0,.076,.098,.08,.1,8,'wpl',A8), P8(0,0,.098,.098,.1,.112,8,'wpl',A8));
+  const castBust = (o) => { const f = [...plinth()], y0 = .112;
+    if (o.chest !== false) f.push(...tf(P8(0,0,.13,.1,0,.12,8,'wpl',A8), p => [p[0], p[1] + y0, p[2]*.58]));   // a short chest cut in flat planes
+    const ny = o.chest !== false ? y0 + .12 : y0, nl = .08 + (o.neck||0);
+    const hd = tf(Z(tf(P8(0,0,.046,.042,0,nl + .06,7,'wpl'), p => [p[0], p[1] - nl - .06, p[2] - .014]), sculpt(o)), p => { const q = rotY(o.turn||0)(rotX(o.down||0)(p)); return q; });
+    f.push(...tf(hd, p => [p[0], p[1] + ny + nl + .05, p[2]]));
+    return Z(f); };
+  const hairShell = (lim, grow, lump) => o => headGrid({...o, lump}, 18, 12, grow, lim);
+  // Agrippa: heavy brow, a frown, short hair lying flat with a fringe of cut locks, a square jaw
+  re('head', {en:'Plaster bust: Agrippa', ja:'石膏像 アグリッパ', h:.6, by:'CAST OF: ROMAN MARBLE, 25–24 BC', b:() => castBust({turn:-.32, down:.05, wide:1.05, dz:(r, k) => (r === 2 ? .007 : r === 3 && k > 0 ? -.004 : r === 9 ? .003 : 0) + (r === 1 && k < 2 ? -.003 : 0), jaw:.14,
+    hair:o => [...hairShell((az, el) => el > .42 - .3*Math.min(1, Math.abs(az)/1.6) || Math.abs(az) > 2.1 && el > -.3, .008, .005)(o),
+      ...[-.45,-.15,.15,.45].map((a, n) => tf(B(-.02,-.014,-.004,.02,.004,.012,'wpl'), p => { const q = rotY(a)(p); return [q[0] + Math.sin(a)*.08, q[1] + .1 - (n%2)*.004, q[2] + Math.cos(a)*.088]; })).flat()]})});
+  // Mars: only the head, bent down a little, under a helmet with a crest and a band; hair falls from under it at the sides
+  re('trophy', {en:'Plaster head: Mars', ja:'石膏像 マルス（頭部）', h:.62, by:'CAST OF: ROMAN MARBLE, 1ST–2ND C. AD', b:() => castBust({chest:false, turn:.3, down:.22, neck:.03, long:1.04, dz:(r, k) => (r === 3 && k === 0 ? .006 : 0) + (r === 2 && k === 0 ? .002 : 0),
+    hair:o => { const f = [...headGrid(o, 18, 12, .016, (az, el) => el > .58 - .34*Math.min(1, Math.abs(az)/1.7) || Math.abs(az) > 2.2 && el > .05)];
+      f.push(...headGrid(o, 18, 12, .022, (az, el) => { const lim = .58 - .34*Math.min(1, Math.abs(az)/1.7); return el > lim - .08 && el <= lim + .04 && Math.abs(az) < 2.3; }));   // the decorated band
+      for (let k=0;k<9;k++){ const z0 = .07 - k*.022, top = Math.sqrt(Math.max(0, 1 - (z0/.12)**2))*.13; f.push(...B(-.007, top - .01, z0 - .012, .007, top + .022 + Math.sin(k/8*Math.PI)*.012, z0 + .012, 'wpl')); }   // crest
+      for (const s of [-1, 1]) for (let k=0;k<4;k++) f.push(...tf(Ba(0,0,0,.02,'wpl',5,3,2.2), p => [p[0]*.7 + s*(.07 - k*.004), p[1] - .02 - k*.025, p[2] - .02 - k*.012]));   // hair from under the helmet
+      return f; }})});
+  // Giuliano: a long neck, the head turned hard to one side, short curls all over
+  re('cap', {en:'Plaster bust: Giuliano', ja:'石膏像 ジュリアーノ・メディチ', h:.66, by:'CAST OF: MICHELANGELO, 1526–1534', b:() => castBust({turn:.62, down:-.05, neck:.05, wide:.94, long:1.05, jawW:.94, dz:(r, k) => (r === 5 && k === 0 ? -.004 : 0),
+    hair:o => { const f = [...hairShell((az, el) => el > .38 - .35*Math.min(1, Math.abs(az)/1.5) || Math.abs(az) > 2 && el > -.25, .008, 0)(o)], r = R(11);
+      for (let i=0;i<46;i++){ const az = (r()*2 - 1)*Math.PI, el = -.25 + r()*1.7; const lim = .38 - .35*Math.min(1, Math.abs(az)/1.5); if (!(el > lim + .05 || Math.abs(az) > 2 && el > -.2)) continue;
+        const ce = Math.cos(Math.min(1.5, el)), x = Math.sin(az)*ce*.086, y = Math.sin(Math.min(1.5, el))*.12, z = Math.cos(az)*ce*(az*az > 2.5 ? .104 : .095);
+        f.push(...tf(Ba(0,0,0,.019,'wpl',5,3), p => [p[0] + x, p[1] + y, p[2] + z])); }
+      return f; }})});
+  // thin standing figure: a long body of rough lumps on a heavy block
+  re('figure', {en:'Thin standing figure', ja:'細長く立つ人の像', h:.78, by:'STYLE: ALBERTO GIACOMETTI (1901–1966)', b:() => { const r = R(5), f = [B(-.08,0,-.09,.08,.08,.09,'bk2'), B(-.05,.08,-.03,.05,.1,.05,'bk2')];
+    const lump = (x, y, z, w) => f.push(...B(x - w*(1 + r()*.6), y, z - w*(1 + r()*.5), x + w*(1 + r()*.6), y + .045, z + w*(1 + r()*.5), r() < .5 ? 'bk' : 'bk2'));
+    for (let y=.1; y<.36; y+=.04){ lump(-.018, y, .005, .007); lump(.018, y, -.005, .007); }   // legs
+    for (let y=.36; y<.62; y+=.04) lump(r()*.006, y, 0, .012 + (y < .45 ? .004 : 0));   // body
+    for (let y=.46; y<.6; y+=.045){ lump(-.035, y, 0, .005); lump(.035, y, 0, .005); }   // arms down the sides
+    lump(0, .62, 0, .006); f.push(...tf(Ba(0,0,0,.022,'bk',8,5,1.35), p => [p[0]*.8, p[1] + .7, p[2]]));
+    return Z(...f); }});
+  // four of the same made-up face, each screened in other loud colours
+  re('poster', {en:'Four-colour face print', ja:'4色の顔のプリント', h:.84, by:'STYLE: ANDY WARHOL (1928–1987)', b:() => { const f = [B(-.42,-.42,0,.42,.42,.02,'w')];
+    [['pk','yl','tq','rd'],['tq','pk','yl','b'],['yl','o','pk','rd'],['o','tq','w','pk']].forEach(([bg, face, hair, lip], i) => { const cx = i % 2 ? .2 : -.2, cy = i < 2 ? .2 : -.2;
+      f.push(...B(cx - .19, cy - .19, .02, cx + .19, cy + .19, .045, bg), ...disc(cx, cy + .015, .055, .1, .02, 10, face));
+      f.push(...B(cx - .13, cy + .06, .045, cx + .13, cy + .15, .085, hair), ...B(cx - .14, cy - .07, .045, cx - .095, cy + .1, .085, hair), ...B(cx + .095, cy - .04, .045, cx + .14, cy + .1, .085, hair));
+      f.push(...B(cx - .06, cy + .02, .065, cx - .02, cy + .035, .09, 'k'), ...B(cx + .02, cy + .02, .065, cx + .06, cy + .035, .09, 'k'), ...B(cx - .04, cy - .07, .065, cx + .04, cy - .045, .09, lip)); });
+    return Z(...f); }});
+  // a home made of cut-outs: magazine pieces at slight angles, pasted on a room
+  re('paint2', {en:'Collage of a modern home', ja:'新しい家のコラージュ', h:.66, by:'STYLE: RICHARD HAMILTON (1922–2011)', b:() => { const f = [B(-.44,-.33,0,.44,.33,.02,'k'), B(-.4,-.29,.02,.4,.29,.03,'fpq'), B(-.4,-.29,.03,.4,-.12,.035,'f'), B(-.4,.12,.03,-.1,.29,.035,'wtl')];
+    const cut = (x, y, w, h, a, c, extra) => f.push(...tf(Z(B(-w/2, -h/2, 0, w/2, h/2, .006, c), ...(extra ? extra(w, h) : [])), p => { const q = rotZ(a)(p); return [q[0] + x, q[1] + y, q[2] + .04]; }));
+    cut(.27, .02, .14, .3, .05, 'w', (w, h) => [B(-w/2 + .01, .01, .006, w/2 - .01, .012, .01, 'g'), B(w/2 - .03, .04, .006, w/2 - .02, .1, .01, 'g')]);   // fridge
+    cut(-.24, -.18, .26, .1, -.04, 'rd', (w, h) => [B(-w/2, h/2, 0, -w/2 + .04, h/2 + .08, .006, 'rd'), B(w/2 - .04, h/2, 0, w/2, h/2 + .08, .006, 'rd')]);   // armchair
+    cut(-.02, .12, .16, .12, .08, 'bk', (w, h) => [B(-w/2 + .02, -h/2 + .02, .006, .02, h/2 - .02, .01, 'nc'), B(.035, -.02, .006, .06, .02, .01, 'y')]);   // television
+    cut(.06, -.17, .12, .07, -.12, 'tq', (w, h) => [disc(0, 0, .008, .025, .004, 8, 'k')]);   // record player
+    cut(-.28, .16, .1, .14, .14, 'yl', (w, h) => [B(-.03, -.04, .006, .03, .04, .01, 'w')]);   // a tin
+    cut(.14, .2, .1, .06, -.2, 'pk');   // a scrap of a magazine page
+    return Z(...f); }});
+  // a figure stacked from old TV cabinets, small screens still lit
+  re('tv', {en:'TV robot', ja:'テレビのロボット', h:.92, glow:1, by:'STYLE: NAM JUNE PAIK (1932–2006)', b:() => { const f = [], set = (x0, y0, x1, y1, d, sc) => { f.push(...B(x0, y0, -d, x1, y1, d, 'f'));
+      const m = Math.min(x1 - x0, y1 - y0)*.14; f.push(...B(x0 + m, y0 + m, d, x1 - m*2.2, y1 - m, d + .01, sc), ...B(x1 - m*1.8, y0 + m, d, x1 - m*.6, y0 + m*2.4, d + .01, 'k')); };
+    set(-.09, 0, -.02, .3, .09, 'nc'); set(.02, 0, .09, .3, .09, 'np');   // legs
+    set(-.16, .3, .16, .58, .12, 'nc');   // body
+    set(-.27, .36, -.16, .56, .08, 'ny'); set(.16, .36, .27, .56, .08, 'nc');   // arms
+    set(-.1, .58, .1, .76, .1, 'np');   // head
+    f.push(...B(-.004, .76, -.004, .004, .92, .004, 'k'), ...B(-.06, .76, -.004, -.052, .88, .004, 'k'));   // aerials
+    return Z(...f); }});
+  // a wall of wooden boxes, scraps inside, every part painted black
+  re('stepshelf', {en:'All-black box wall', ja:'真っ黒な箱の壁', h:1.2, by:'STYLE: LOUISE NEVELSON (1899–1988)', b:() => { const r = R(9), f = [];
+    for (let i=0;i<3;i++) for (let j=0;j<3;j++){ const x0 = -.54 + i*.36, y0 = j*.4, x1 = x0 + .36, y1 = y0 + .4;
+      f.push(Br(x0, y0, -.18, x1, y0 + .025, .18, 'k', .005), Br(x0, y1 - .025, -.18, x1, y1, .18, 'k', .005), Br(x0, y0, -.18, x0 + .025, y1, .18, 'k', .005), Br(x1 - .025, y0, -.18, x1, y1, .18, 'k', .005), B(x0, y0, -.18, x1, y1, -.16, 'k'));
+      for (let k=0;k<3;k++){ const a = x0 + .04 + r()*.18, b = y0 + .03 + r()*.2, w = .04 + r()*.12, h = .04 + r()*.14;
+        if (r() < .4) f.push(...tf(P(0,0,w*.4,w*.4,-.14,.1 + r()*.06,8,'k'), p => [p[0] + a + w*.4, p[2] + b + w*.4, p[1]]));
+        else f.push(...B(a, b, -.15, Math.min(x1 - .03, a + w), Math.min(y1 - .03, b + h), -.02 + r()*.12, 'k')); } }
+    return Z(...f); }});
+  // a black mug with quick white lines of people dancing
+  re('mug', {en:'Mug with dancing figures', ja:'踊る人のマグカップ', h:.26, by:'STYLE: KEITH HARING (1958–1990)', b:() => { const f = [P(0,0,.12,.12,0,.26,10,'k'), B(.12,.06,-.02,.2,.2,.02,'k')];
+    const man = (x, up) => { const l = (x0, y0, x1, y1) => { const L = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0); f.push(...tf(B(0, -.005, 0, L, .005, .004, 'w'), p => { const q = rotZ(a)(p); return [q[0] + x0, q[1] + y0, q[2] + .118]; })); };
+      f.push(...disc(x, .2, .12, .016, .004, 8, 'w')); l(x, .18, x, .11); l(x, .11, x - .025, .05); l(x, .11, x + .025, .05); l(x, .16, x - .035, up ? .2 : .13); l(x, .16, x + .035, up ? .2 : .13);
+      l(x - .05, .22, x - .07, .24); l(x + .05, .22, x + .07, .24); };
+    man(-.045, 1); man(.045, 0); return Z(...f); }});
+  // plain plywood boxes, open fronts, nothing added
+  re('flatshelf', {en:'Plywood box shelf', ja:'合板の箱の棚', h:.84, by:'STYLE: DONALD JUDD (1928–1994)', b:() => { const f = [];
+    for (let i=0;i<2;i++) for (let j=0;j<2;j++){ const x0 = -.42 + i*.42, y0 = j*.42, x1 = x0 + .42, y1 = y0 + .42, c = (i + j) % 2 ? 'fw' : 'fpq';
+      f.push(B(x0, y0, -.2, x1, y0 + .02, .2, c), B(x0, y1 - .02, -.2, x1, y1, .2, c), B(x0, y0, -.2, x0 + .02, y1, .2, c), B(x1 - .02, y0, -.2, x1, y1, .2, c), B(x0, y0, -.2, x1, y1, -.18, c)); }
+    return Z(...f); }});
+  // a tall paper lamp: washi on thin bamboo ribs
+  re('lantern', {en:'Paper light sculpture', ja:'紙の光の彫刻', h:.62, glow:1, by:'STYLE: ISAMU NOGUCHI (1904–1988)', b:() => { const f = [B(-.004,.56,-.004,.004,.62,.004,'k')], prof = [[.08,0],[.17,.08],[.2,.2],[.15,.32],[.19,.44],[.12,.56]];
+    for (let i=0;i<prof.length-1;i++){ f.push(...P(0,0,prof[i][0],prof[i+1][0],prof[i][1],prof[i+1][1],12,'e')); f.push(...P(0,0,prof[i+1][0] + .004,prof[i+1][0] + .004,prof[i+1][1] - .004,prof[i+1][1] + .004,12,'fpq')); }
+    return Z(...f); }});
+  // flat shapes on wire arms, balanced so the whole thing turns
+  re('mobile', {en:'Hanging mobile', ja:'吊るすモビール', h:.5, by:'STYLE: ALEXANDER CALDER (1898–1976)', b:() => { const f = [], w = (x0, y0, x1, y1) => { const L = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0); f.push(...tf(B(0, -.004, -.004, L, .004, .004, 'k'), p => { const q = rotZ(a)(p); return [q[0] + x0, q[1] + y0, q[2]]; })); };
+    const leaf = (x, y, r, c, sx) => f.push(...tf(disc(0, 0, 0, r, .008, 9, c), p => [p[0]*(sx||1) + x, p[1] + y, p[2]]));
+    w(0, .5, 0, .42); w(-.4, .42, .3, .44); w(-.4, .42, -.4, .3); leaf(-.4, .24, .07, 'rd', 1.3); w(.3, .44, .3, .34); w(.05, .34, .5, .32); w(.05, .34, .05, .22); leaf(.05, .16, .06, 'k', 1.2);
+    w(.5, .32, .5, .2); leaf(.5, .14, .05, 'yl', .9); w(-.12, .43, -.12, .3); leaf(-.12, .25, .045, 'b', 1.4); return Z(...f); }});
+  // three flat colours, a square inside a square inside a square, set low
+  re('paint1', {en:'Squares inside squares', ja:'正方形の中の正方形', h:.66, by:'STYLE: JOSEF ALBERS (1888–1976)', b:() => Z(B(-.33,-.33,0,.33,.33,.03,'w'), B(-.3,-.3,.03,.3,.3,.055,'yl'), B(-.21,-.25,.055,.21,.17,.08,'o'), B(-.12,-.2,.08,.12,.04,.105,'rd'))});
+  // two blocks of colour floating on a dark red ground
+  re('stilllife', {en:'Colour field painting', ja:'色面の絵', h:.72, by:'STYLE: MARK ROTHKO (1903–1970)', b:() => Z(B(-.28,-.36,0,.28,.36,.03,'k'), B(-.25,-.33,.03,.25,.33,.055,'c'), B(-.205,.015,.055,.205,.275,.07,'rd'), B(-.2,.02,.07,.2,.27,.085,'o'), B(-.2,-.27,.055,.2,-.04,.08,'bk2'))});
+  // nine black-and-white photos of water towers, set out in a grid
+  re('portrait', {en:'Nine water towers', ja:'9つの給水塔', h:.8, by:'STYLE: BERND & HILLA BECHER (PHOTOS)', b:() => { const f = [B(-.36,-.4,0,.36,.4,.02,'w')], r = R(3);
+    for (let i=0;i<3;i++) for (let j=0;j<3;j++){ const cx = -.23 + i*.23, cy = -.25 + j*.25; f.push(...B(cx - .1, cy - .11, .02, cx + .1, cy + .11, .045, 'cw'));
+      const tw = .04 + r()*.04, th = .03 + r()*.04, ty = cy + .01 + r()*.03, k = r() < .5;
+      f.push(...(k ? disc(cx, ty + th/2, .06, tw*.8, .02, 10, 'k') : B(cx - tw, ty, .045, cx + tw, ty + th, .07, 'k')), ...B(cx - .005, cy - .1, .045, cx + .005, ty, .065, 'k'), ...B(cx - tw*.8, cy - .1, .045, cx - tw*.8 + .008, ty, .065, 'k'), ...B(cx + tw*.8 - .008, cy - .1, .045, cx + tw*.8, ty, .065, 'k')); }
+    return Z(...f); }});
+  // a woodblock print of the mountain gone red in the morning, after Hokusai (public domain)
+  re('mountain', {en:'Red Fuji print', ja:'赤富士の版画', h:.55, by:'AFTER: KATSUSHIKA HOKUSAI (1760–1849)', b:() => Z(B(-.45,-.28,0,.45,.28,.03,'fpq'), B(-.41,-.24,.03,.41,.24,.05,'b'), B(-.41,-.24,.05,.41,-.16,.11,'v'),
+    tf(disc(0,0,0,.36,.02,3,'c'), p => { const q = rotZ(Math.PI/2)(p); return [q[0]*1.25 + .02, q[1]*.62 - .04, q[2] + .075]; }), tf(disc(0,0,0,.09,.02,3,'k'), p => { const q = rotZ(Math.PI/2)(p); return [q[0]*1.25 + .02, q[1]*.62 + .125, q[2] + .1]; }),
+    B(-.36,.12,.05,-.18,.14,.075,'w'), B(-.3,.16,.05,-.1,.18,.075,'w'), B(.16,.1,.05,.36,.12,.075,'w'), B(.2,.15,.05,.34,.17,.075,'w'))});
+  // a table you can nearly see through
+  re('glasstable', {en:'Clear acrylic table', ja:'透明なアクリルのテーブル', by:'STYLE: SHIRO KURAMATA (1934–1991)', b:() => Z(Br(-.5,.38,-.28,.5,.42,.28,'wtl',.006), Br(-.5,0,-.28,-.46,.38,.28,'wtl',.006), Br(.46,0,-.28,.5,.38,.28,'wtl',.006),
+    B(-.5,.418,.278,.5,.422,.282,'nc'), B(-.5,.38,-.28,-.46,.384,.28,'nc'), B(.46,.38,-.28,.5,.384,.28,'nc'))});
+  // an oak top on folded steel legs that spread towards the floor
+  re('plydesk', {en:'Steel and oak desk', ja:'スチールとオークの机', by:'STYLE: JEAN PROUVÉ (1901–1984)', b:() => { const f = [Br(-.6,.72,-.32,.6,.76,.32,'fw',.008)];
+    for (const x of [-.52,.52]){ f.push(...tf(Z(B(-.02,0,-.3,.02,.04,.3,'g'), B(-.02,.04,-.06,.02,.72,.06,'g')), p => [p[0] + x, p[1], p[2]*(1 - p[1]*.5)])); }
+    f.push(B(-.52,.64,-.28,.52,.68,-.24,'g'), Br(-.3,.6,-.28,.3,.72,.28,'g',.006), B0(-.06,.65,.28,.06,.67,.29,'k'));
+    return Z(...f); }});
+  // the rocket-shaped lamp: wax rising in lit water
+  re('lavalamp', {en:'Astro-style lava lamp', ja:'アストロ型のラバランプ', by:'INVENTOR: EDWARD CRAVEN WALKER (1918–2000)'});
+  // ---- third set: the rest of the furniture, lamps and keepsakes, each in a designer's or artist's manner ----
+  const recol = (id, map) => { const it = ITEMS.find(q => q.id === id); if (!it || !map) return; const b0 = it.b; it.b = () => b0().map(f => { const k = String(f.c).replace('^', ''), hat = String(f.c).endsWith('^') ? '^' : ''; return map[k] ? {c:map[k] + hat, p:f.p} : f; }); };
+  const MEMPHIS = 'STYLE: MEMPHIS GROUP, MILAN (1981)';
+  const T3 = [
+    ['chair', 'Superlight chair', '超軽量の椅子', 'STYLE: GIO PONTI (1891–1979)', {w:'fw', k:'fw'}, ['A thin chair that weighs very little. Ponti designed a chair that weighs only about 1.7 kg.', 'とても軽い細い椅子。ポンティは重さが約1.7kgしかない椅子をデザインした']],
+    ['table', 'Teak low table', 'チークのローテーブル', 'STYLE: PIERRE JEANNERET (1896–1967)', {w:'f', k:'bk', o:'bk2'}, ['A plain teak table. Jeanneret made simple wooden furniture for the new city of Chandigarh, India.', '簡素なチークのテーブル。ジャンヌレはインドの新しい都市チャンディーガルのために、木の家具を作った']],
+    ['lamp', 'Black arm floor lamp', '黒いアームのフロアランプ', 'STYLE: SERGE MOUILLE (1922–1988)', {y:'k'}, ['Thin black arms ending in small metal shades. In the 1950s Mouille made lamps of black-painted metal with jointed arms.', '細い黒いアームの先に小さな金属のシェード。ムイユは1950年代、黒く塗った金属の、関節のあるアームのランプを作った']],
+    ['shelf', 'Plain wooden bookcase', '簡素な木の本棚', 'STYLE: CHARLOTTE PERRIAND (1903–1999)', null, ['Plain wooden shelves. Perriand joined Le Corbusier\u2019s studio in 1927 to design furniture, and in the 1930s turned to simple materials like wood and cane.', '簡素な木の棚。ペリアンは1927年に家具の担当としてル・コルビュジエの事務所に入り、1930年代には木や籐のような身近な素材に向かった']],
+    ['stool', 'Three-legged wooden stool', '3本脚の木のスツール', 'STYLE: ALVAR AALTO (1898–1976)', {k:'fw', y:'rd'}, ['A stool on bent wooden legs. In the early 1930s Aalto worked out a way to bend wood into an L-shaped leg.', '曲げた木の脚のスツール。アアルトは1930年代のはじめ、木をL字に曲げて脚にする方法を考えた']],
+    ['drawer', 'Chest with black drawers', '黒い引き出しのチェスト', 'STYLE: SHIRO KURAMATA (1934–1991)', {v:'k'}, ['A plain chest with black drawers. Kuramata made many chests of drawers, some in odd shapes.', '黒い引き出しの簡素なチェスト。倉俣史朗はたくさんの引き出しを作り、なかには変わった形のものもある']],
+    ['books', 'Books with no words', '文字のない本', 'STYLE: BRUNO MUNARI (1907–1998)', null, ['Pages of coloured paper, cut and holed, and no words. Munari made books like this to be read by eye and hand.', '色紙を切り抜いたページだけで、文字がない本。ムナーリは目と手で読むこうした本を作った']],
+    ['comics', 'Old sketchbook prints', '古いスケッチ画集', 'AFTER: KATSUSHIKA HOKUSAI (1760–1849)', {o:'v'}, ['Woodblock pages of people, animals and waves. The first book of Hokusai Manga came out in 1814.', '人や動物や波を刷った木版のページ。「北斎漫画」の初編は1814年に出た']],
+    ['paperback', 'Orange-banded paperback', 'オレンジの帯の文庫本', 'STYLE: JAN TSCHICHOLD (1902–1974)', {c:'o'}, ['A paperback in two bands of colour. Tschichold set strict rules for the covers of Penguin Books in the late 1940s.', '2色の帯の文庫本。チヒョルトは1940年代の終わりに、ペンギン・ブックスの表紙の厳しいルールを作った']],
+    ['hardcover', 'Grid design books', 'グリッドのデザイン本', 'STYLE: JOSEF MÜLLER-BROCKMANN (1914–1996)', {c:'w', v:'k'}, ['Three books laid out on a strict grid. Müller-Brockmann was a Swiss designer known for grids.', '厳しいグリッドで組んだ3冊の本。ミュラー＝ブロックマンはグリッドで知られるスイスのデザイナー']],
+    ['clock', 'Plain bar wall clock', '棒の目盛りの掛け時計', 'STYLE: MAX BILL (1908–1994)', {p:'w', o:'rd'}, ['A clean white face with only bars. Max Bill designed wall clocks for Junghans.', '棒の目盛りだけの白い文字盤。マックス・ビルはユンハンスの掛け時計をデザインした']],
+    ['clock2', 'Playful wall clock', '遊びのある掛け時計', 'STYLE: ALESSANDRO MENDINI (1931–2019)', {c:'yl'}, ['A wall clock in bright, odd colours. Mendini, who joined Studio Alchimia in 1978, made colourful and playful designs.', 'あざやかな色の掛け時計。1978年にスタジオ・アルキミアに加わったメンディーニは、色あざやかで遊びのあるデザインを作った']],
+    ['shirt', 'Colour circle shirt', '色の円のシャツ', 'STYLE: SONIA DELAUNAY (1885–1979)', {o:'pk', k:'b'}, ['A shirt in bright circles and blocks. Delaunay made fabrics and clothes in strong, overlapping colours.', 'あざやかな円と面のシャツ。ドローネーは強い色が重なる布や服を作った']],
+    ['jacket', 'Shocking pink jacket', 'ショッキングピンクのジャケット', 'STYLE: ELSA SCHIAPARELLI (1890–1973)', {b:'pk'}, ['A jacket in loud pink. Shocking pink became Schiaparelli\u2019s signature colour.', '派手なピンクのジャケット。「ショッキングピンク」はスキャパレリを代表する色になった']],
+    ['crt', 'Little portable TV (it works)', '映る小さなポータブルテレビ', 'STYLE: MARCO ZANUSO & RICHARD SAPPER', {k:'w'}, ['A small TV with a handle. Zanuso and Sapper designed small portable TVs for Brionvega in the 1960s.', '取っ手のついた小さなテレビ。ザヌーゾとサッパーは1960年代、ブリオンヴェガの小さなテレビをデザインした']],
+    ['aquarium', 'Glass box of small things', '小さな物の入ったガラスの箱', 'STYLE: JOSEPH CORNELL (1903–1972)', {k:'f'}, ['A glass-fronted box with small found things inside. Cornell made boxes like this from things he collected.', '前がガラスの箱に、拾った小さな物。コーネルは集めた物でこうした箱を作った']],
+    ['bigcase', 'Laminate bookcase', '樹脂板の本棚', MEMPHIS, {f:'tq'}, ['A bookcase in loud plastic laminate. The Memphis group showed bright, odd furniture in Milan in 1981.', '派手な樹脂板の本棚。メンフィスは1981年、ミラノで明るく奇妙な家具を発表した']],
+    ['cubeshelf', 'White open cubes', '白い開いた立方体', 'STYLE: SOL LEWITT (1928–2007)', {w:'wpl'}, ['Open white cubes built from one module. LeWitt made structures from repeated open cubes.', 'ひとつの単位から組んだ白い開いた立方体。ルウィットは開いた立方体のくり返しで構造物を作った']],
+    ['glasscase', 'Museum display case', '美術館の展示ケース', 'STYLE: CARLO SCARPA (1906–1978)', {k:'g'}, ['A glass case on a careful steel stand. Scarpa designed museum displays in Venice and Palermo.', '丁寧なスチールの台に載ったガラスのケース。スカルパはヴェネツィアやパレルモの美術館の展示をデザインした']],
+    ['crate', 'Crate wood box', '木箱の板の箱', 'STYLE: GERRIT RIETVELD (1888–1964)', {f:'fw'}, ['Plain boards from a packing crate. In 1934 Rietveld designed furniture made from crate wood.', '梱包用の木箱の板。リートフェルトは1934年、木箱の板の家具をデザインした']],
+    ['pendant', 'Glare-free shade lamp', 'まぶしくないシェードのランプ', 'STYLE: POUL HENNINGSEN (1894–1967)', {o:'w'}, ['A shade that hides the bulb, so the light never glares. Henningsen worked on glare-free light, and his first lamp of this kind came out in 1925.', 'シェードが電球を隠し、まぶしくない光にする。ヘニングセンはまぶしくない光を考え、その最初のランプは1925年に出た']],
+    ['discoball', 'Ball of light holes', '光の穴の球', 'STYLE: OTTO PIENE (1928–2014)', {w:'g'}, ['A metal ball that throws spots of light. Piene, who founded the ZERO group with Heinz Mack in 1957, made moving light by shining lamps through screens full of holes.', '光の点を散らす金属の球。1957年にハインツ・マックとZEROを作ったピーネは、穴のあいた板に光を通して動く光の作品を作った']],
+    ['birdcage', 'Wire birdcage', '針金の鳥かご', 'STYLE: ALEXANDER CALDER (1898–1976)', {y:'k'}, ['A cage drawn in bent wire. After moving to Paris in 1926, Calder made animals and figures from wire.', '曲げた針金で描いた鳥かご。1926年にパリへ移ったカルダーは、針金で動物や人を作った']],
+    ['chandelier', 'Brass arm chandelier', '真ちゅうのアームのシャンデリア', 'STYLE: GINO SARFATTI (1912–1985)', {y:'g'}, ['Bare bulbs on thin arms. Sarfatti founded the lighting firm Arteluce in Milan.', '細いアームに裸の電球。サルファッティはミラノで照明の会社アルテルーチェを作った']],
+    ['stringlights', 'String of plain bulbs', '裸電球のひも', 'STYLE: FELIX GONZALEZ-TORRES (1957–1996)', {nr:'ny', nc:'ny'}, ['A string of plain light bulbs. From about 1991 Gonzalez-Torres made works from strings of plain bulbs.', '裸電球を連ねたひも。ゴンザレス＝トレスは1991年ごろから、裸電球を連ねた作品を作った']],
+    ['gridcab', 'Black-and-white grid cabinet', '白黒の格子のキャビネット', 'STYLE: JOSEF HOFFMANN (1870–1956)', {rd:'k', b:'k', yl:'k'}, ['A cabinet of small black squares on white. Hoffmann, who co-founded the Wiener Werkstätte in 1903, used squares so often he was called \u201cSquare Hoffmann\u201d.', '白地に小さな黒い四角のキャビネット。1903年にウィーン工房を作ったホフマンは、四角をよく使ったので「四角のホフマン」と呼ばれた']],
+    ['gridcabinet', 'Tall lattice cabinet', '格子の高い棚', 'STYLE: CHARLES RENNIE MACKINTOSH (1868–1928)', {b:'pk', rd:'pk', yl:'pk'}, ['Doors with small square cut-outs. Mackintosh, a Glasgow designer, built his furniture and rooms on squares and grids.', '小さな四角の抜きのある扉。グラスゴーのマッキントッシュは、家具や部屋を四角と格子で組み立てた']],
+    ['totem', 'Totem of loud shapes', '派手な形のトーテム', MEMPHIS, null, ['Stacked shapes in clashing colours. The Memphis group showed bright, odd furniture in Milan in 1981.', 'ぶつかり合う色の形を積んだもの。メンフィスは1981年、ミラノで明るく奇妙な家具を発表した']],
+    ['tubechair', 'Steel tube chair', 'スチールパイプの椅子', 'STYLE: MARCEL BREUER (1902–1981)', null, ['Bent steel tube and tight cloth. At the Bauhaus in the 1920s, Breuer made tube furniture after looking at his bicycle\u2019s handlebars.', '曲げたスチールパイプと張った布。1920年代のバウハウスで、ブロイヤーは自転車のハンドルを見てパイプの家具を作った']],
+    ['tubesofa', 'Steel tube sofa', 'スチールパイプのソファ', 'STYLE: MARCEL BREUER (1902–1981)', null, ['A sofa on a frame of bent steel tube. Breuer made some of the first furniture from steel tube.', '曲げたスチールパイプの骨組みのソファ。ブロイヤーはスチールパイプの家具を最初に作った一人']],
+    ['zigtable', 'Loud zig-zag side table', '派手なジグザグのサイドテーブル', MEMPHIS, null, ['A table on a zig-zag leg in clashing colours. The Memphis group showed bright, odd furniture in Milan in 1981.', 'ぶつかる色のジグザグの脚のテーブル。メンフィスは1981年、ミラノで明るく奇妙な家具を発表した']],
+    ['wavelamp', 'Bright curved lamp', 'あざやかな曲線のランプ', 'STYLE: VERNER PANTON (1926–1998)', {k:'rd'}, ['A lamp in loud colour and curves. Panton loved bright colour and designed one of the first chairs made in one piece of plastic.', '派手な色と曲線のランプ。パントンはあざやかな色を好み、一体成形のプラスチックの椅子の先がけを作った']],
+    ['cubechair', 'Loud cube armchair', '派手な箱型のアームチェア', MEMPHIS, {g:'yl', k:'pk'}, ['Fat pink cushions in a yellow frame. The Memphis group showed bright, odd furniture in Milan in 1981.', '黄色の枠に太いピンクのクッション。メンフィスは1981年、ミラノで明るく奇妙な家具を発表した']],
+    ['arclamp', 'Long reach floor lamp', '遠くまで届くフロアランプ', 'STYLE: ACHILLE & PIER GIACOMO CASTIGLIONI', {wpl:'k'}, ['A lamp on a long steel reach. The Castiglioni brothers often used ready-made parts: one of their seats is a tractor seat.', '長いスチールの腕のランプ。カスティリオーニ兄弟はよく既製の部品を使った。トラクターの座席を使った椅子もある']],
+    ['cubestools', 'Three loud stools', '派手な3つのスツール', MEMPHIS, null, ['Three stools in clashing primary colours. The Memphis group showed bright, odd furniture in Milan in 1981.', 'ぶつかる原色の3つのスツール。メンフィスは1981年、ミラノで明るく奇妙な家具を発表した']],
+    ['plychairs', 'Moulded plywood chairs', '成形合板の椅子', 'STYLE: CHARLES & RAY EAMES', null, ['Plywood bent into curves. In the early 1940s the Eameses experimented with moulding plywood into three-dimensional shapes.', '曲線に曲げた合板。1940年代のはじめ、イームズ夫妻は合板を立体的に曲げる実験を重ねた']],
+    ['terrazzo', 'Speckled stone side table', 'まだら石のサイドテーブル', MEMPHIS, null, ['A table in speckled terrazzo. The Memphis group showed bright, odd furniture in Milan in 1981.', 'まだらのテラゾーのテーブル。メンフィスは1981年、ミラノで明るく奇妙な家具を発表した']],
+    ['divider', 'Black lacquer screen', '黒い漆のついたて', 'STYLE: EILEEN GRAY (1878–1976)', {w:'k', b:'yl', rd:'yl'}, ['A screen in black lacquer. Gray made lacquered screens and furniture, and from 1922 showed them in her own gallery, Jean Désert.', '黒い漆のついたて。グレイは漆のついたてや家具を作り、1922年からは自分の店ジャン・デゼールで見せた']],
+    ['squiggle', 'Bending laminate bookcase', '曲がる樹脂板の本棚', MEMPHIS, null, ['A bookcase that leans every way. The Memphis group showed bright, odd furniture in Milan in 1981.', 'あちこちに傾く本棚。メンフィスは1981年、ミラノで明るく奇妙な家具を発表した']],
+    ['mushlamp', 'Round plastic table lamp', '丸いプラスチックのテーブルランプ', 'STYLE: VERNER PANTON (1926–1998)', {yl:'o'}, ['A round shiny lamp. Panton loved round forms and bright plastic.', '丸くつやのあるランプ。パントンは丸い形とあざやかなプラスチックを好んだ']],
+    ['beanbag', 'Soft lumpy seat', 'ぐにゃっとした柔らかい椅子', 'STYLE: GAETANO PESCE (1939–2024)', null, ['A soft seat in bright, uneven lumps. Pesce worked in resin and foam, in soft, colourful and playful shapes.', 'あざやかでふぞろいなかたまりの柔らかい椅子。ペッシェは樹脂やウレタンで、柔らかく色あざやかで遊びのある形を作った']],
+    ['trolley', 'Plastic storage trolley', 'プラスチックの収納ワゴン', 'STYLE: JOE COLOMBO (1930–1971)', null, ['A trolley of plastic trays on wheels. Colombo designed bright plastic furniture and whole living units for small rooms.', '車輪つきのプラスチックのトレイのワゴン。コロンボはあざやかなプラスチックの家具や、狭い部屋のための住まいの一式をデザインした']],
+    ['slabbench', 'Natural edge slab bench', '木の縁を残した板のベンチ', 'STYLE: GEORGE NAKASHIMA (1905–1990)', {b:'fw', rd:'fw', yl:'fw', k:'f'}, ['One thick slab with the tree\u2019s own edge left on. Nakashima made furniture that keeps the natural edge of the wood.', '木の縁をそのまま残した厚い一枚板。ナカシマは木の自然な縁を残した家具を作った']],
+  ];
+  for (const [id, en, ja, by, map, note] of T3){ re(id, {en, ja, by}); recol(id, map); ITEM_NOTE[id] = note; }
+  // a soft seat of uneven lumps in loud colours
+  re('beanbag', {b:() => { const f = [], lump = (x, y, z, r, c, sy) => f.push(...tf(Ba(0,0,0,r,c,12,7), p => { const w = 1 + .08*Math.sin(p[0]*17 + p[2]*11) + .06*Math.cos(p[1]*13); return [x + p[0]*w, Math.max(0, y + p[1]*(sy || 1)*w), z + p[2]*w]; }));
+    lump(0, .2, 0, .36, 'o', .62); lump(-.2, .3, -.14, .2, 'pk'); lump(.18, .34, -.16, .19, 'yl'); lump(0, .46, -.24, .17, 'tq'); lump(.24, .16, .2, .12, 'pk');
+    return Z(...f); }});
+  // the plain sofa, recoloured
+  re('sofa', {en:'Straight-lined sofa', ja:'直線のソファ', by:'STYLE: FLORENCE KNOLL (1917–2019)'}); recol('sofa', {v:'b'});
+  ITEM_NOTE.sofa = ['A sofa of plain, straight lines. Florence Knoll designed furniture and offices in a clear, ordered way.', '簡素な直線のソファ。フローレンス・ノルは整然とした考え方で家具やオフィスをデザインした'];
+  // fluorescent tubes leant together, as shop-bought light
+  re('neon_open', {en:'Coloured light tubes', ja:'色の蛍光灯', by:'STYLE: DAN FLAVIN (1933–1996)', b:() => { const f = []; ['nr','ny','nc','np'].forEach((c, i) => { const x = -.27 + i*.18; f.push(...B(x - .03, -.24, 0, x + .03, .24, .025, 'w'), ...B(x - .012, -.22, .025, x + .012, .22, .05, c)); }); return Z(...f); }});
+  ITEM_NOTE.neon_open = ['Shop-bought fluorescent tubes in colour, nothing else. From 1963 Flavin made his art from fluorescent tubes.', '市販の色つきの蛍光灯だけ。1963年から、フレイヴィンは蛍光灯で作品を作った'];
+  // neon bent by hand, hung with loose wire
+  re('neon_bolt', {en:'Bent neon and wire', ja:'曲げたネオンと針金', by:'STYLE: KEITH SONNIER (1941–2020)', b:() => { const f = [];
+    const tube = (pts, c) => { for (let i=1;i<pts.length;i++){ const [x0,y0] = pts[i-1], [x1,y1] = pts[i], L = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0);
+      f.push(...tf(B(0, -.009, 0, L, .009, .018, c), p => { const q = rotZ(a)(p); return [q[0] + x0, q[1] + y0, q[2] + .025]; })); } };
+    const arc = (cx, cy, r, a0, a1, c) => tube(Array.from({length:13}, (_, i) => { const t = a0 + (a1 - a0)*i/12; return [cx + Math.cos(t)*r, cy + Math.sin(t)*r]; }), c);
+    arc(-.16, .02, .16, Math.PI*.1, Math.PI*1.25, 'np'); arc(.12, -.04, .19, -Math.PI*.15, Math.PI*.95, 'nc');
+    tube([[-.38,-.2],[-.22,-.2],[-.1,-.06]], 'ny');
+    const wire = (pts) => { for (let i=1;i<pts.length;i++){ const [x0,y0] = pts[i-1], [x1,y1] = pts[i], L = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0);
+      f.push(...tf(B(0, -.003, 0, L, .003, .006, 'k'), p => { const q = rotZ(a)(p); return [q[0] + x0, q[1] + y0, q[2] + .006]; })); } };
+    wire([[-.3,.2],[-.32,.02],[-.28,-.14],[-.36,-.24]]); wire([[.28,.2],[.34,.04],[.3,-.12],[.38,-.24]]); wire([[-.02,.22],[0,.1],[-.04,-.02]]);
+    f.push(B(-.32,.19,0,-.28,.21,.012,'g'), B(.26,.19,0,.3,.21,.012,'g'), B(-.04,.21,0,0,.23,.012,'g'));
+    return Z(...f); }});
+  ITEM_NOTE.neon_bolt = ['Neon tubes bent by hand, hung with loose wire. From 1968 Sonnier made neon his main material, with glass and wire.', '手で曲げたネオン管を、ゆるい針金で吊るしたもの。1968年から、ソニエはガラスや針金とともにネオンを主な素材にした'];
+  // a canvas of one colour, cut open with a blade
+  re('neon_heart', {en:'Slashed canvas', ja:'切り込みのあるキャンバス', glow:0, by:'STYLE: LUCIO FONTANA (1899–1968)', b:() => { const f = [Br(-.36,-.24,0,.36,.24,.03,'rd',.004)];
+    [[-.17,.06,-.13,.02,.17],[ .02,-.01,.02,-.02,.2],[ .18,.04,.21,.0,.15]].forEach(([x, y, x2, dy, h]) => { const a = Math.atan2(h, x2 - x), L = Math.hypot(h, x2 - x);
+      f.push(...tf(B(-L/2, -.007, 0, L/2, .007, .004, 'k'), p => { const q = rotZ(Math.PI/2 - Math.atan2(x2 - x, h))(p); return [q[0] + (x + x2)/2, q[1] + y + dy, q[2] + .029]; }));
+      f.push(...tf(B(-L/2, -.003, 0, L/2, .003, .004, 'c'), p => { const q = rotZ(Math.PI/2 - Math.atan2(x2 - x, h))(p); return [q[0] + (x + x2)/2 + .006, q[1] + y + dy, q[2] + .031]; })); });
+    return Z(...f); }});
+  LAMP_IDS.delete('neon_heart');
+  ITEM_NOTE.neon_heart = ['One colour, cut open with a blade. In the 1950s Fontana began slashing his canvases, as part of his Spatial Concept works.', '一色の画面を、刃で切り開いたもの。1950年代、フォンタナは「空間概念」の作品として、キャンバスを切り裂きはじめた'];
+  Object.assign(ITEM_NOTE, {
+    head:['A plaster copy for drawing class. The marble head was found at Gabii and is now in the Louvre.', 'デッサン用の石膏像。元の大理石の頭部はガビイで見つかり、今はルーヴル美術館にある'],
+    trophy:['A plaster head for drawing class, from a Roman statue of the war god. He wears a crested helmet and looks down.', 'デッサン用の石膏像。ローマ時代の軍神の像から取った頭部で、飾りのある兜をかぶり、少しうつむいている'],
+    cap:['A plaster bust for drawing class. Michelangelo carved the marble for the Medici Chapel in Florence.', 'デッサン用の石膏像。元の大理石像はミケランジェロがフィレンツェのメディチ家礼拝堂のために彫った'],
+    figure:['A thin figure with a rough, pitted skin. After 1945 Giacometti made figures that seem to weigh nothing.', '表面がざらざらした、細い人の像。1945年以降、ジャコメッティは重さがないように見える人の像を作った'],
+    poster:['One face, printed four times in loud colours. From 1962 Warhol printed portraits by photo silkscreen. This face is nobody.', 'ひとつの顔を派手な色で4回刷ったもの。1962年から、ウォーホルは写真のシルクスクリーンで肖像を刷った。この顔は誰でもない'],
+    paint2:['Cut-out fridges, chairs and a TV pasted into one room. Hamilton made a collage of a home full of new things for the show This Is Tomorrow, London, 1956.', '冷蔵庫や椅子、テレビの切り抜きをひとつの部屋に貼ったもの。ハミルトンは1956年、ロンドンの展覧会「This Is Tomorrow」のために、新しい物であふれる家のコラージュを作った'],
+    tv:['Old TV cabinets stacked into a figure. In 1986 Paik made a family of robots from old TV and radio cabinets.', '古いテレビの箱を積んだ人形。1986年、パイクは古いテレビやラジオの箱でロボットの家族を作った'],
+    stepshelf:['Wooden boxes full of offcuts, all painted black. Nevelson built walls like this from scrap wood.', '端材を詰めた木の箱を、すべて黒く塗ったもの。ネヴェルソンは廃材でこうした壁を作った'],
+    mug:['Quick white lines of people dancing. From about 1980 Haring drew in chalk on empty black ad panels in the New York subway.', '踊る人を白い線でさっと描いたマグ。1980年ごろから、ハリングはニューヨークの地下鉄の空いた黒い広告板にチョークで描いた'],
+    flatshelf:['Plain plywood boxes, nothing added. In Marfa, Texas, Judd made his own furniture from simple boards.', '何も足さない合板の箱。テキサス州マーファで、ジャッドは簡素な板で自分の家具を作った'],
+    lantern:['Washi paper on bamboo ribs. Noguchi began his Akari lamps in 1951 in Gifu, where they are still made.', '竹の骨に和紙を張った明かり。ノグチは1951年に岐阜で「AKARI」を作りはじめ、今もそこで作られている'],
+    mobile:['Flat shapes on wire arms that turn in the air. Marcel Duchamp named Calder\u2019s moving works \u201cmobiles\u201d in 1931.', '針金の腕に平たい形がつき、空気で回る。1931年、マルセル・デュシャンがカルダーの動く作品を「モビール」と名づけた'],
+    paint1:['Three flat colours, one square inside another. From 1950 Albers painted over 1,000 squares like this to study colour.', '3つの色を、正方形の中に正方形で重ねた絵。1950年から、アルバースは色を研究するためにこうした正方形を1,000点以上描いた'],
+    stilllife:['Two soft blocks of colour on a dark red ground. Rothko painted large fields of colour that seem to glow.', '暗い赤の地に、2つの色の面。ロスコは、ぼんやり光るように見える大きな色の面を描いた'],
+    portrait:['Nine black-and-white photos of water towers. The Bechers set photos of one kind of building side by side and called the sets typologies.', '給水塔の白黒写真を9枚並べたもの。ベッヒャー夫妻は同じ種類の建物の写真を並べ、「タイポロジー」と呼んだ'],
+    mountain:['Mount Fuji gone red in the morning. Hokusai\u2019s Thirty-six Views of Mount Fuji came out around 1830\u201332.', '朝に赤く染まった富士山の木版画。北斎の「冨嶽三十六景」は1830〜32年ごろに出た'],
+    glasstable:['A table you can almost see through. Kuramata made furniture from acrylic, glass and steel mesh.', '向こうが透けて見えるテーブル。倉俣史朗はアクリルやガラス、スチールのメッシュで家具を作った'],
+    plydesk:['An oak top on folded steel legs. Prouvé trained as a metalworker and made school and office furniture from bent sheet steel.', '折り曲げたスチールの脚にオークの天板。プルーヴェは金属職人として修業し、曲げた鋼板で学校や事務所の家具を作った'],
+    lavalamp:['Wax rises and falls in coloured water. Craven Walker\u2019s Astro lamp has been made in Britain since 1963.', '色のついた水の中で、ろうが上がったり下がったりする。クレイヴン・ウォーカーの「アストロ」は1963年からイギリスで作られている']
+  });
+})();
+AX_IDS = ITEMS.filter(it => it.ax).map(it => it.id);
 const CAT_LIST = {}; for (const it of ITEMS){ if (it.ax) continue; (CAT_LIST[it.cat] = CAT_LIST[it.cat] || []).push(it.id); }   // the artists' finds come only from their own rare roll
 
 /* ---------- jobs (add a new one by adding an entry here) ---------- */
@@ -1684,8 +1964,10 @@ function load(d){
   let src = d && d.items ? d : null;
   if (!src){ try{ const raw = localStorage.getItem(KEY); if (raw) src = JSON.parse(raw); }catch(e){} }
   S = Object.assign(fresh(), src || {});
+  for (const it of S.items || []) delete it.off;
+  { const seen = new Set(); S.items = (S.items || []).filter(it => seen.has(it.id) ? false : (seen.add(it.id), true)); }   // one of each thing in the room   // there is no list to switch things off any more: all of it is in the room
 }
-const lockedJobs = () => JOBS.filter(j => !S.jobs[j.id]);
+const lockedJobs = () => { const l = JOBS.filter(j => !S.jobs[j.id]); if (!S.jobs.crank && JOBS.filter(j => S.jobs[j.id]).length >= 3) l.unshift(CRANK); return l; };   // the hand crank's recipe turns up once three are known
 const hasGear = id => !!S.gear[id];
 
 /* =========================================================
@@ -2074,6 +2356,38 @@ const toFloor = p => { const t = p[1]/LK[1]; return [p[0]-LK[0]*t, 0, p[2]-LK[2]
 const WIN_LIGHT = 'rgb(226,214,160)';   // the one colour of daylight here: a pale, murky yellow through the haze
 let PATCH = WIN_PTS.map(toFloor);
 PATCH = clipHalf(clipHalf(PATCH, 0, -3.5, false), 2, 3.5, true);
+/* the daylight follows the clock of the phone: the haze outside is always there, so the light keeps its pale, murky colour,
+   but at midday the haze glows bright enough to throw a hard patch of window on the floor; morning and evening it comes in low,
+   longer and a little warmer; at night only the grey of the city reaches in */
+// hour, strength of the patch, colour, sideways lean, height of the light, how bright the rest of the room is, how bright the sky in the window is
+const SUN_KEYS = [[0,.05,[132,142,168],-.55,.42,.6,.22],[5,.05,[132,142,168],.55,.42,.6,.22],[6.5,.42,[232,204,172],.62,.42,.76,.75],[9,.78,[226,214,160],.3,.75,.8,1.05],
+  [15,.78,[226,214,160],-.15,.8,.8,1.05],[17.5,.52,[232,176,120],-.36,.5,.76,.8],[19,.16,[184,150,146],-.42,.46,.68,.42],[20.5,.05,[132,142,168],-.55,.42,.6,.22],[24,.05,[132,142,168],-.55,.42,.6,.22]];
+function sunAt(h){
+  let i = 0; while (i < SUN_KEYS.length - 2 && h >= SUN_KEYS[i + 1][0]) i++;
+  const a = SUN_KEYS[i], b = SUN_KEYS[i + 1], u = Math.min(1, Math.max(0, (h - a[0])/(b[0] - a[0] || 1))), m = (x, y) => x + (y - x)*u;
+  const c = a[2].map((v, k) => Math.round(m(v, b[2][k])));
+  const I = m(a[1], b[1]);
+  return { h, I, lamp:Math.min(1, Math.max(0, (.35 - I)/.25)), rgb:'rgb(' + c.join(',') + ')', d:norm([m(a[3], b[3]), m(a[4], b[4]), -.9]), amb:m(a[5], b[5]), sky:m(a[6], b[6]) };   // the ceiling light comes on only when it gets dark
+}
+let SUN = sunAt(12), sunAtT = -9;
+const sunFloor = p => { const d = SUN.d, t = p[1]/d[1]; return [p[0] - d[0]*t, 0, p[2] - d[2]*t]; };
+function sunTick(time){
+  if (time - sunAtT < 2 && sunAtT >= 0) return; sunAtT = time;
+  const now = new Date(), h = (typeof window !== 'undefined' && window.CO2_HOUR != null) ? +window.CO2_HOUR : now.getHours() + now.getMinutes()/60;
+  SUN = sunAt(h); PATCH = clipHalf(clipHalf(WIN_PTS.map(sunFloor), 0, -3.5, false), 2, 3.5, true);
+}
+/* faces of things standing in the beam catch the light; the window's sky follows the hour */
+function sunLit(it){
+  let l = it.l*(SUN.amb + .2*SUN.lamp);
+  if (it.c === 'e' && it.m && it.m[1] > 3.1) return it.l*(.5 + .55*SUN.lamp);   // the ceiling light: dull by day, lit at night
+  if (it.c === 'e' && it.m && it.m[2] < -3.6 && it.m[1] > WIN.y0 && it.m[1] < WIN.y1) return it.l*SUN.sky;
+  if (it.L >= 2 && SUN.I > .08 && it.m && it.m[2] > -3.5){
+    const d = SUN.d, f = dot(it.n, d);
+    if (f > 0){ const k = (-3.5 - it.m[2])/d[2], x = it.m[0] + d[0]*k, y = it.m[1] + d[1]*k;
+      if (x > WIN.x0 && x < WIN.x1 && y > WIN.y0 && y < WIN.y1) l = l*(1 + 1.5*SUN.I*f) + .12*SUN.I; }
+  }
+  return l;
+}
 const LAMP = [0, 3.18, -1.7];
 
 let roomBase = [];      // walls + floor + fixed objects
@@ -2147,7 +2461,7 @@ function buildRoomBase0(){
   { const sky = [[.0,.42,.32],[.3,.5,.55],[.62,.36,.22],[.9,.58,.4],[1.3,.44,.3],[1.62,.5,.6],[1.95,.4,.25]];
     for (const [dx, w, h] of sky){ const x0 = WIN.x0 + dx, x1 = Math.min(WIN.x1, x0 + w*.9); if (x1 <= x0) continue;
       L2([{p:[[x0, WIN.y0, -3.615], [x1, WIN.y0, -3.615], [x1, WIN.y0 + h, -3.615], [x0, WIN.y0 + h, -3.615]], c:'cwb'}]); } }
-  if (hasFix('fx_curtain')) for (let y=WIN.y1-.1; y>WIN.y1-.66; y-=.09) L2(B(WIN.x0,y-.025,-3.58,WIN.x1,y,-3.54,'k'));
+  if (false){}
   else if (wallM === 'cw') for (let x=WIN.x0+.18; x<WIN.x1-.1; x+=.24) L2(P(x,-3.47,.022,.022,WIN.y0,WIN.y1,6,'g'));
   if (S.flyerOn && !S.introSeen){
     // the flyer, stuck to the outside of the glass, a little crooked (gone once it has been read)
@@ -2251,7 +2565,7 @@ function commitPlacement(def, pl, idx){
   if (pl.k === 'w'){ if (pl.s >= 0) wallUsed.add(pl.s); return; }
   if (pl.k === 'c'){ if (pl.s >= 0) ceilUsed.add(pl.s); return; }
   if (pl.k === 's'){ const sl = shelfSlots.get(pl.o), q = sl && sl[pl.j]; if (q) q.used = true; return; }
-  cellH[pl.c] = pl.y + def.h*ITEM_SC;
+  cellH[pl.c] = def.id === 'ax_mon_rug' ? Math.max(cellH[pl.c], .02) : pl.y + def.h*ITEM_SC;
   if (def.cat === 'shelf' && idx != null){
     const [X, Z0] = CELLS[pl.c], rot = (pl.r || 0)*Math.PI/2, c = Math.cos(rot), sn = Math.sin(rot), SC = ITEM_SC;
     shelfSlots.set(idx, def.slots.map(([sx, sy, sz]) => ({ x:sx*SC*c + sz*SC*sn + X, y:pl.y + sy*SC, z:-sx*SC*sn + sz*SC*c + Z0, rot, used:false, book:!!def.books })));
@@ -2294,13 +2608,81 @@ function relight(faces){
     f.l = (f.l0 - em)*(1 - dark) + em + m[0]*Math.min(1, add*1.25); f.w = em ? 0 : Math.min(1, add);
   }
 }
+/* the room is laid out by rules, every time it is rebuilt:
+   a table in the middle with seats round it and a sofa behind it, facing the camera; side tables and floor lamps
+   beside the sofa and the bed; tall things against the walls, never in front of the window; the front of the room
+   (the middle and the back wall) fills first and stays the busiest, left and right kept even; small things go on
+   shelves and table tops; the strip nearest the camera fills last */
+const CELL_AT = (x, z) => (x + 3)*7 + (z + 3);
+const ROLE_OF = (() => { const R = {}, put = (role, ids) => ids.split(' ').forEach(id => R[id] = role);
+  put('rug', 'ax_mon_rug');
+  put('table', 'glasstable');
+  put('sofa', 'sofa tubesofa ax_lounger slabbench');
+  put('seat', 'chair ax_wr_chair tubechair cubechair plychairs beanbag');
+  put('bedside', 'table');
+  put('side', 'zigtable terrazzo stool cubestools trolley');
+  put('flamp', 'lamp arclamp wavelamp');
+  put('tall', 'shelf drawer gridcab totem flatshelf divider squiggle gridcabinet stepshelf ax_mem_shelf armor bigcase glasscase leafy fan plant cactus');
+  put('low', 'cubeshelf crate crt aquarium ax_paik_tv tv tire plydesk');
+  return R; })();
+// [x, z, turn, roles, priority]: lower priority fills first
+const SPOTS = [
+  [ 1,-1,0,'table rug',0], [ 1,-2,0,'sofa',.2], [ 0,-1,1,'seat',.4], [ 2,-1,3,'seat',.5], [ 0,-2,0,'side flamp low',.6], [ 2,-2,0,'side flamp low',.7], [ 1, 0,2,'seat',1.1],
+  [ 0,-3,0,'tall low any',.8], [ 1,-3,0,'low side any',.9], [ 2,-3,0,'low side any',.95],
+  [-2,-2,0,'bedside side flamp',.85], [-2,-1,0,'flamp bedside side seat',1.0],
+  [ 0, 0,0,'table rug any',1.2], [-1,-1,0,'any seat',1.25], [ 2, 0,3,'any seat',1.3], [-1, 0,1,'any seat',1.35], [-2, 0,0,'any',1.6], [ 3,-2,3,'tall any',1.5], [ 3,-1,3,'tall sofa any',1.55],
+  [-3, 0,1,'tall sofa any',1.5], [-3, 1,1,'tall any',1.9], [ 3, 0,3,'tall any',1.85], [ 3, 1,3,'tall any',2.2], [ 0, 1,0,'any',2.0], [ 1, 1,0,'any',2.05], [-1, 1,0,'any',2.1], [ 2, 1,0,'any',2.15], [-2, 1,1,'any',2.4],
+  [-3, 2,1,'tall any',3.0], [ 3, 2,3,'tall any',3.0], [-2, 2,0,'any',3.5], [-1, 2,0,'any',3.4], [ 0, 2,0,'any',3.3], [ 1, 2,0,'any',3.3], [ 2, 2,0,'any',3.5],
+  [-3, 3,1,'any',4.5], [-2, 3,0,'any',4.4], [-1, 3,0,'any',4.2], [ 0, 3,0,'any',4.1], [ 1, 3,0,'any',4.1], [ 2, 3,0,'any',4.3], [ 3, 3,3,'any',4.5]
+].map(([x, z, r, roles, pri]) => ({x, z, r, c:CELL_AT(x, z), roles:new Set(roles.split(' ')), pri, low:z === -3 && x >= 1 && x <= 2}));   // low: under the window
+const SURF = new Set(['table','glasstable','terrazzo','zigtable','plydesk','drawer','trolley','stool','cubestools','slabbench','flatshelf','gridcab','ax_mem_shelf','cubeshelf','crate']);
+function roleOf(def){ if (def.cat === 'shelf' && (def.h > 1)) return 'tall'; return ROLE_OF[def.id] || (isSmall(def) ? 'small' : 'big'); }
+const ROLE_ORDER = ['tall','rug','table','sofa','seat','bedside','side','flamp','low','big','small'];
+const ROLE_RANK = ['sofa','tubesofa','ax_lounger','slabbench','glasstable','plydesk'];   // inside a role: the real sofa first, the coffee table before the desk
+function planRoom(){
+  cellH = CELLS.map(()=>0); wallUsed = new Set(); wallExtra = 0; shelfSlots = new Map([['w', wallShelfSlots()]]); ceilUsed = new Set(); ceilExtra = 0;
+  const seed = S.rugSeed || 7, hash = s => { let h = seed*131; for (let i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) % 1000003; return (h % 1000)/1000; };
+  const used = new Map(), tops = new Map(); let L = 0, Rt = 0;
+  const order = [], floor = [], rest = [];
+  S.items.forEach((it, idx) => { const def = BYID[it.id]; if (!def) return; if (def.wall || def.cat === 'hang') rest.push(idx); else floor.push(idx); });
+  // walls and ceiling keep the places they were given
+  for (const idx of rest){ const it = S.items[idx], def = BYID[it.id]; if (!it.pl || (it.pl.k === 'w' && it.pl.s >= WALL_SLOTS.length)) it.pl = placementFor(def); commitPlacement(def, it.pl, idx); order.push(idx); }
+  const ordOf = idx => S.items[idx].ord ?? idx;
+  floor.sort((a, b) => ROLE_ORDER.indexOf(roleOf(BYID[S.items[a].id])) - ROLE_ORDER.indexOf(roleOf(BYID[S.items[b].id])) || ((ROLE_RANK.indexOf(S.items[a].id) + 1 || 99) - (ROLE_RANK.indexOf(S.items[b].id) + 1 || 99)) || ordOf(a) - ordOf(b));
+  const put = (idx, sp, r, onTop) => { const it = S.items[idx], def = BYID[it.id], cv = it.pl && it.pl.cv != null ? it.pl.cv : Math.floor(hash(it.id + 'c')*5);
+    it.pl = {k:'f', c:sp.c, y:cellH[sp.c], r, cv}; commitPlacement(def, it.pl, idx); order.push(idx);
+    if (!onTop){ used.set(sp.c, def.id); if (SURF.has(def.id)) tops.set(sp.c, 0); if (sp.x < .5) L++; else Rt++; } };
+  for (const idx of floor){
+    const it = S.items[idx], def = BYID[it.id], role = roleOf(def), hh = def.h*ITEM_SC;
+    // small things: shelves first (books in order), then a free table top
+    if (role === 'small'){
+      const pl = placementFor(def); if (pl.k === 's'){ pl.cv = it.pl && it.pl.cv != null ? it.pl.cv : pl.cv; it.pl = pl; commitPlacement(def, pl, idx); order.push(idx); continue; }
+      const tc = [...tops.keys()].filter(c => tops.get(c) < 1 && cellH[c] + hh < 2.4).sort((a, b) => cellH[a] - cellH[b] || hash(it.id + a) - hash(it.id + b));
+      if (tc.length){ const c = tc[0]; tops.set(c, tops.get(c) + 1); put(idx, SPOTS.find(s => s.c === c) || {c, x:CELLS[c][0], z:CELLS[c][1]}, Math.floor(hash(it.id)*4), true); continue; }
+    }
+    const fits = sp => !used.has(sp.c) && !RESERVED.has(sp.c) && !(sp.low && hh > .75) && !(role === 'tall' && sp.x === 0 && sp.z === -3 && hh > 1.6 && false);
+    // every spot is open to everything, but a thing's own kind of spot comes first; tall things stay on the walls
+    const onWall = sp => sp.z === -3 || Math.abs(sp.x) === 3;
+    let cand = SPOTS.filter(fits); if (role === 'tall' && cand.some(onWall)) cand = cand.filter(onWall);
+    if (cand.length){
+      const score = sp => sp.pri - (sp.roles.has(role) ? 2 : 0) + (role === 'small' && !onWall(sp) ? 1.2 : 0) + Math.abs((L + (sp.x < .5 ? 1 : 0)) - (Rt + (sp.x < .5 ? 0 : 1)))*.25 + hash(it.id + sp.c)*.3;
+      cand.sort((a, b) => score(a) - score(b)); const sp = cand[0];
+      let r = sp.roles.has(role) || Math.abs(sp.x) === 3 ? sp.r : 0; if (role === 'flamp' && sp.x > 1) r = 2;
+      if (role === 'rug'){ it.pl = {k:'f', c:sp.c, y:0, r:0, cv:it.pl && it.pl.cv != null ? it.pl.cv : 0}; commitPlacement(def, it.pl, idx); order.push(idx); continue; }
+      put(idx, sp, r); continue;
+    }
+    // every spot is taken: pile on the lowest top that still has room
+    const piles = SPOTS.filter(sp => !RESERVED.has(sp.c) && cellH[sp.c] + hh < 2.9).sort((a, b) => cellH[a.c] - cellH[b.c] || a.pri - b.pri);
+    const sp = piles[0] || SPOTS[0]; put(idx, sp, 0, true);
+  }
+  return order;
+}
 function rebuildRoom(){
+  const order = planRoom();
   cellH = CELLS.map(()=>0); wallUsed = new Set(); wallExtra = 0; shelfSlots = new Map([['w', wallShelfSlots()]]); ceilUsed = new Set(); ceilExtra = 0;
   roomObjs = [];
-  // in the order things were put down, so piles and shelves rebuild the same way
-  const order = S.items.map((it, idx) => idx).sort((a, b) => (S.items[a].ord ?? a) - (S.items[b].ord ?? b));
   order.forEach(idx => { const it = S.items[idx];
-    const def = BYID[it.id]; if (!def || !it.pl || it.off) return;   // things switched off in the list stay in the box
+    const def = BYID[it.id]; if (!def || !it.pl) return;   // everything brought home goes into the room, piled up if need be
     const bad = (it.pl.k === 'f' && RESERVED.has(it.pl.c)) || (it.pl.k === 'w' && it.pl.s >= WALL_SLOTS.length) 
       || (it.pl.k === 's' && !((shelfSlots.get(it.pl.o) || [])[it.pl.j] && !shelfSlots.get(it.pl.o)[it.pl.j].used));
     if (bad){ it.pl = placementFor(def); if (it.pl.k === 'f') it.pl.y = cellH[it.pl.c]; }
@@ -2344,7 +2726,7 @@ function clockText(){
 function curtainFaces(t){
   const f = [];
   f.push(...fin(B(WIN.x0-.5, 2.86, -3.46, WIN.x1+.5, 2.9, -3.42, 'k'), 2));
-  for (const [x0, dir] of [[WIN.x0-.45, 1], [WIN.x1-.15, -1]]){
+  for (const [x0, dir] of [[WIN.x0-.64, 1], [WIN.x1+.04, -1]]){   // drawn back to either side, clear of the glass
     for (let i=0;i<6;i++){
       const x = x0 + i*.1, ph = i*1.25 + (dir>0 ? 0 : 2.1);
       const sw = Math.sin(t*1.05 + ph)*.05 + Math.sin(t*2.3 + ph*1.7)*.015;
@@ -2482,7 +2864,10 @@ function applyCam(){
     RC.cx = RC.cx0 + (mx - px)*k; RC.cy = RC.cy0 + (my - py)*k;
   }
 }
+function wallAnchor(o){ const it = S.items[o.idx], tr = it && it.pl && it.pl.k === 'w' ? placeXf(o.def, it.pl) : null; if (!tr) return null;
+  const p = [tr.x, tr.y, tr.z], n = tr.rot === 0 ? [0,0,1] : tr.rot < 0 ? [-1,0,0] : [1,0,0]; return { p, n, d:Math.hypot(p[0]-RC.pos[0], p[1]-RC.pos[1], p[2]-RC.pos[2]) }; }
 function renderRoom(time){
+  sunTick(time);
   applyCam();
   beginBuf(0);
   const list = [];
@@ -2492,7 +2877,9 @@ function renderRoom(time){
       if (dot(f.n, sub(RC.pos, p0)) <= 0) continue;
       const ps = dy ? f.p.map(p => [p[0], p[1]+dy, p[2]]) : f.p;
       const m = dy ? [f.m[0], f.m[1]+dy, f.m[2]] : f.m;
-      list.push({L:f.L, d:Math.hypot(m[0]-RC.pos[0], m[1]-RC.pos[1], m[2]-RC.pos[2]), ps, l:f.l, c:f.c, n:f.n, sh:f.sh, obj, w:f.w});
+      let d = Math.hypot(m[0]-RC.pos[0], m[1]-RC.pos[1], m[2]-RC.pos[2]);
+      if (obj && obj.def && obj.def.wall){ const wa = obj._wa || (obj._wa = wallAnchor(obj)); if (wa) d = wa.d - dot(sub(m, wa.p), wa.n); }   // pictures: the layers stacked on a board always come in front of it
+      list.push({L:f.L, d, ps, m, l:f.l, c:f.c, n:f.n, sh:f.sh, obj, w:f.w});
     }
   };
   addFaces(roomBase, 0, null);
@@ -2516,20 +2903,20 @@ function renderRoom(time){
   for (const it of list){
     if (it.L === 2 && !patchDone){
       patchDone = true;
-      { const pp = fishPoly(PATCH); if (pp.length >= 6) glow(pp, .3*flick, WIN_LIGHT); }
+      { const pp = fishPoly(PATCH); if (pp.length >= 6) glow(pp, SUN.I*flick, SUN.rgb); }
       // the window frame's shadow lies across the patch of light
       { const xm = (WIN.x0 + WIN.x1)/2, bars = [[xm - .03, xm + .03]];
-        if (!hasFix('fx_curtain') && decoPick('wall')[1] === 'cw') for (let x=WIN.x0+.18; x<WIN.x1-.1; x+=.24) bars.push([x - .022, x + .022]);
-        bx.save(); bx.fillStyle = 'rgba(30,28,24,.38)';
-        for (const [x0, x1] of bars){ const q = fishPoly([[x0, WIN.y0, -3.5], [x1, WIN.y0, -3.5], [x1, WIN.y1, -3.5], [x0, WIN.y1, -3.5]].map(toFloor));
+        if (decoPick('wall')[1] === 'cw') for (let x=WIN.x0+.18; x<WIN.x1-.1; x+=.24) bars.push([x - .022, x + .022]);
+        bx.save(); bx.fillStyle = 'rgba(30,28,24,' + Math.min(.8, .2 + SUN.I*.75).toFixed(2) + ')';
+        for (const [x0, x1] of bars){ const q = fishPoly([[x0, WIN.y0, -3.5], [x1, WIN.y0, -3.5], [x1, WIN.y1, -3.5], [x0, WIN.y1, -3.5]].map(sunFloor));
           if (q.length >= 6){ bx.beginPath(); bx.moveTo(q[0], q[1]); for (let i=2;i<q.length;i+=2) bx.lineTo(q[i], q[i+1]); bx.closePath(); bx.fill(); } }
         bx.restore(); }
       // warm pool under the ceiling lamp, in rings
-      if (false) for (const [r, a] of [[2.3,.06],[1.6,.07],[1.0,.08]]){ const c = []; for (let i=0;i<14;i++){ const t = i/14*Math.PI*2; c.push([LAMP[0]+Math.cos(t)*r, .01, LAMP[2]+Math.sin(t)*r]); } const cp = fishPoly(c); if (cp.length >= 6) glow(cp, a); }
+      if (SUN.lamp > .02) for (const [r, a] of [[2.3,.05],[1.6,.06],[1.0,.07]]){ const c = []; for (let i=0;i<14;i++){ const t = i/14*Math.PI*2; c.push([LAMP[0]+Math.cos(t)*r, .01, LAMP[2]+Math.sin(t)*r]); } const cp = fishPoly(c); if (cp.length >= 6) glow(cp, a*SUN.lamp, 'rgb(255,226,170)'); }
     }
     const pts = fishPoly(it.ps); if (pts.length < 6) continue;
     if (it.c === 'e' && it.ps[0][1] > 3.1){ const k = Math.sin(time*31)*Math.sin(time*7.7); it.l *= k > .93 ? .45 : 1; }
-    drawPolyT(pts, FPW, it.n, it.c, it.l, null, .035, it.w);
+    drawPolyT(pts, FPW, it.n, it.c, sunLit(it), null, .035, it.w);
     if (it.obj){
       let b = boxes.get(it.obj); if (!b){ b = {o:it.obj, x0:1e9,y0:1e9,x1:-1e9,y1:-1e9, d:1e9}; boxes.set(it.obj, b); }
       for (let i=0;i<pts.length;i+=2){ b.x0=Math.min(b.x0,pts[i]); b.x1=Math.max(b.x1,pts[i]); b.y0=Math.min(b.y0,pts[i+1]); b.y1=Math.max(b.y1,pts[i+1]); }
@@ -2539,11 +2926,11 @@ function renderRoom(time){
   // beam of light from the window
   // shafts of light from the window: a soft wide one and three narrower ones that slowly brighten and fade
   { const beam = hull(WIN_PTS.concat(PATCH).map(p => fish(p).slice(0,2)));
-    glow(beam.flat(), .03*flick, WIN_LIGHT);
+    glow(beam.flat(), .05*SUN.I*flick, SUN.rgb);
     const wl = (u0, u1, y0, y1) => [[WIN.x0 + (WIN.x1 - WIN.x0)*u0, y0, -3.5], [WIN.x0 + (WIN.x1 - WIN.x0)*u1, y0, -3.5], [WIN.x0 + (WIN.x1 - WIN.x0)*u1, y1, -3.5], [WIN.x0 + (WIN.x1 - WIN.x0)*u0, y1, -3.5]];
     [[.06, .2, 0], [.34, .44, 1.7], [.62, .82, 3.1]].forEach(([u0, u1, ph]) => {
-      const w = wl(u0, u1, WIN.y0, WIN.y1), sh = hull(w.concat(w.map(toFloor)).map(p => fish(p).slice(0,2)));
-      glow(sh.flat(), (.04 + .03*Math.sin(time*.35 + ph))*flick, WIN_LIGHT); }); }
+      const w = wl(u0, u1, WIN.y0, WIN.y1), sh = hull(w.concat(w.map(sunFloor)).map(p => fish(p).slice(0,2)));
+      glow(sh.flat(), (.04 + .03*Math.sin(time*.35 + ph))*flick*SUN.I/.4, SUN.rgb); }); }
   roomHits = [...boxes.values()].map(b => Object.assign(b, {d:-b.d}));
   { const wp = fishPoly([[WIN.x0, WIN.y0, -3.5], [WIN.x1, WIN.y0, -3.5], [WIN.x1, WIN.y1, -3.5], [WIN.x0, WIN.y1, -3.5]]); winBox = null;
     if (wp.length >= 6){ winBox = {x0:1e9, y0:1e9, x1:-1e9, y1:-1e9}; for (let i=0;i<wp.length;i+=2){ winBox.x0 = Math.min(winBox.x0, wp[i]); winBox.x1 = Math.max(winBox.x1, wp[i]); winBox.y0 = Math.min(winBox.y0, wp[i+1]); winBox.y1 = Math.max(winBox.y1, wp[i+1]); } } }
@@ -2558,7 +2945,7 @@ function renderRoom(time){
     m.s = (m.s + m.sp*.016) % 1;
     const a = WIN_PTS[0], b = WIN_PTS[1], c = WIN_PTS[3];
     const wp = [a[0] + (b[0]-a[0])*m.u, a[1] + (c[1]-a[1])*m.v, -3.45];
-    const fp = toFloor(wp);
+    const fp = sunFloor(wp);
     const p = [wp[0] + (fp[0]-wp[0])*m.s + Math.sin(time*.6 + m.ph)*.08, wp[1]*(1-m.s) + .05 + Math.sin(time*.9 + m.ph)*.06, wp[2] + (fp[2]-wp[2])*m.s];
     const q = fish(p);
     if ((Math.sin(time*2 + m.ph*3) + 1) > .5) ctx.fillRect(Math.round(q[0]), Math.round(q[1]), 1, 1);
@@ -3147,11 +3534,15 @@ function rollItem(depth){
   const gear = ['helmet','sneakers','dict'].filter(g => !hasGear(g));
   if (gear.length && Math.random() < Math.min(.002 + depth*.0001, .008)) return pick(gear);
   if (depth > 12 && Math.random() < .004 + (depth - 12)*.0004) return 'armor';
-  if (depth > 4 && Math.random() < Math.min(.006 + depth*.0009, .04)){ const own = new Set(S.items.map(it => it.id)), left = AX_IDS.filter(id => !own.has(id)); return pick(left.length ? left : AX_IDS); }   // finds by real artists and designers
+  if (depth > 4 && Math.random() < Math.min(.012 + depth*.0012, .07)){ const own = new Set(S.items.map(it => it.id)), left = AX_IDS.filter(id => !own.has(id)); return pick(left.length ? left : AX_IDS); }   // finds by real artists and designers
   const w = catWeights(depth); let tot = 0; for (const k in w) tot += w[k];
   let r = Math.random()*tot, cat = 'junk';
   for (const k in w){ r -= w[k]; if (r <= 0){ cat = k; break; } }
-  return pick(CAT_LIST[cat]);
+  // most furniture, lamps and pictures are artists' pieces now: a kind with no plain finds left draws from its artists' pieces
+  let list = CAT_LIST[cat] && CAT_LIST[cat].length ? CAT_LIST[cat] : ITEMS.filter(it => it.cat === cat && it.ax).map(it => it.id);
+  if (!list.length) list = CAT_LIST.junk;
+  const own = new Set(S.items.map(it => it.id).concat(ware && ware.bag ? ware.bag : [])), fresh = list.filter(id => !own.has(id));
+  return pick(fresh.length ? fresh : list);   // mostly things not yet in the room
 }
 /* fixed finds so the first runs have something to aim for */
 function fixedFind(k, side, level, slot){
@@ -3159,7 +3550,7 @@ function fixedFind(k, side, level, slot){
   if (k===7 && side===1 && level===1 && slot===1 && !hasFix('fx_wall')) return 'fx_wall';
   if (k===10 && side===-1 && level===2 && slot===1 && !hasFix('fx_radio')) return 'fx_radio';
   if (k===6 && side===1 && level===0 && slot===0 && !S.items.some(it => BYID[it.id] && BYID[it.id].cat === 'shelf')) return 'cubeshelf';
-  const nUnlocked = JOBS.length - lockedJobs().length;
+  const nUnlocked = JOBS.filter(j => S.jobs[j.id]).length;
   if (k===2 && side===1 && level===1 && slot===0 && nUnlocked===1) return 'manual';
   if (k===5 && side===-1 && level===1 && slot===1 && !hasGear('helmet')) return 'helmet';
   if (k===8 && side===1 && level===2 && slot===0 && nUnlocked<=2) return 'manual';
@@ -3526,30 +3917,32 @@ function showGot(def, cv, hold){
   el.classList.remove('out'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   const faces = facesCv(def, cv || 0); let lo = 1e9, hi = -1e9, rr = 0;
   for (const f of faces) for (const q of f.p){ lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); rr = Math.max(rr, Math.hypot(q[0], q[2])); }
-  GOT = { faces, t0:TNOW, mid:(lo + hi)/2, k:50/Math.max(.2, rr, (hi - lo)/2) };
+  GOT = { faces, t0:TNOW, mid:(lo + hi)/2, k:50/Math.max(.2, rr, (hi - lo)/2), wall:!!def.wall };
   if (typeof clearTimeout === 'function') clearTimeout(showGot.tm); if (!hold) showGot.tm = setTimeout(() => { el.classList.add('out'); setTimeout(() => { if (el.classList.contains('out')) el.classList.remove('show', 'out'); GOT = null; }, 300); }, 2600);
 }
 function drawGot(){
-  if (!GOT) return; const cv = $('gotCv'); if (!cv || !cv.getContext) return;
+  if (!GOT) return; const cv = $(GOT.cv || 'gotCv'); if (!cv || !cv.getContext) return;
   const g = cv.getContext('2d'), W2 = cv.width, H2 = cv.height, cx = W2/2, cy = H2/2, t = TNOW - GOT.t0;
   g.setTransform(1,0,0,1,0,0); g.clearRect(0, 0, W2, H2);
   // a burst of light behind it: turning rays, a soft core, and a few sparks
-  const flash = Math.max(0, 1 - t*2.2);
+  const flash = GOT.plain ? 0 : Math.max(0, 1 - t*2.2);
+  if (!GOT.plain){
   g.save(); g.translate(cx, cy); g.rotate(t*.9);
   for (let i=0;i<12;i++){ g.rotate(Math.PI/6); g.fillStyle = i % 2 ? 'rgba(69,214,90,.22)' : 'rgba(235,227,200,.14)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(80, -9); g.lineTo(80, 9); g.closePath(); g.fill(); }
   g.restore();
   const rg = g.createRadialGradient(cx, cy, 2, cx, cy, 60); rg.addColorStop(0, 'rgba(255,246,216,' + (.55 + flash*.45) + ')'); rg.addColorStop(1, 'rgba(255,246,216,0)'); g.fillStyle = rg; g.fillRect(0, 0, W2, H2);
   for (let i=0;i<7;i++){ const a = i*2.1 + t*1.3, r = 34 + 20*Math.sin(t*3 + i), sx = cx + Math.cos(a)*r, sy = cy + Math.sin(a)*r, on = (Math.floor(t*8 + i) % 3) !== 0; if (!on) continue;
     g.fillStyle = i % 2 ? '#45d65a' : '#fff6d8'; g.fillRect(Math.round(sx) - 3, Math.round(sy), 7, 1); g.fillRect(Math.round(sx), Math.round(sy) - 3, 1, 7); }
+  }
   // the find itself, turning
-  const a = t*2.4, ca = Math.cos(a), sa = Math.sin(a), tx = .32, ct = Math.cos(tx), st = Math.sin(tx), k = GOT.k*(1 - Math.max(0, .5 - t)*.8);
+  const a = t*(GOT.plain ? 1.1 : 2.4), ca = Math.cos(a), sa = Math.sin(a), tx = .32, ct = Math.cos(tx), st = Math.sin(tx), k = GOT.k*(W2/132)*(GOT.plain ? 1 : 1 - Math.max(0, .5 - t)*.8);
   const L = norm([.4, .8, .7]), list = [];
   for (const f of GOT.faces){
     const ps = f.p.map(q => { const x = q[0]*ca + q[2]*sa, z = -q[0]*sa + q[2]*ca, y = q[1] - GOT.mid; return [x, y*ct - z*st, y*st + z*ct]; });
     const n = norm(newell(ps)); if (n[2] <= 0) continue;
-    let d = 0; for (const q of ps) d += q[2];
+    let d = 0, dz = 0; for (const q of ps) d += q[2]; for (const q of f.p) dz += q[2];
     const base = f.c && String(f.c).replace('^', ''), m = MAT[base] || MAT.g;
-    list.push({ ps, d:d/ps.length, c:col(m[0]*(.35 + .75*Math.max(0, dot(n, L))) + m[1], base) });
+    list.push({ ps, d:GOT.wall ? dz/f.p.length*100*Math.sign(ca || 1) + d/ps.length : d/ps.length, c:col(m[0]*(.35 + .75*Math.max(0, dot(n, L))) + m[1], base) });
   }
   list.sort((p, q) => p.d - q.d);
   for (const it of list){ g.fillStyle = it.c; g.beginPath(); it.ps.forEach((q, i) => { const X = cx + q[0]*k, Y = cy - q[1]*k; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); g.fill(); }
@@ -3564,9 +3957,9 @@ function thumbOf(def, sil){
   const mid = (lo + hi)/2, k = N*.42/Math.max(.2, rr, (hi - lo)/2), a = .75, ca = Math.cos(a), sa = Math.sin(a), tx = .32, ct = Math.cos(tx), st = Math.sin(tx), L = norm([.4, .8, .7]), list = [];
   for (const f of faces){
     const ps = f.p.map(q => { const x = q[0]*ca + q[2]*sa, z = -q[0]*sa + q[2]*ca, y = q[1] - mid; return [x, y*ct - z*st, y*st + z*ct]; });
-    const n = norm(newell(ps)); if (n[2] <= 0) continue; let d = 0; for (const q of ps) d += q[2];
+    const n = norm(newell(ps)); if (n[2] <= 0) continue; let d = 0, dz = 0; for (const q of ps) d += q[2]; for (const q of f.p) dz += q[2];
     const base = f.c && String(f.c).replace('^', ''), m = MAT[base] || MAT.g;
-    list.push({ ps, d:d/ps.length, c:sil ? '#2c2923' : col(m[0]*(.35 + .75*Math.max(0, dot(n, L))) + m[1], base) });
+    list.push({ ps, d:def.wall ? dz/f.p.length*100 + d/ps.length : d/ps.length, c:sil ? '#2c2923' : col(m[0]*(.35 + .75*Math.max(0, dot(n, L))) + m[1], base) });
   }
   list.sort((p, q) => p.d - q.d);
   for (const it of list){ g.fillStyle = it.c; g.beginPath(); it.ps.forEach((q, i) => { const X = N/2 + q[0]*k, Y = N/2 - q[1]*k; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); g.fill(); }
@@ -5036,11 +5429,11 @@ const CRANK = {
 let shift = null;
 /* the board always offers three jobs; with four or more unlocked, the three are drawn again after every shift */
 function jobOffer(){
-  const on = JOBS.filter(j => S.jobs[j.id]), off = JOBS.filter(j => !S.jobs[j.id]);
+  const ALL = S.jobs.crank ? JOBS.concat([CRANK]) : JOBS, on = ALL.filter(j => S.jobs[j.id]), off = JOBS.filter(j => !S.jobs[j.id]);
   if (on.length <= 3) return on.concat(off).slice(0, 3);
-  let ids = (S.offer || []).filter(id => S.jobs[id] && JOBS.some(j => j.id === id));
+  let ids = (S.offer || []).filter(id => S.jobs[id] && ALL.some(j => j.id === id));
   if (ids.length !== 3){ const pool = on.map(j => j.id); ids = []; while (ids.length < 3){ const k = Math.floor(Math.random()*pool.length); ids.push(pool.splice(k, 1)[0]); } S.offer = ids; save(); }
-  return ids.map(id => JOBS.find(j => j.id === id));
+  return ids.map(id => ALL.find(j => j.id === id));
 }
 function syncTapes(){
   const b = $('tapeBtn'); if (b && b.classList) b.innerHTML = 'TAPES ' + (tapesOwned() + 1) + '<span class="ja">曲</span>';
@@ -5110,7 +5503,7 @@ function openJobBoard(){
     go.addEventListener('click', () => { show('jobBoard', false); startShift(j); });
     row.appendChild(info); row.appendChild(go); list.appendChild(row);
   }
-  if (S.shifts >= 1){
+  if (false){
     const row = document.createElement('div'); row.className = 'job crank';
     row.innerHTML = '<div class="job-info"><div class="job-name">' + CRANK.en + '<span class="ja">' + CRANK.ja + '</span></div><div class="job-desc">NO TIME LIMIT / 時間制限なし</div></div>';
     const go = document.createElement('button'); go.className = 'go'; go.textContent = 'START';
@@ -5302,7 +5695,7 @@ let running = false;
 function enterWarehouse(){
   if (S.o2 < MIN_ENTRY) return;
   ware = { left:S.o2, start:S.o2, segs:[], next:0, bag:[], bagCv:[], phase:'count', cd:3, goT:0, dist:0, endT:0 };
-  S.o2 = 0; S.runs++; save();
+  S.o2 = 0; S.runs++; S.offer = null; save();   // a new three of the recipes after each trip too
   cam.z = 1.4 + 3*2.3; cam.y = 1.5;
   ware.segs.push(genSeg(-1));   // the store front
   setMode('ware');
@@ -5672,7 +6065,7 @@ function endRun(outOfAir){
   if (depth > S.deep) S.deep = depth;
   // put the haul into the room now, so a reload never loses it
   ware.newIdx = [];
-  ware.bag.forEach((id, i) => { const def = BYID[id]; if (def.cat === 'fix' || def.cat === 'ticket') return; const pl = placementFor(def); if (ware.bagCv[i] != null) pl.cv = ware.bagCv[i]; commitPlacement(def, pl, S.items.length); S.items.push({id, pl, ord:S.items.reduce((m, q, k) => Math.max(m, q.ord ?? k), -1) + 1}); ware.newIdx.push(S.items.length - 1); });
+  ware.bag.forEach((id, i) => { const def = BYID[id]; if (def.cat === 'fix' || def.cat === 'ticket') return; if (S.items.some(q => q.id === id)) return; /* one of each thing in the room */ const pl = placementFor(def); if (ware.bagCv[i] != null) pl.cv = ware.bagCv[i]; commitPlacement(def, pl, S.items.length); S.items.push({id, pl, ord:S.items.reduce((m, q, k) => Math.max(m, q.ord ?? k), -1) + 1}); ware.newIdx.push(S.items.length - 1); });
   save();
   const a = $('airlock'); if (a) a.remove();
   if (outOfAir){
@@ -5809,7 +6202,7 @@ function toggleItem(i){
   else { it.off = true; rebuildRoom(); const def = BYID[it.id]; const pl = placementFor(def); if (it.pl && it.pl.cv != null) pl.cv = it.pl.cv; if (pl.k === 'f') pl.y = cellH[pl.c]; it.pl = pl; it.off = false; it.ord = 1e6 + (S.ordN = (S.ordN || 0) + 1); rebuildRoom(); }
   save(); updateRoomHud();
 }
-$('invBtn').addEventListener('click', openInv);
+if ($('invBtn') && $('invBtn').addEventListener) $('invBtn').addEventListener('click', openInv);
 /* the book: everything there is to find, in its groups; what you have brought home shows its name, the rest is ???.
    A found one opens its turning card, and PREV / NEXT step through what you have found. */
 function openBook(){
@@ -5828,11 +6221,35 @@ function openBook(){
     n++; const on = !!dex[d.id], b = document.createElement('button'); b.className = 'dex-c' + (on ? '' : ' no') + (d.ax && on ? ' ax' : '');
     b.innerHTML = '<span class="dex-n">' + String(n).padStart(3, '0') + '</span><span class="dex-img"></span><span class="dex-t">' + (on ? d.en : '???') + '</span>';
     try{ const im = b.querySelector('.dex-img'), tc = thumbOf(d, !on); if (im && im.appendChild) im.appendChild(tc); }catch(e){}
-    if (on) b.addEventListener('click', () => { show('bookPick', false); openItemView(foundIds, foundIds.indexOf(d.id), openBook); });
+    if (on) b.addEventListener('click', () => { show('bookPick', false); openDexView(foundIds, foundIds.indexOf(d.id), all); });
     grid.appendChild(b);
   }
   $('bookClose').addEventListener('click', () => show('bookPick', false));
   show('bookPick', true);
+}
+/* one entry of the book: the model turning slowly on its own, its number, names, maker, note and how many are in the room */
+function openDexView(ids, i, all){
+  let ov = $('dexView');
+  if (!ov){ ov = document.createElement('div'); ov.className = 'ov mg-pick dex-ov'; ov.id = 'dexView'; document.body.appendChild(ov); }
+  const close = () => { show('dexView', false); GOT = null; openBook(); };
+  const go = j => {
+    i = (j + ids.length) % ids.length; const def = BYID[ids[i]], no = all.findIndex(q => q.id === def.id) + 1, note = ITEM_NOTE[def.id] || ['', ''];
+    const cat = def.ax ? ['ART & DESIGN', '作家もの'] : (CAT_NAME[def.cat] || [String(def.cat).toUpperCase(), '']);
+    ov.innerHTML = '<div class="mg-box dex-v"><div class="mg-head">No. ' + String(no).padStart(3, '0') + ' / ' + String(all.length).padStart(3, '0') + '  ' + cat[0] + '<span class="ja">' + cat[1] + '</span></div>'
+      + '<div class="dex-body"><div class="dex-stage"><canvas id="dexCv" width="200" height="200"></canvas></div>'
+      + '<div class="dex-name">' + def.en + '<span class="ja">' + def.ja + '</span></div>' + (def.by ? '<div class="dex-by">' + def.by + '</div>' : '')
+      + (note[0] ? '<div class="dex-note">' + note[0] + '<span class="ja">' + note[1] + '</span></div>' : '')
+      + '</div>'
+      + '<div class="mg-foot"><button class="mg-copy ghost" id="dexPrev" style="flex:1">PREV<span class="ja">前へ</span></button><button class="mg-copy ghost" id="dexNext" style="flex:1">NEXT<span class="ja">次へ</span></button><button class="mg-copy ghost" id="dexClose" style="flex:1">CLOSE<span class="ja">閉じる</span></button></div></div>';
+    $('dexPrev').addEventListener('click', () => { go(i - 1); beep(660, .04, 'triangle', .03); });
+    $('dexNext').addEventListener('click', () => { go(i + 1); beep(880, .04, 'triangle', .03); });
+    $('dexClose').addEventListener('click', close);
+    const faces = facesCv(def, 0); let lo = 1e9, hi = -1e9, rr = 0;
+    for (const f of faces) for (const q of f.p){ lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); rr = Math.max(rr, Math.hypot(q[0], q[2])); }
+    GOT = { faces, t0:TNOW, mid:(lo + hi)/2, k:50/Math.max(.2, rr, (hi - lo)/2), cv:'dexCv', plain:true, wall:!!def.wall };
+  };
+  ov.onpointerdown = e => { if (e.target === ov) close(); };
+  go(i); show('dexView', true);
 }
 if ($('bookBtn') && $('bookBtn').addEventListener) $('bookBtn').addEventListener('click', openBook);
 /* mail: notes that arrive now and then: the staffing desk, air notices, small incidents, and spam that costs a little air
@@ -5937,11 +6354,7 @@ $('introOk') && $('introOk').addEventListener('click', () => { S.introSeen = 1; 
 function shuffleRoom(){
   if (!(S.tickets > 0)){ banner('NO TICKET', 'チケットなし', 'Rarely found in the warehouse / 倉庫でまれに見つかる'); return; }
   S.tickets--; S.rugSeed = 1 + Math.floor(Math.random()*9999); buildRoomBase();
-  cellH = CELLS.map(()=>0); wallUsed = new Set(); wallExtra = 0; shelfSlots = new Map([['w', wallShelfSlots()]]); ceilUsed = new Set(); ceilExtra = 0;
-  const idx = S.items.map((it, i) => i).filter(i => BYID[S.items[i].id]);
-  for (let i = idx.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
-  idx.sort((a, b) => (BYID[S.items[b].id].cat === 'shelf') - (BYID[S.items[a].id].cat === 'shelf'));
-  idx.forEach((i, n) => { const it = S.items[i], def = BYID[it.id], cv = it.pl ? it.pl.cv : 0; const pl = placementFor(def); pl.cv = cv; commitPlacement(def, pl, i); it.pl = pl; it.ord = n; });
+  S.items.forEach(it => { if (it.pl && it.pl.k === 'w') it.pl = null; if (it.pl && it.pl.k === 'c') it.pl = null; });   // walls and ceiling get new places; the floor follows the rules with the new seed
   save(); rebuildRoom();
   let d = .05; for (const o of roomObjs){ o.dy = 3.5; o.vy = 0; o.delay = d; d += .035; }
   beep(520, .08, 'square', .04); updateRoomHud();
@@ -6374,7 +6787,7 @@ function start(d){
 try{ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => CRISP.clear()); }catch(e){}
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data || null);
-if (window.__CO2_TEST) window.__CO2 = { openMgPick, mgText, drawCounter, toggleItem, openInv, applyThemeO: () => applyTheme("O"), get MG(){ return MG; }, get roomBase(){ return roomBase; }, facesOf, col, lumRoom, newell, norm, applyTheme, setFrame, FV, get S(){ return S; }, shuffleRoom, opTest:{ dark(v){ roomDark = v; }, sayk(k){ opSay(k); }, tv(z, pw, i, pt, lt){ camZoom = z; tvPow = pw; newsIdx = i; tvPT = pt; tvLT = lt == null ? 1 : lt; }, fly(t){ flyerAnim = t == null ? null : {t}; }, say(k, age){ opMsg = { l:OP_LINES[k], t0:TNOW - (age || 0) }; } }, JOBS, ITEMS, genSeg, startShift, tickShift, finishShift, closeShift, enterWarehouse, tickWare, grab, endRun, showResult, closeResult, renderRoom, renderWare, renderGoal, GOAL, openGoal, tickGoal, openItemView, ivGo, goalCheck, IV, openBook, thumbOf, CRANK, wevStart, get wev(){ return wev; }, rebuildRoom, drawGizmo, GZ, CAT_NAME, cam, get ware(){ return ware; }, get mode(){ return mode; }, set mode(v){ mode = v; }, get shift(){ return shift; }, setRun, frame };
+if (window.__CO2_TEST) window.__CO2 = { openMgPick, mgText, drawCounter, toggleItem, openInv, applyThemeO: () => applyTheme("O"), get MG(){ return MG; }, get roomBase(){ return roomBase; }, facesOf, col, lumRoom, newell, norm, applyTheme, setFrame, FV, get S(){ return S; }, shuffleRoom, opTest:{ dark(v){ roomDark = v; }, sayk(k){ opSay(k); }, tv(z, pw, i, pt, lt){ camZoom = z; tvPow = pw; newsIdx = i; tvPT = pt; tvLT = lt == null ? 1 : lt; }, fly(t){ flyerAnim = t == null ? null : {t}; }, say(k, age){ opMsg = { l:OP_LINES[k], t0:TNOW - (age || 0) }; } }, JOBS, ITEMS, genSeg, startShift, tickShift, finishShift, closeShift, enterWarehouse, tickWare, grab, endRun, showResult, closeResult, renderRoom, renderWare, renderGoal, GOAL, openGoal, tickGoal, openItemView, ivGo, goalCheck, IV, openBook, openDexView, thumbOf, CRANK, wevStart, get wev(){ return wev; }, rebuildRoom, drawGizmo, GZ, CAT_NAME, cam, get ware(){ return ware; }, get mode(){ return mode; }, set mode(v){ mode = v; }, get shift(){ return shift; }, setRun, frame };
 }
 </script>
 <div id="crt" aria-hidden="true"><div class="crt-roll"></div></div>
