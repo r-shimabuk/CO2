@@ -331,6 +331,17 @@ body.fr3 #roomBar .big-btn:active{transform:translate(3px,3px);box-shadow:1px 1p
 .mail-toast .mt-k .ja{display:block;font-size:8px;font-weight:400;color:#8f8a78}
 .mail-toast .mt-s{flex:1;min-width:0;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mail-toast .mt-s .ja{display:block;font-size:9.5px;font-weight:400;color:#8f8a78;overflow:hidden;text-overflow:ellipsis}
+.hint.tap{flex-direction:row;gap:12px;justify-content:center;border-style:dotted;border-color:#45d65a;color:#45d65a}
+.hint.tap .tap-k{font-size:13px;letter-spacing:.1em}
+.hint.tap .tap-t{font-size:11px;color:#ebe3c8;font-weight:400}
+.hint.tap .ja{display:block;font-size:9px;font-weight:400;color:#8f8a78}
+.field.tapf{outline:1px dotted #45d65a;outline-offset:-4px}
+.cue .play{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.12em;padding:4px 10px;margin-bottom:8px;border:1px solid #45d65a;color:#45d65a}
+.cue .play.p-btn{background:#45d65a;color:#14130f}
+.cue .play .ja{display:block;font-size:9px;font-weight:400;letter-spacing:0}
+.job-in{display:inline-block;margin-left:6px;font-size:8px;font-weight:700;letter-spacing:.1em;padding:1px 4px;vertical-align:2px}
+.job-in.in-tap{border:1px dotted #45d65a;color:#45d65a}
+.job-in.in-btn{background:#45d65a;color:#14130f}
 .job.crank{opacity:.75;border-style:dashed}
 .job.crank .job-name{font-size:12px}
 .dex-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px}
@@ -3624,7 +3635,8 @@ function drawGizmo(){
       if (GZ.roll <= 0){ GZ.dice = GZ.dice.map(() => 1 + Math.floor(Math.random()*6)); if (Math.random() < .06) GZ.dice = [GZ.dice[0], GZ.dice[0], GZ.dice[0]];
         if (GZ.dice[0] === GZ.dice[1] && GZ.dice[1] === GZ.dice[2]){ GZ.zoro = 2.4; const add = .01*GZ.dice[0]; if (!MG){ S.o2 += add; save(); } try{ banner('FEVER', 'ゾロ目：酸素が少し増えた', '+' + fmt(add) + ' s'); }catch(e){} beep(1568, .1, 'square', .04); }
         else beep(700, .03, 'square', .02); } }
-    else if (GZ.next <= 0){ GZ.roll = .7; GZ.next = 9 + Math.random()*8; }
+    else if (GZ.next <= 0 && (S.firstBonus || S.runs || MG)){ GZ.roll = .7;   // the dice stay still through the opening and the first recipe
+ GZ.next = 9 + Math.random()*8; }
     const s6 = 15*d, PIPS = { 1:[[1,1]], 2:[[0,0],[2,2]], 3:[[0,0],[1,1],[2,2]], 4:[[0,0],[2,0],[0,2],[2,2]], 5:[[0,0],[2,0],[1,1],[0,2],[2,2]], 6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]] };
     let dx = c.width - 6*d - 3*s6 - 2*3*d;
     GZ.dice.forEach((v, i) => { const y0 = mid - s6/2 + (GZ.roll > 0 ? (i % 2 ? -d : d) : 0);
@@ -3878,7 +3890,7 @@ const holdCtl = (en, ja) => (c, api) => {
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, e => { e.preventDefault(); if (api.onRelease) api.onRelease(); });
   c.appendChild(b);
 };
-const tapHint = (en, ja) => c => { c.innerHTML = '<div class="hint">' + en + '<span class="ja">' + ja + '</span></div>'; };
+const tapHint = (en, ja) => { const f = c => { c.innerHTML = '<div class="hint tap"><span class="tap-k">TAP THE SCREEN<span class="ja">画面をタップ</span></span><span class="tap-t">' + en + '<span class="ja">' + ja + '</span></span></div>'; const fl = $('field'); if (fl && fl.classList) fl.classList.add('tapf'); }; f.tap = true; return f; };
 /* every recipe is played with buttons under the picture: a row or a grid of them. api.press(i) on a tap; with hold,
    api.down(i) / api.up(i) while held. A recipe can light a button (api.lit(i, on)) to show which one to press. */
 function padCtl(cols, labels, opt){
@@ -3901,7 +3913,7 @@ const L2B = (en, ja) => en + '<span class="ja">' + ja + '</span>';
 const GAS_CO2 = Ba(0,0,0,.5,'o',7,5), GAS_O2 = Ba(0,0,0,.5,'w',5,3);
 JOBS.push({
   id:'scrub', en:'CO2 scrubber', ja:'CO2の除去',
-  desc:['Bubbles rise in three lanes. Press the lane to pop its top bubble when it is CO2. Leave the O2.','泡は3列でのぼる。いちばん上がCO2の列のボタンで割る。O2は割らない'],
+  desc:['Pop the CO2 bubbles before they reach the filter. Leave the O2 alone.','CO2の泡をタップで割る。O2は割らない'],
   time:10,
   start(api){
     const f = api.field; f.innerHTML = ''; fvMount(f);
@@ -3920,7 +3932,7 @@ JOBS.push({
     build();
     const gas = [], bits = []; let spawn = .2, t = 0;
     const laneX = l => (l - 1)*Math.min(1.7, hw*.55);
-    const add = () => { const o2 = Math.random() < .22, lane = Math.floor(Math.random()*3); gas.push({ f:o2 ? GAS_O2 : GAS_CO2, o2, lane, p:[laneX(lane) + rnd(-.12, .12), -hh - .8, rnd(-1.2, 1.2)], v:rnd(.45, .62)*hh*(1 + t*.03), s:o2 ? .9 : 1, ry:rnd(0,6), rx:rnd(0,6), sp:rnd(-2,2), ph:rnd(0,6), dead:false }); };
+    const add = () => { const o2 = Math.random() < .22, lane = Math.floor(Math.random()*3); gas.push({ f:o2 ? GAS_O2 : GAS_CO2, o2, lane, p:[rnd(-hw+.7, hw-.7), -hh - .8, rnd(-1.2, 1.2)], v:rnd(.45, .62)*hh*(1 + t*.03), s:o2 ? .9 : 1, ry:rnd(0,6), rx:rnd(0,6), sp:rnd(-2,2), ph:rnd(0,6), dead:false }); };
     const onDown = e => {
       e.preventDefault(); const [x, y] = fvXY(e); let best = null, bd = 1e9;
       for (const g of gas){ if (g.dead) continue; const q = fvP(g.p), r = .55*g.s*FV.F/q[2]*1.3, dd = Math.hypot(q[0]-x, q[1]-y); if (dd < Math.max(r, 26) && q[2] < bd){ bd = q[2]; best = g; } }
@@ -3949,7 +3961,7 @@ JOBS.push({
         for (let i=chain.length-1;i>=0;i--){ const c = chain[i]; c.t -= dt; if (c.t > 0) continue; chain.splice(i, 1); if (c.g.dead) continue;
           c.g.dead = true; burst(bits, c.g.p, 'o', 12); const q = fvP(c.g.p); api.hit(q[0], q[1]); chainN++; chainT = .5; chainFrom(c.g, c.n + 1); }
         if (chainT > 0){ chainT -= dt; if (chainT <= 0 && chainN){ const el = document.createElement('div'); el.className = 'grade g-great'; el.textContent = 'CHAIN ×' + (chainN + 1); el.style.left = '50%'; el.style.top = '40%'; api.field.appendChild(el); setTimeout(() => el.remove(), 900); beep(1568, .1, 'square', .045); chainN = 0; } }
-        for (const g of gas){ if (g.dead) continue; g.p[1] += g.v*dt; g.p[0] += Math.sin(t*2.6 + g.ph)*.12*dt; g.ry += g.sp*dt; g.rx += dt*.7;
+        for (const g of gas){ if (g.dead) continue; g.p[1] += g.v*dt; g.p[0] += Math.sin(t*2.6 + g.ph)*.4*dt; g.ry += g.sp*dt; g.rx += dt*.7;
           if (g.p[1] > hh - .3){ g.dead = true; if (!g.o2){ const q = fvP(g.p); api.miss(q[0], 30, 'Escaped'); } } }
         for (let i=gas.length-1;i>=0;i--) if (gas[i].dead) gas.splice(i,1);
         stepBits(bits, dt);
@@ -3960,7 +3972,7 @@ JOBS.push({
       end(){ FV.cv.removeEventListener('pointerdown', onDown); api.press = null; }
     };
   },
-  controls: padCtl(3, [L2B('LEFT', '左の泡'), L2B('MIDDLE', '真ん中'), L2B('RIGHT', '右の泡')])
+  controls: tapHint('TAP THE CO2', 'CO2をタップ')
 });
 JOBS.push({
   id:'valve', en:'Valve seal', ja:'バルブ締め',
@@ -4016,7 +4028,7 @@ JOBS.push({
 });
 JOBS.push({
   id:'leak', en:'Leak patch', ja:'穴ふさぎ',
-  desc:['The buttons are laid out like the panels. Press the one that is leaking. Leave the good ones.','ボタンはパネルと同じ並び。もれているパネルのボタンを押す。無事なものは押さない'],
+  desc:['Tap the panels that start leaking. Do not tap the good ones.','もれ始めたパネルをタップ。無事なパネルは押さない'],
   time:10,
   start(api){
     const f = api.field; f.innerHTML = ''; fvMount(f);
@@ -4064,7 +4076,7 @@ JOBS.push({
       end(){ FV.cv.removeEventListener('pointerdown', onDown); }
     };
   },
-  controls: padCtl(3, Array.from({length:9}, () => L2B('PATCH', 'ふさぐ')), { small:1 })
+  controls: tapHint('TAP THE LEAKS', 'もれた所をタップ')
 });
 
 /* ---------- more CHARGE jobs ---------- */
@@ -4223,7 +4235,7 @@ JOBS.push({
 });
 JOBS.push({
   id:'fan', en:'Fan cleaning', ja:'ファンの掃除',
-  desc:['A wiper sits at the top. Press WIPE when a dusty blade passes under it.','上にワイパーがある。ホコリのついた羽根が真上に来たらWIPE'],
+  desc:['Tap the dust on the turning blades before the fan clogs.','回る羽根のホコリをタップ。詰まる前に'],
   time:10,
   start(api){
     const f = api.field; f.innerHTML = ''; fvMount(f);
@@ -4261,16 +4273,14 @@ JOBS.push({
         objs.push({ f:HUB, p:[0,0,0] });
         for (const d of dust) objs.push({ f:DUST, p:where(d) });
         wipeT = Math.max(0, wipeT - dt);
-        objs.push({ f:B(-.7, 2.18, .3, .7, 2.32, .5, 'y'), p:[0, wipeT > 0 ? -.35 : 0, 0] }, { f:B(-.08, 2.32, .3, .08, 2.6, .5, 'k'), p:[0,0,0] });
         fvDraw(objs.concat(bits));
-        for (const d of dust){ const q = fvP(where(d)); fvTag(q[0], q[1] - 6, 'DUST', offTop(d.k) < .42); }
-        { const q = fvP([0, 2.75, .4]); fvTag(q[0], q[1], 'WIPER', false); }
+        for (const d of dust){ const q = fvP(where(d)); fvTag(q[0], q[1] - 6, 'DUST', true); }
         api.lit && api.lit(0, dust.some(d => offTop(d.k) < .42));
       },
       end(){ FV.cv.removeEventListener('pointerdown', onDown); }
     };
   },
-  controls: padCtl(1, [L2B('WIPE', 'ふき取る')])
+  controls: tapHint('TAP THE DUST', 'ホコリをタップ')
 });
 
 /* ---------- more CHARGE jobs: break, dodge, run ---------- */
@@ -4371,7 +4381,7 @@ JOBS.push({
 });
 JOBS.push({
   id:'vent', en:'Duct drone', ja:'ダクトの点検',
-  desc:['Seen from the side. Pick the drone\'s lane: UP, MIDDLE or DOWN. Fly into the blue O2, keep away from the yellow gas.','横から見たダクト。ボタンでドローンの高さ（上・真ん中・下）を選ぶ。青いO2は取り、黄色いガスは避ける'],
+  desc:['Seen from the side. Drag up and down to move the drone. Fly into the blue O2 balls, keep away from the yellow gas.','横から見たダクト。上下にドラッグしてドローンを動かす。青いO2の玉は取り、黄色いガスは避ける'],
   time:12,
   start(api){
     // seen from the side, like the other CHARGEs: the duct runs left to right, things come from the right
@@ -4419,13 +4429,13 @@ JOBS.push({
         fvDraw(objs.concat(bits));
         // name what comes, so it is clear what to take and what to dodge
         for (const o of obs){ if (o.done || o.x > 5.6 || o.x < DX + .6) continue; const q = fvP([o.x, o.y + (o.gas ? .78 : .5), 0]); fvTag(q[0], q[1], o.gas ? 'AVOID' : 'GET O2', !o.gas); }
-        { const q = fvP([DX, dy - .55, 0]); fvTag(q[0], q[1], 'YOU', true); }
+        { const q = fvP([DX, dy - .55, 0]); fvTag(q[0], q[1], t < 3.5 ? 'DRAG UP DOWN' : 'YOU', true); }
         [1.05, 0, -1.05].forEach((ly, i) => api.lit && api.lit(i, Math.abs(ty - ly) < .1));
       },
       end(){ FV.cv.removeEventListener('pointerdown', onMove); FV.cv.removeEventListener('pointermove', onMove); }
     };
   },
-  controls: padCtl(3, [L2B('▲ UP', '上'), L2B('● MIDDLE', '真ん中'), L2B('▼ DOWN', '下')])
+  controls: tapHint('DRAG UP / DOWN', '上下にドラッグで操縦')
 });
 JOBS.push({
   id:'cart', en:'Tank cart run', ja:'ボンベ運び',
@@ -4537,7 +4547,7 @@ JOBS.push({
 });
 JOBS.push({
   id:'pipes', en:'Pipe route', ja:'配管つなぎ',
-  desc:['The buttons are laid out like the pipes. Press one to turn its piece. Join the O2 inlet to the tank.','ボタンは配管と同じ並び。押すとその管が回る。O2の入口からボンベまでつなぐ'],
+  desc:['Tap the pipe pieces to turn them. Join the O2 inlet to the tank.','配管をタップして回し、O2の入口からボンベまでつなぐ'],
   time:16,
   start(api){
     const f = api.field; f.innerHTML = ''; fvMount(f);
@@ -4611,7 +4621,7 @@ JOBS.push({
       end(){ FV.cv.removeEventListener('pointerdown', onDown); }
     };
   },
-  controls: padCtl(4, Array(16).fill('+'), { small:1 })
+  controls: tapHint('TAP TO TURN', 'タップで回す')
 });
 /* ---------- more RECIPES (12-23): chicken races, timing, light, stacking, catching, and two puzzles; all about making oxygen ---------- */
 
@@ -4809,7 +4819,7 @@ JOBS.push({
 /* 5. ELECTROLYSIS: current splits the water; O2 rises from one side, H2 from the other. Drag the jar to catch only O2. */
 JOBS.push({
   id:'electro', en:'Electrolysis', ja:'電気分解',
-  desc:['Hold LEFT or RIGHT to move the jar. Catch the green O2 bubbles, dodge the white H2.','LEFT・RIGHTを押してビンを動かす。緑のO2の泡だけ集め、白いH2はよける'],
+  desc:['Drag the jar left and right. Catch the green O2 bubbles, dodge the white H2.','ビンを左右にドラッグして、緑のO2の泡だけ集める。白いH2はよける'],
   time:10,
   start(api){
     const f = api.field; f.innerHTML = ''; fvMount(f);
@@ -4846,13 +4856,13 @@ JOBS.push({
       end(){ FV.cv.removeEventListener('pointerdown', onMove); FV.cv.removeEventListener('pointermove', onMove); }
     };
   },
-  controls: padCtl(2, [L2B('◀ LEFT', '左へ'), L2B('RIGHT ▶', '右へ')], { hold:1 })
+  controls: tapHint('DRAG THE JAR', 'ビンを左右にドラッグ')
 });
 
 /* 6. OXYGEN REVERSI (詰めオセロ): place one green disc so it turns the most black CO2 green. One move per board. */
 JOBS.push({
   id:'othello', en:'Oxygen reversi', ja:'詰めオセロ',
-  desc:['You are GREEN (O2). Move the cursor with the arrows and PLACE one green disc where it turns the most black CO2 green.','あなたは緑（酸素）。矢印で枠を動かし、黒いCO2をいちばん多く緑に裏返すマスにPLACEで置く'],
+  desc:['You are GREEN (O2). Tap the square where one green disc turns the most black CO2 green.','あなたは緑（酸素）。黒いCO2をいちばん多く緑に裏返すマスをタップして置く'],
   time:16,
   start(api){
     const f = api.field; f.innerHTML = ''; fvMount(f);
@@ -4897,8 +4907,6 @@ JOBS.push({
         const objs = [{ f:B(-N/2*CS - .15, -.3, -N/2*CS - .15, N/2*CS + .15, -.02, N/2*CS + .15, 'k'), p:[0,0,0], L:-1 }];
         for (let y=0;y<N;y++) for (let x=0;x<N;x++){ objs.push({ f:B(-CS/2 + .04, -.04, -CS/2 + .04, CS/2 - .04, 0, CS/2 - .04, (x + y) % 2 ? 'lv1' : 'v'), p:pos(x, y), L:-1 });
           if (g[y][x]) objs.push({ f:DISC(g[y][x] === 1 ? 'pv' : 'k'), p:pos(x, y), l:g[y][x] === 1 ? .15 : 0 }); }
-        { const [cx, cy] = pos(cur[0], cur[1]).filter((v, i) => i !== 1), h = CS/2, th = .06;   // the cursor: a yellow frame round one square
-          for (const b of [B(-h, 0, -h, h, .05, -h + th, 'yl'), B(-h, 0, h - th, h, .05, h, 'yl'), B(-h, 0, -h, -h + th, .05, h, 'yl'), B(h - th, 0, -h, h, .05, h, 'yl')]) objs.push({ f:b, p:[cx, .02, cy], l:.3 }); }
         fvDraw(objs.concat(bits));
         const q = fvP([N/2*CS - .4, 0, -N/2*CS - .5]); fvTag(q[0], q[1], 'BEST ' + best.n, false);
         const qy = fvP([-N/2*CS + .6, 0, -N/2*CS - .5]); fvTag(qy[0], qy[1], 'YOU ARE GREEN', true);
@@ -4906,7 +4914,7 @@ JOBS.push({
       end(){ FV.cv.removeEventListener('pointerdown', onDown); }
     };
   },
-  controls: padCtl(5, ['◀', '▲', '▼', '▶', L2B('PLACE', '緑を置く')], { small:1, hot:[4] })
+  controls: tapHint('TAP AN EMPTY SQUARE', '空いているマスをタップ')
 });
 
 /* 7. TANK PUSH (詰め倉庫番): push the oxygen tank onto the filling stand. Tap the square next to you to step; you can only push. */
@@ -5084,6 +5092,7 @@ function openJobBoard(){
     const nm = document.createElement('div'); nm.className = 'job-name'; nm.textContent = on ? j.en : '???';
     const lv = document.createElement('div'); lv.className = 'job-lv'; { const G = lvGauge(j); lv.innerHTML = '<span class="lv-n">LV ' + G.L + '</span>  ·  O2 ×' + tierMult(j).toFixed(2) + '<div class="lv-bar"><i style="width:' + Math.round(G.f*100) + '%"></i></div><div class="lv-next">' + G.txt + '</div>'; }
     const nj = document.createElement('span'); nj.className = 'ja'; nj.textContent = on ? j.ja : '未解放'; nm.appendChild(nj);
+    if (on){ const tg = document.createElement('span'); tg.className = 'job-in ' + (j.controls && j.controls.tap ? 'in-tap' : 'in-btn'); tg.textContent = j.controls && j.controls.tap ? 'TAP' : 'BUTTONS'; nm.appendChild(tg); }
     const ds = document.createElement('div'); ds.className = 'job-desc';
     ds.textContent = on ? j.desc[1] : '倉庫で「酸素のレシピ」を見つけると解放 / Find its recipe in the warehouse';
     info.appendChild(nm); if (on) info.appendChild(lv); info.appendChild(ds);
@@ -5150,9 +5159,9 @@ function startShift(job){
   $('shiftTitle').innerHTML = '';
   $('shiftTitle').textContent = job.en.toUpperCase();
   const tj = document.createElement('span'); tj.className = 'ja'; tj.textContent = job.ja; $('shiftTitle').appendChild(tj);
-  field.innerHTML = '';
+  field.innerHTML = ''; if (field.classList) field.classList.remove('tapf');
   const cue = document.createElement('div'); cue.className = 'cue';
-  cue.innerHTML = '<div class="how"></div><div class="cnt"></div>';
+  cue.innerHTML = '<div class="play ' + (job.controls && job.controls.tap ? 'p-tap' : 'p-btn') + '">' + (job.controls && job.controls.tap ? 'TAP THE SCREEN<span class="ja">画面をタップで遊ぶ</span>' : 'USE THE BUTTONS<span class="ja">下のボタンで遊ぶ</span>') + '</div><div class="how"></div><div class="cnt"></div>';
   cue.querySelector('.how').textContent = job.desc[0];
   const hj = document.createElement('span'); hj.className = 'ja'; hj.textContent = job.desc[1] + (extra ? '（翻訳の本で+3秒）' : ''); cue.querySelector('.how').appendChild(hj);
   field.appendChild(cue); shift.cueEl = cue;
@@ -6120,7 +6129,7 @@ const OP_LINES = {
   what:['ME> WHAT JUST FLEW IN?', '何が飛んできたんだ？', 1],
   plant1:['ME> THIS... THE HOME CENTER THAT CLOSED YEARS AGO...', 'これ…昔潰れたホームセンターか…', 1],
   plant2:['ME> MAYBE SOMETHING IS STILL LEFT IN THERE...', 'もしかしたら、まだ何か残ってるかもな…', 1],
-  gogo:['ME> LET US GO. TO EVERGREEN!', '行ってみるか…！ エバーグリーンに！', 1],
+  gogo:['ME> THE HOME CENTER... MAYBE I WILL GO...', 'ホームセンター…行ってみるか……。', 1],
   go:['ME> FOR NOW, OXYGEN FIRST.', 'とりあえずは、酸素の準備だ', 1]
 };
 let opMsg = null, opT = 0, flyerAnim = null, newsIdx = -1, newsEnd = 0, flyerOpenAt = 0;
