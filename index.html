@@ -205,7 +205,8 @@ body.fr3 #roomBar .big-btn:active{transform:translate(3px,3px);box-shadow:1px 1p
 .tut-dim{opacity:.32;transition:opacity .3s}
 /* the protagonist talking in the warehouse: same look as the lines in the room (yellow Japanese in brackets) */
 .wsay{position:fixed;left:16px;right:16px;bottom:150px;z-index:45;pointer-events:none;padding:7px 10px 8px;background:rgba(0,0,0,.72);border-left:3px solid #ffd84a;font-family:var(--mono);font-size:13px;letter-spacing:.06em;color:#ffe9a8;opacity:0;transition:opacity .25s}
-.wsay.on{opacity:1}
+.wsay:not(.on){visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
+.wsay.on{opacity:1;visibility:visible;transition:opacity .25s,visibility 0s}
 .gsay{bottom:90px;transition:opacity .8s}
 .iv-bar{position:fixed;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));z-index:46;display:none;gap:6px;align-items:center;background:#14130f;border:1px solid #ebe3c8;padding:6px}
 .iv-bar.on{display:flex}
@@ -218,7 +219,8 @@ body.fr3 #roomBar .big-btn:active{transform:translate(3px,3px);box-shadow:1px 1p
 @keyframes goalFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 .wsay .ja{display:block;margin-top:3px;font-family:"Space Grotesk",sans-serif;font-size:11px;font-weight:700;letter-spacing:0;color:#ffd84a}
 #tutTip{position:fixed;z-index:60;max-width:250px;padding:8px 11px 9px;background:#16110d;color:#fff;border:1.5px solid var(--orange);font-size:12px;font-weight:700;letter-spacing:.05em;line-height:1.3;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}
-#tutTip.on{opacity:1;transform:none}
+#tutTip:not(.on){visibility:hidden;transition:opacity .35s,transform .35s,visibility 0s linear .35s}
+#tutTip.on{opacity:1;transform:none;visibility:visible;transition:opacity .35s,transform .35s,visibility 0s}
 #tutTip .ja{display:block;font-size:10.5px;font-weight:500;letter-spacing:0;margin-top:3px;opacity:.9}
 #tutTip .n{color:var(--orange);margin-right:6px}
 #tutTip::after{content:"";position:absolute;left:var(--ax,50%);width:10px;height:10px;background:#16110d;border:1.5px solid var(--orange);transform:translateX(-50%) rotate(45deg)}
@@ -767,7 +769,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="tapgo">TAP TO START / タップで開始</div>
   <div class="sndnote">SOUND ON<span class="ja">音が出ます。鳴らないときはマナーモードを確認</span></div>
   <div class="proto">PROTOTYPE — 試作版</div>
-  <div class="ver" id="verTag"><i></i>BUILD <b>v94</b><span class="ja">版</span></div>
+  <div class="ver" id="verTag"><i></i>BUILD <b>v96</b><span class="ja">版</span></div>
 </div>
 
 <!-- JOB BOARD -->
@@ -1739,6 +1741,47 @@ const HQ3 = {
     return f; }
 };
 for (const id in HQ3){ if (BYID[id]) BYID[id].b = HQ3[id]; }
+/* v95 night work: a few more pieces built with more care (user: build up the 3D a few items at a time) */
+function cupT(rB, rT, wall, y0, y1, yIn, n, c, cIn, cFl){   // an open, tapering pail: outer wall, rolled rim, inner wall facing in, a floor down inside
+  const f = [], ring = (r, y) => { const q = []; for (let i=0;i<n;i++){ const a = i/n*Math.PI*2; q.push([Math.cos(a)*r, y, Math.sin(a)*r]); } return q; };
+  const face = (p, cc, want) => { if (dot(newell(p), want) < 0) p.reverse(); f.push({p, c:cc}); };
+  const k = (rT - rB)/(y1 - y0), rAt = y => rB + k*(y - y0);
+  const ob = ring(rB, y0), ot = ring(rT, y1), it = ring(rT - wall, y1), ib = ring(rAt(yIn) - wall, yIn);
+  for (let i=0;i<n;i++){ const j = (i + 1)%n, a = (i + .5)/n*Math.PI*2, rad = [Math.cos(a), -k, Math.sin(a)];
+    face([ob[i], ob[j], ot[j], ot[i]], c, rad); face([ot[i], ot[j], it[j], it[i]], c + '^', [0, 1, 0]);
+    face([it[i], it[j], ib[j], ib[i]], cIn, [-rad[0], k, -rad[2]]); }
+  face(ib.slice(), cFl, [0, 1, 0]); face(ob.slice(), c, [0, -1, 0]);
+  return f;
+}
+function bandP(rB, rT, y0, y1, n, c){   // a ring round the outside only, with no top or bottom, so an open pail stays open
+  const f = []; for (let i=0;i<n;i++){ const a0 = i/n*Math.PI*2, a1 = (i + 1)/n*Math.PI*2, a = (a0 + a1)/2;
+    const p = [[Math.cos(a0)*rB, y0, Math.sin(a0)*rB], [Math.cos(a1)*rB, y0, Math.sin(a1)*rB], [Math.cos(a1)*rT, y1, Math.sin(a1)*rT], [Math.cos(a0)*rT, y1, Math.sin(a0)*rT]];
+    if (dot(newell(p), [Math.cos(a), 0, Math.sin(a)]) < 0) p.reverse(); f.push({p, c}); }
+  const top = [], it = []; for (let i=0;i<n;i++){ const a = i/n*Math.PI*2; top.push([Math.cos(a)*rT, y1, Math.sin(a)*rT]); }
+  return f; }
+const HQ4 = {
+  // a traffic cone: chamfered square foot with a lip, a smooth cone, two reflective bands, a rounded tip
+  cone: () => { const f = Z(Br(-.25,0,-.25,.25,.045,.25,'o',.02), P(0,0,.205,.2,.045,.07,16,'o'),
+      P(0,0,.2,.165,.07,.2,16,'o'), P(0,0,.165,.15,.2,.25,16,'w'), P(0,0,.15,.115,.25,.36,16,'o'), P(0,0,.115,.1,.36,.41,16,'w'),
+      P(0,0,.1,.03,.41,.68,16,'o'), Ba0(0,.68,0,.032,'o',10,4,.6));
+    for (const [x, z] of [[-1,-1],[1,-1],[1,1],[-1,1]]) f.push(...Br(x*.215 - .02, .044, z*.215 - .02, x*.215 + .02, .05, z*.215 + .02, 'k', .006));   // worn rubber at the corners
+    return f; },
+  // one work boot: a treaded sole with a heel, a rounded toe cap, a padded collar, laces up the front, a pull tab
+  boot: () => { const f = Z(Br(-.125,0,-.17,.125,.05,.33,'o',.015), Br(-.12,.05,-.16,.12,.1,-.02,'o',.012),
+      tf(Ba(0,0,0,.12,'bk',12,6,1), p => [p[0]*1.0, Math.max(0, p[1])*.62 + .05, Math.max(p[2], -.06)*1.25 + .16]),
+      Br(-.115,.05,-.16,.115,.2,.18,'bk',.03), Br(-.11,.18,-.15,.11,.46,.07,'bk',.035),
+      Br(-.118,.44,-.158,.118,.5,.078,'bk2',.025), B0(-.025,.46,-.175,.025,.55,-.152,'bk2'),
+      Br(-.05,.12,.07,.05,.46,.1,'bk2',.012));
+    for (let i=0;i<9;i++) f.push(...B0(-.12, 0, -.15 + i*.052, .12, .012, -.13 + i*.052, 'k'));   // tread
+    for (let i=0;i<5;i++){ const y = .16 + i*.062; for (const sd of [-1,1]) f.push(...tf(B0(-.055,-.005,-.004,.055,.005,.004,'y'), p => { const q = rotZ(sd*.42)(p); return [q[0], q[1] + y, q[2] + .104]; })); f.push(...tf(P(0,0,.012,.012,0,.006,6,'g'), p => [p[0]*1 - .06, p[2] + y, p[1] + .1]), ...tf(P(0,0,.012,.012,0,.006,6,'g'), p => [p[0] + .06, p[2] + y, p[1] + .1])); }
+    return f; },
+  // a bucket that is open at the top, with water marks inside, a rolled rim, two ribs and a wire handle
+  bucket: () => Z(cupT(.2, .27, .014, 0, .45, .02, 18, 'b', 'mgb', 'mgw'), bandP(.284,.284,.425,.455,18,'b'), bandP(.27,.284,.455,.462,18,'b^'), bandP(.262,.264,.28,.3,18,'b'), bandP(.233,.234,.1,.115,18,'b'),
+    ...Array.from({length:20}, (_, i) => { const a = (i + .5)/20*Math.PI, R = .27; return tf(B0(-.025,-.008,-.008,.025,.008,.008,'k'), p => { const q = rotZ(-a + Math.PI/2)(p); return [q[0] - Math.cos(a)*R, q[1] + .45 + Math.sin(a)*.24, q[2]]; }); }),
+    Br(-.295,.41,-.025,-.262,.49,.025,'k',.008), Br(.262,.41,-.025,.295,.49,.025,'k',.008)),
+};
+for (const id in HQ4){ if (BYID[id]) BYID[id].b = HQ4[id]; }
+
 /* every plant in the warehouse is a fake: glossy plastic green, and the old price tag still tied to the pot */
 { const TAG = { plant:[.03,.25,.09,.21], cactus:[.03,.2,.075,.17], leafy:[.04,.31,.1,.235], minicactus:[.0,.075,.04,.072], hplant:[.02,.42,.08,.175] };
   for (const id in TAG){ const it = BYID[id]; if (!it) continue; const b0 = it.b, [tx, ty, ts, tz] = TAG[id];
@@ -2090,7 +2133,7 @@ const PAL_MULTI = ['#ff3d00','#ece6da','#8d9196','#f0692c','#34343a','#fff6dc','
 const PAL_TWO = PAL_MULTI.map(() => OR32);
 /* material: [albedo, emissive] */
 const MAT = { w:[1,0], g:[1,0], o:[1,.05], k:[1,0], e:[0,1], d:[1,0], f:[1,0], p:[1,.05], c:[1,0], v:[1,0], b:[1,0], y:[1,0], ce:[1,.22], pv:[1,.06], cn:[1,0], cw:[1,0], cwb:[1,0], bl:[1,0], wsg:[1,0], wtl:[1,0], wwd:[1,0], wdm:[1,0], yl:[1,0], tq:[1,0], rd:[1,0], pk:[1,.04], fck:[1,0], fcp:[1,0], ftt:[1,0], fw:[1,0], wpl:[1,0], fpq:[1,0], wnv:[1,0], wgr:[1,0], wbr:[1,0], nr:[0,1.05], nc:[0,1.05], ny:[0,1.05], np:[0,1.05], lv1:[1,0], lv2:[1,0], lv3:[1,.05], bk:[1,0], bk2:[1,0], fl0:[1,0] };
-Object.assign(MATRGB, { mgi:[22,21,25], mgc:[84,56,38] }); Object.assign(MAT, { mgi:[1,0], mgc:[1,.08] });
+Object.assign(MATRGB, { mgi:[22,21,25], mgc:[84,56,38], mgb:[44,74,118], mgw:[96,150,170] }); Object.assign(MAT, { mgi:[1,0], mgc:[1,.08], mgb:[1,0], mgw:[1,.12] });
 Object.assign(MATRGB, { crb:[172,138,98], crd:[140,108,74], crt:[222,204,160], crl:[236,232,220], crk:[70,56,44] }); Object.assign(MAT, { crb:[1.3,.05], crd:[1.25,.05], crt:[1.2,.06], crl:[1.1,.08], crk:[1,0] });
 // the narrow chamfers on edges: the same colour, catching a little more light
 for (const k of Object.keys(MAT)){ MAT[k + '^'] = [MAT[k][0]*1.42, MAT[k][1]]; if (MATRGB[k]) MATRGB[k + '^'] = MATRGB[k]; }
@@ -2831,7 +2874,7 @@ function rebuildRoom(){
   for (const o of roomObjs) relight(o.faces);
   roomDirty = true;
 }
-const GAP = 6, TEL_ROW = 28, SUP_H = TEL_ROW, TEL_H = TEL_ROW + GAP + SUP_H + GAP + 33, BTN_H = 70;   // one row of readings, the food and water gauges in the second row's place, the story line: the same height as before, so the camera keeps its size
+const GAP = 6, TEL_ROW = 28, SUP_H = TEL_ROW, TEL_H = TEL_ROW + GAP + SUP_H + GAP + TEL_ROW + GAP + 33, BTN_H = 70;   // one row of readings, the food and water gauges in the second row's place, the story line: the same height as before, so the camera keeps its size
 function fitRoom(){
   // HUD, camera, windows and the two buttons stack with the same gap between each
   let top = Math.min(250, H*.32), x0 = 16, x1 = W - 16;
@@ -3566,8 +3609,11 @@ function drawTelemetry(t){
   if (y1 - y0 < TEL_ROW + gap + SUP_H){ drawSupply(t, x0, x1, y0, Math.min(SUP_H, y1 - y0)); return; }   // short screens: food and water only
   [W1[0], W1[1], W1[5]].forEach(([ti, cc, li], i) => telWindow(x0 + i*(cw + gap), y0, cw, TEL_ROW, ti, li, t, cc));
   drawSupply(t, x0, x1, y0 + TEL_ROW + gap, SUP_H);
+  // the third row is back (user 12-24): UPTIME, ROOM and POWER under the food and water
+  const y3 = y0 + TEL_ROW + gap + SUP_H + gap;
+  if (y1 - y3 >= TEL_ROW) [W1[2], W1[3], W1[4]].forEach(([ti, cc, li], i) => telWindow(x0 + i*(cw + gap), y3, cw, TEL_ROW, ti, li, t, cc));
   // story: what the radio and the television let slip, typed out a line at a time
-  const ly = y0 + TEL_ROW + gap + SUP_H + gap;
+  const ly = y3 + TEL_ROW + gap;
   if (y1 - ly > 30) drawStory(x0, ly, x1 - x0, Math.min(y1 - ly, 33), t);
 }
 function drawWareTelemetry(t){
@@ -4482,6 +4528,14 @@ function fvDraw(objs){
   c2.setTransform(DPR,0,0,DPR,0,0); c2.imageSmoothingEnabled = false; c2.drawImage(FV.buf, 0, 0);
 }
 /* roguelike tag over a projected point */
+function wordTag(x, y, txt, hot){
+  if (/^[\x20-\x7e]+$/.test(txt)){ fvTag(x, y, txt.toUpperCase() === txt ? txt : txt, hot); return; }
+  const c = FV.ctx, font = '700 12px "Space Grotesk", sans-serif', col = hot ? DARK : '#45d65a', e = crispText(txt, font, col);
+  const w = e.w + 8, h = 17, X = Math.round(x - w/2), Y = Math.round(y - 15);
+  c.save(); c.setTransform(DPR,0,0,DPR,0,0); c.fillStyle = hot ? '#45d65a' : DARK; c.fillRect(X, Y, w, h);
+  if (!hot){ c.fillStyle = '#45d65a'; c.fillRect(X, Y, w, 1); c.fillRect(X, Y + h - 1, w, 1); c.fillRect(X, Y, 1, h); c.fillRect(X + w - 1, Y, 1, h); }
+  crispDraw(c, txt, font, col, X + 4, Y + 13, 'l'); c.restore();
+}
 function fvTag(x, y, txt, hot){
   // green means aim, take or press: in the dark status look every filled tag is green; outlined tags are only information
   const tc = hot && THEME.vivid ? '#45d65a' : txt === 'O2' ? TC.cyan : txt === 'CO2' ? TC.orange : txt === 'SEAL' ? TC.green : TC.yellow;
@@ -4821,55 +4875,54 @@ JOBS.push({
 });
 JOBS.push({
   id:'sort', en:'Filter sort', ja:'フィルター仕分け',
-  desc:['Three kinds now. Clean filters go LEFT, sooty black ones go to the MIDDLE, oily brown ones go RIGHT.','3種類に仕分け。きれいなフィルターは左、黒いすす汚れは真ん中、茶色い油汚れは右へ'],
+  desc:['Read the tag. CLEAN filters go LEFT, DIRTY ones go RIGHT. At higher levels the tags are written in more ways.','札を読んで仕分け。CLEANは左、DIRTYは右へ。レベルが上がると札の書き方が増える'],
   time:10,
   start(api){
     const f = api.field; f.innerHTML = ''; fvMount(f);
     fvCam([0, 3.4, 7.6], [0, 0, -.6], 50);
-    // the kinds of filter, each with its own colour and its own bin: -1 left, 0 middle, 1 right
-    const KINDS = [{ k:'clean', c:'w', bin:-1, en:'CLEAN', ja:'きれい' }, { k:'soot', c:'k', bin:0, en:'SOOT', ja:'すす' }, { k:'oil', c:'f', bin:1, en:'OIL', ja:'油' }];
+    const LV = typeof shift !== 'undefined' && shift ? lvOf(shift.job) : 1;
+    // the same two words, written more ways as the level goes up (user 12-24: the mix of English and kana is the fun of it)
+    const WORDS = { clean:[['CLEAN',1],['清浄',2],['クリーン',3],['きれい',4],['Clean',5]], dirty:[['DIRTY',1],['汚れ',2],['ダーティー',3],['よごれ',4],['Dirty',5]] };
+    const pickWord = k => { const w = WORDS[k].filter(q => q[1] <= LV); if (LV <= 1 || Math.random() < .45 - LV*.04) return w[0][0]; return w[Math.floor(Math.random()*w.length)][0]; };
     const belt = [{ f:B(-1,-.3,-9,1,0,2,'k'), p:[0,0,0], L:-1 }];
     for (const x of [-1.15, 1.15]) belt.push({ f:B(-.12,-.3,-9,.12,.25,2,'y'), p:[x,0,0], L:-1 });
-    const BIN = c => Z(B(-1.1,-1.2,-.8,1.1,.6,.8,c), B(-.95,.5,-.6,.95,.62,.6,'k'));
-    belt.push({ f:BIN('w'), p:[-2.55,-.6,1.2] }, { f:BIN('cn'), p:[0,-1.9,2.9] }, { f:BIN('f'), p:[2.55,-.6,1.2] });
-    const CART = Z(P(0,0,.42,.42,-.5,.5,12,'w'), P(0,0,.44,.44,.5,.62,12,'k'), P(0,0,.44,.44,-.62,-.5,12,'k'));
-    const SOOTC = Z(P(0,0,.42,.42,-.5,.5,12,'k'), P(0,0,.44,.44,.5,.62,12,'g'), P(0,0,.44,.44,-.62,-.5,12,'g'));
-    const OILC = Z(P(0,0,.42,.42,-.5,.5,12,'f'), P(0,0,.44,.44,.5,.62,12,'k'), P(0,0,.44,.44,-.62,-.5,12,'k'), Ba0(.2,.2,.42,.1,'o',6,3), Ba0(-.15,-.2,.42,.08,'o',6,3));
-    const LOOK = { clean:CART, soot:SOOTC, oil:OILC };
+    belt.push({ f:Z(B(-1.4,-1.2,-.8,1.4,.6,.8,'w'), B(-1.2,.5,-.6,1.2,.62,.6,'k')), p:[-2.5,-.6,1.2] }, { f:Z(B(-1.4,-1.2,-.8,1.4,.6,.8,'f'), B(-1.2,.5,-.6,1.2,.62,.6,'k')), p:[2.5,-.6,1.2] });
+    const CART = Z(P(0,0,.42,.42,-.5,.5,12,'w'), P(0,0,.44,.44,.5,.62,12,'g'), P(0,0,.44,.44,-.62,-.5,12,'g'));
     const items = [], bits = []; let t = 0, next = .2, stripe = 0;
-    const add = () => items.push({ kind:KINDS[Math.floor(Math.random()*3)], z:-8.5, side:null, x:0, y:.5, done:false });
-    const front = () => items.find(it => it.side == null && it.z > -2.2);
+    // at LV1 a dirty filter looks dirty; from LV2 they all look alike, so the tag is what you go by
+    const add = () => { const dirty = Math.random() < .5; items.push({ dirty, word:pickWord(dirty ? 'dirty' : 'clean'), z:-8.5, side:0, x:0, y:.5, done:false }); };
+    const front = () => items.find(it => !it.side && it.z > -2.2);
     const send = dir => {
       const it = front(); if (!it){ return; }
       it.side = dir; const q = fvP([0, .6, it.z]);
-      if (dir === it.kind.bin){ api.hit(q[0], q[1]); burst(bits, [0, .6, it.z], it.kind.c, 8); } else api.miss(q[0], q[1], 'WRONG BIN / ちがう箱');
+      if ((dir < 0) === !it.dirty){ api.hit(q[0], q[1]); burst(bits, [0, .6, it.z], it.dirty ? 'f' : 'pv', 8); } else api.miss(q[0], q[1], 'WRONG BIN / ちがう箱');
     };
-    api.onLeft = () => send(-1); api.onMid = () => send(0); api.onRight = () => send(1);
+    api.onLeft = () => send(-1); api.onRight = () => send(1);
     return {
       tick(dt){
         fvSize(); t += dt; next -= dt; stripe = (stripe + dt*2.2) % 1;
-        if (next <= 0){ add(); next = Math.max(.6, 1.05 - t*.03); }
-        const sp = 3.0 + t*.11;
+        if (next <= 0){ add(); next = Math.max(.55, 1.0 - t*.03); }
+        const sp = 3.2 + t*.12;
         for (const it of items){
-          if (it.side != null){ if (it.side) { it.x += it.side*dt*9; it.y -= dt*2; } else { it.z += dt*7; it.y -= dt*5; } if (Math.abs(it.x) > 2.5 || it.y < -2) it.done = true; continue; }
+          if (it.side){ it.x += it.side*dt*9; it.y -= dt*2; if (Math.abs(it.x) > 2.5) it.done = true; continue; }
           it.z += sp*dt; if (it.z > 1.6){ it.done = true; const q = fvP([0,.6,1.6]); api.miss(q[0], q[1], 'Missed'); }
         }
         for (let i=items.length-1;i>=0;i--) if (items[i].done) items.splice(i,1);
         stepBits(bits, dt);
         const objs = belt.slice();
         for (let z = -9 + stripe*1.2; z < 2; z += 1.2) objs.push({ f:B(-.95,0,-.05,.95,.02,.05,'g'), p:[0,0,z], L:-1 });
-        for (const it of items) objs.push({ f:LOOK[it.kind.k], p:[it.x, it.y, it.z], rx:Math.PI/2, ry:0, s:1, l:0 });
+        for (const it of items) objs.push({ f:CART, p:[it.x, it.y, it.z], rx:Math.PI/2, ry:0, s:1, l:0, ...(it.dirty && LV <= 1 ? { c:'f' } : {}) });
         objs.push({ f:B(-1.1,0,-.06,1.1,.04,.06,'e'), p:[0, .02, -1.6], L:-1 });
         fvDraw(objs.concat(bits));
-        const it = front(); if (it){ const q = fvP([0, 1.2, it.z]); fvTag(q[0], q[1], it.kind.en, true); }
-        const ql = fvP([-2.4, .9, 1.2]), qm = fvP([0, -.7, 2.6]), qr = fvP([2.4, .9, 1.2]); fvTag(ql[0], ql[1], 'CLEAN', false); fvTag(qm[0], qm[1], 'SOOT', false); fvTag(qr[0], qr[1], 'OIL', false);
+        for (const it of items){ if (it.side || it.z < -6) continue; const q = fvP([0, 1.2, it.z]); wordTag(q[0], q[1], it.word, it === front()); }
+        const ql = fvP([-2.3, .9, 1.2]), qr = fvP([2.3, .9, 1.2]); fvTag(ql[0], ql[1], 'CLEAN', false); fvTag(qr[0], qr[1], 'DIRTY', false);
       },
-      end(){ api.onLeft = api.onMid = api.onRight = null; }
+      end(){ api.onLeft = api.onRight = null; }
     };
   },
   controls(c, api){
     c.innerHTML = '';
-    for (const [k, en, ja] of [['onLeft', '◀ CLEAN', 'きれい'], ['onMid', '▼ SOOT', 'すす'], ['onRight', 'OIL ▶', '油']]){
+    for (const [k, en, ja] of [['onLeft', '◀ CLEAN', 'きれい'], ['onRight', 'DIRTY ▶', '汚れ']]){
       const b = document.createElement('button'); b.className = 'big-btn'; b.innerHTML = en + '<span class="ja">' + ja + '</span>';
       b.addEventListener('pointerdown', e => { e.preventDefault(); if (api[k]) api[k](); });
       c.appendChild(b);
@@ -4931,8 +4984,8 @@ JOBS.push({
 const fvWX = (sx, dist) => (sx - FV.W/2)/FV.F*dist;
 const fvWY = (sy, dist) => -(sy - FV.H/2)/FV.F*dist;
 JOBS.push({
-  id:'crust', en:'Crust breaker', ja:'炭の殻割り',
-  desc:['A few carbon crusts are left, hidden behind steel. The green line shows where the pellet will bounce. Tap to shoot, use the walls to reach them. Clear them all for a bonus.','炭の殻がいくつか、鉄のかげに離れて残っている。緑の線が玉の跳ね返る道すじ。タップで打ち、壁の反射で狙う。全部割るとボーナス'],
+  id:'crust', en:'Bounce breaker', ja:'跳ね返し割り',
+  desc:['Tap to shoot. The green line shows how the ball bounces: use the walls to break the black carbon.','タップで玉を打つ。緑の線は跳ね返る道すじ。壁で反射させて、黒い炭を割る'],
   time:12,
   start(api){
     // like picking up a split in bowling: few targets, far apart, reached by banking off the walls
@@ -5023,62 +5076,58 @@ JOBS.push({
   }
 });
 JOBS.push({
-  id:'vent', en:'Duct drone', ja:'ダクトの点検',
-  desc:['Seen from the side. Drag up and down to move the drone. Fly into the blue O2 balls, keep away from the yellow gas.','横から見たダクト。上下にドラッグしてドローンを動かす。青いO2の玉は取り、黄色いガスは避ける'],
-  time:12,
+  id:'vent', en:'O2 roulette', ja:'酸素ルーレット',
+  desc:['Bet on RED or BLACK in the first 5 seconds. Then the wheel spins. Win and you get double; lose, or land on green, and you get nothing.','最初の5秒で赤か黒に賭ける。残りでルーレットが回る。当たれば2倍、外れか緑なら0'],
+  time:10,
   start(api){
-    // seen from the side, like the other CHARGEs: the duct runs left to right, things come from the right
     const f = api.field; f.innerHTML = ''; fvMount(f);
-    fvCam([0, 0, 9.5], [0, 0, 0], 50);
-    const DR = Z(Br(-.4,-.12,-.3,.4,.12,.3,'w',.04), Ba0(.18,.02,0,.13,'k',8,4,.7), P(-.32,0,.16,.16,.12,.16,10,'g'), P(.32,0,.16,.16,.12,.16,10,'g'), B(.38,-.04,-.05,.5,.04,.05,'o'));
-    const GAS = tf(Ba0(0,0,0,.55,'y',8,5), p => [p[0]*1.15, p[1]*.9, p[2]*.6]), O2 = Ba0(0,0,0,.3,'b',8,5);
-    const DX = -2.4, TOP = 1.7, BOT = -1.7;
-    const shell = { f:Z(B(-7,TOP,-1,7,TOP + .25,1,'g'), B(-7,BOT - .25,-1,7,BOT,1,'g'), B(-7,BOT,-1.05,7,TOP,-1,'k')), p:[0,0,0], L:-2 };
-    const ribs = []; for (let x=-8; x<=8; x+=1.6) ribs.push({ f:Z(B(-.08,TOP - .05,-1,.08,TOP + .3,1.05,'cn'), B(-.08,BOT - .3,-1,.08,BOT + .05,1.05,'cn')), base:x });
-    let dy = 0, ty = 0, t = 0, next = .6, scroll = 0, hurt = 0, glow = 0;
-    const obs = [], bits = [];
-    const onMove = e => { e.preventDefault(); const [, y] = fvXY(e); ty = Math.max(BOT + .4, Math.min(TOP - .4, -(y/FV.H - .5)*4.4)); };
-    FV.cv.addEventListener('pointerdown', onMove); FV.cv.addEventListener('pointermove', onMove);
-    api.press = i => { ty = [1.05, 0, -1.05][i]; beep(600 - i*80, .03, 'triangle', .025); };
-    const say = (x, y, txt, bad) => { const q = fvP([x, y, 0]); judge(q[0], q[1] - 26, txt, bad); };
+    fvCam([0, -.6, 9.2], [0, -.1, 0], 50);
+    const NP = 13, R0 = 1.55, R1 = 2.35, bits = [];
+    const colOf = i => i === 0 ? 'pv' : (i % 2 ? 'rd' : 'k');
+    const wedge = (i, r0, r1, z, c) => { const a0 = i/NP*Math.PI*2, a1 = (i + 1)/NP*Math.PI*2, q = [];
+      for (const [r, a] of [[r0, a0], [r1, a0], [r1, a1], [r0, a1]]) q.push([Math.cos(a)*r, Math.sin(a)*r, z]); return { p:q, c }; };
+    const WHEEL = []; for (let i=0;i<NP;i++){ WHEEL.push(wedge(i, R0, R1, .02, colOf(i))); WHEEL.push(wedge(i, R1, R1 + .08, .05, 'y')); }
+    const RIM = disc(0, 0, 0, R1 + .5, .18, 32, 'f'), HUB = Z(disc(0, 0, 0, R0 - .02, .1, 24, 'g'), disc(0, 0, 0, .35, .3, 12, 'y'));
+    const BALL = Ba0(0, 0, 0, .15, 'w', 8, 5);
+    const betEnd = Math.max(3, (typeof shift !== 'undefined' && shift ? shift.total : 10) - 5);
+    let t = 0, bet = null, wA = 0, wV = 1.2, spin = null, result = null, shown = false;
+    const place = side => { if (bet || t >= betEnd) return; bet = side; beep(side === 'red' ? 660 : 520, .08, 'square', .04); };
+    api.onLeft = () => place('red'); api.onRight = () => place('black');
     return {
       tick(dt){
-        fvSize(); t += dt; next -= dt; hurt = Math.max(0, hurt - dt); glow = Math.max(0, glow - dt*3);
-        const sp = 3.2 + t*.12; scroll = (scroll + sp*dt) % 1.6;
-        dy += (ty - dy)*Math.min(1, dt*9);
-        if (next <= 0){
-          next = Math.max(.55, 1.05 - t*.03);
-          const gas = Math.random() < .5, lane = [-1.05, 0, 1.05][Math.floor(Math.random()*3)];
-          obs.push({ gas, x:6.5, y:lane + rnd(-.15, .15), wob:rnd(0, 6) });
-        }
-        for (const o of obs){
-          o.x -= sp*dt; o.wob += dt*2;
-          if (!o.done && Math.abs(o.x - DX) < .5){
-            const r = o.gas ? .72 : .6;
-            if (Math.abs(o.y - dy) < r){
-              o.done = true; const q = fvP([o.x, o.y, 0]);
-              if (o.gas){ if (!hurt){ api.miss(q[0], q[1], 'HIT GAS / ガスに当たった'); hurt = .8; beep(150, .2, 'square', .05); } }
-              else { api.hit(q[0], q[1]); burst(bits, [o.x, o.y, 0], 'wtl', 8); glow = 1; }
-            }
-          }
-          if (o.gas && !o.done && !o.passed && o.x < DX - .6){ o.passed = true; say(DX, dy + .6, 'DODGED / よけた', false); }
-        }
-        for (let i=obs.length-1;i>=0;i--) if (obs[i].x < -7 || (obs[i].done && !obs[i].gas)) obs.splice(i,1);
-        stepBits(bits, dt);
-        const objs = [shell];
-        for (const r of ribs){ let x = r.base - scroll; if (x < -8) x += 16; objs.push({ f:r.f, p:[x, 0, 0], L:-1 }); }
-        for (const o of obs) objs.push(o.gas ? { f:GAS, p:[o.x, o.y + Math.sin(o.wob)*.06, 0], ry:o.wob*.3, c:o.done ? 'rd' : null } : { f:O2, p:[o.x, o.y, 0], l:.35 });
-        objs.push({ f:DR, p:[DX, dy, 0], s:1.8, rx:.5, l:glow*.5, c:hurt > 0 && Math.floor(hurt*12)%2 ? 'rd' : null });
+        fvSize(); t += dt; stepBits(bits, dt);
+        if (t >= betEnd && !spin){ const k = Math.floor(Math.random()*NP), T = Math.max(2.4, (typeof shift !== 'undefined' && shift ? shift.total : 10) - betEnd - .9);
+          spin = { k, t0:t, T, rel0:Math.PI*2*(6 + Math.random()) }; wV = 5; beep(300, .2, 'sawtooth', .03); }
+        let ballA = null;
+        if (spin){ const u = Math.min(1, (t - spin.t0)/spin.T), e = 1 - Math.pow(1 - u, 3);
+          wV = 5*(1 - e) + .3; const relEnd = (spin.k + .5)/NP*Math.PI*2, rel = relEnd + (1 - e)*spin.rel0;
+          ballA = wA + rel; const rr = R1 - .25 - (u > .8 ? (u - .8)/.2*.3 : 0);
+          if (u >= 1 && !shown){ shown = true; result = colOf(spin.k) === 'pv' ? 'green' : colOf(spin.k) === 'rd' ? 'red' : 'black';
+            const q = fvP([Math.cos(ballA)*rr, Math.sin(ballA)*rr, .3]);
+            if (bet && bet === result){ api.grade(q[0], q[1] - 30, 'PERFECT'); api.hit(q[0], q[1]); api.hit(q[0], q[1]); burst(bits, [Math.cos(ballA)*rr, Math.sin(ballA)*rr, .3], 'y', 18); }
+            else api.miss(q[0], q[1], bet ? 'LOSE / はずれ' : 'NO BET / 賭けなし'); }
+          spin.rr = rr; }
+        wA += wV*dt;
+        const objs = [{ f:RIM, p:[0, 0, -.2], L:-1 }, { f:tf(WHEEL, rotZ(wA)), p:[0, 0, 0], L:-1 }, { f:HUB, p:[0, 0, .02] }];
+        if (ballA != null) objs.push({ f:BALL, p:[Math.cos(ballA)*spin.rr, Math.sin(ballA)*spin.rr, .25], l:.4 });
         fvDraw(objs.concat(bits));
-        // name what comes, so it is clear what to take and what to dodge
-        for (const o of obs){ if (o.done || o.x > 5.6 || o.x < DX + .6) continue; const q = fvP([o.x, o.y + (o.gas ? .78 : .5), 0]); fvTag(q[0], q[1], o.gas ? 'AVOID' : 'GET O2', !o.gas); }
-        { const q = fvP([DX, dy - .55, 0]); fvTag(q[0], q[1], t < 3.5 ? 'DRAG UP DOWN' : 'YOU', true); }
-        [1.05, 0, -1.05].forEach((ly, i) => api.lit && api.lit(i, Math.abs(ty - ly) < .1));
+        const qt = fvP([0, R1 + .75, 0]);
+        if (!spin) fvTag(qt[0], qt[1], bet ? 'BET ' + bet.toUpperCase() : 'BET IN ' + Math.max(0, Math.ceil(betEnd - t)), true);
+        else if (!shown) fvTag(qt[0], qt[1], bet ? 'BET ' + bet.toUpperCase() : 'NO BET', false);
+        else fvTag(qt[0], qt[1], result.toUpperCase() + (bet === result ? '  WIN' : ''), bet === result);
+        api.lit && api.lit(0, bet === 'red'); api.lit && api.lit(1, bet === 'black');
       },
-      end(){ FV.cv.removeEventListener('pointerdown', onMove); FV.cv.removeEventListener('pointermove', onMove); }
+      end(){ api.onLeft = api.onRight = null; }
     };
   },
-  controls: tapHint('DRAG UP / DOWN', '上下にドラッグで操縦')
+  controls(c, api){
+    c.innerHTML = '';
+    for (const [k, en, ja] of [['onLeft', '◀ RED', '赤に賭ける'], ['onRight', 'BLACK ▶', '黒に賭ける']]){
+      const b = document.createElement('button'); b.className = 'big-btn'; b.innerHTML = en + '<span class="ja">' + ja + '</span>';
+      b.addEventListener('pointerdown', e => { e.preventDefault(); if (api[k]) api[k](); });
+      c.appendChild(b);
+    }
+  }
 });
 JOBS.push({
   id:'cart', en:'Tank cart run', ja:'ボンベ運び',
@@ -5228,6 +5277,11 @@ JOBS.push({
       return { ok:false, got };
     };
     const pos = (x, y) => [OFF + x*S, 0, OFF + y*S];
+    // the joined cells in the order the oxygen runs through them, from the inlet to the tank
+    let flowOrd = [], flowT = 0;
+    const order = () => { const out = []; let x = 0, y = grid.r0, from = 3, guard = 0;
+      while (guard++ < N*N && x >= 0 && y >= 0 && x < N && y < N){ const o = opens(grid[y][x]); if (!o.includes(from)) break; out.push(x + ',' + y);
+        const d = o.find(q => q !== from); const [dx, dy] = DIRS[d]; x += dx; y += dy; from = (d + 2) % 4; } return out; };
     const onDown = e => {
       e.preventDefault(); if (flow) return; const [sx, sy] = fvXY(e); let best = null, bd = 1e9;
       for (let y=0;y<N;y++) for (let x=0;x<N;x++){ const q = fvP(pos(x, y)), d = Math.hypot(q[0] - sx, q[1] - sy); if (d < bd){ bd = d; best = [x, y]; } }
@@ -5236,7 +5290,7 @@ JOBS.push({
     const GLY = (cell) => { const o = opens(cell).slice().sort().join(''); return { '02':'│', '13':'─', '01':'└', '12':'┌', '23':'┐', '03':'┘' }[o] || '+'; };
     api.press = i => { if (!flow) turn(i % N, Math.floor(i/N)); };
     const turn = (bx, by) => { const best = [bx, by]; const c = grid[best[1]][best[0]]; c.rot = (c.rot + 1) % 4; c.spin = Math.PI/2; beep(640, .03, 'square', .025);
-      const r = reach(); if (r.ok){ flow = 1.1; flowSet = r.got; const q = fvP([0, .3, 0]); solved++; api.hit(q[0], q[1]); beep(880, .12, 'triangle', .05); }
+      const r = reach(); if (r.ok){ flowOrd = order(); flow = 1.1 + flowOrd.length*.055; flowT = 0; flowSet = r.got; const q = fvP([0, .3, 0]); solved++; api.hit(q[0], q[1]); beep(880, .12, 'triangle', .05); }
     };
     FV.cv.addEventListener('pointerdown', onDown);
     const TILE = Z(Br(-S/2 + .04,-.12,-S/2 + .04,S/2 - .04,0,S/2 - .04,'g',.03));
@@ -5246,20 +5300,22 @@ JOBS.push({
     return {
       tick(dt){
         fvSize();
-        if (flow){ flow -= dt; if (flow <= 0){ flow = 0; make(); } }
+        if (flow){ const k0 = Math.floor(flowT/.055); flow -= dt; flowT += dt; const k1 = Math.floor(flowT/.055);
+          if (k1 > k0 && k1 <= flowOrd.length) beep(700 + k1*70, .03, 'square', .025);   // ta-ta-ta: one tick per pipe as the colour runs along
+          if (flow <= 0){ flow = 0; flowOrd = []; make(); } }
         stepBits(bits, dt);
         const objs = [{ f:B(-2.6,-.3,-2.6,2.6,-.12,2.6,'k'), p:[0,0,0], L:-2 }];
         const ip = pos(-1, grid.r0), op = pos(N, grid.r1);
         objs.push({ f:Z(P(0,0,.3,.3,-.12,.4,12,'b'), B(.1,0,-.11,S/2,.16,.11,'b')), p:ip }, { f:Z(P(0,0,.34,.34,-.12,.9,12,'wtl'), P(0,0,.36,.36,.9,1,12,'o'), B(-S/2,0,-.11,-.1,.16,.11,'b')), p:op });
         for (let y=0;y<N;y++) for (let x=0;x<N;x++){
           const c = grid[y][x]; if (c.spin > 0) c.spin = Math.max(0, c.spin - dt*14);
-          const on = flowSet && flowSet.has(x + ',' + y);
+          const fi = flowOrd.indexOf(x + ',' + y), on = flow > 0 && fi >= 0 && fi <= Math.floor(flowT/.055);
           objs.push({ f:TILE, p:pos(x, y), L:-1 }, { f:pipeFaces(c, on ? 'wtl' : 'w'), p:pos(x, y), ry:c.spin, l:on ? .4 : 0 });
         }
         fvDraw(objs.concat(bits));
         const qi = fvP([ip[0], .7, ip[2]]), qo = fvP([op[0], 1.3, op[2]]); fvTag(qi[0], qi[1], 'O2', true); fvTag(qo[0], qo[1], 'TANK', false);
         if (flow){ const q = fvP([0, .6, 0]); fvTag(q[0], q[1], 'FLOWING', true); }
-        if (api.label) for (let y=0;y<N;y++) for (let x=0;x<N;x++){ api.label(y*N + x, GLY(grid[y][x])); api.lit(y*N + x, flowSet && flowSet.has(x + ',' + y)); }
+        if (api.label) for (let y=0;y<N;y++) for (let x=0;x<N;x++){ api.label(y*N + x, GLY(grid[y][x])); api.lit(y*N + x, flow > 0 && flowOrd.indexOf(x + ',' + y) >= 0 && flowOrd.indexOf(x + ',' + y) <= Math.floor(flowT/.055)); }
       },
       end(){ FV.cv.removeEventListener('pointerdown', onDown); }
     };
@@ -5322,10 +5378,10 @@ JOBS.push({
   controls: holdCtl('HOLD TO PUMP', '押して加圧')
 });
 
-/* 2. FIVE SECONDS: hold your breath for exactly 5 seconds; the clock goes dark after the first two */
+/* 2. THREE SECONDS: hold your breath for exactly 3 seconds, as many times as fit; the clock goes dark after the first one (user 12-24: five seconds in a ten-second game was confusing) */
 JOBS.push({
-  id:'breath', en:'Five seconds', ja:'5秒ぴったり',
-  desc:['Hold to hold your breath. Let go at exactly 5.00. The clock goes dark after two seconds.','押している間は息を止める。ちょうど5秒で離す。2秒で時計が消える'],
+  id:'breath', en:'Three seconds', ja:'3秒ぴったり',
+  desc:['Hold to hold your breath and let go at exactly 3.00. The clock goes dark after one second. Try as many times as you can.','押している間は息を止め、ちょうど3秒で離す。1秒で時計が消える。何回でも挑める'],
   time:14,
   start(api){
     const f = api.field; f.innerHTML = ''; fvMount(f);
@@ -5334,11 +5390,11 @@ JOBS.push({
     let hold = false, t = 0, cool = 0, last = null, lastT = 0;
     const lung = (x, s) => ({ f:Ba(0, 0, 0, .9, 'c', 10, 7, 1.25), p:[x, .2, 0], s });
     const grade = () => {
-      const d = Math.abs(t - 5), q = fvP([0, 1.8, 0]); last = t; lastT = 1.4;
+      const d = Math.abs(t - 3), q = fvP([0, 1.8, 0]); last = t; lastT = 1.1;
       if (d <= .08){ api.grade(q[0], q[1], 'PERFECT'); api.hit(q[0], q[1] + 40); api.hit(q[0], q[1] + 40); api.hit(q[0], q[1] + 40); }
       else if (d <= .2){ api.grade(q[0], q[1], 'GREAT'); api.hit(q[0], q[1] + 40); api.hit(q[0], q[1] + 40); }
       else if (d <= .45){ api.grade(q[0], q[1], 'GOOD'); api.hit(q[0], q[1] + 40); }
-      else api.miss(q[0], q[1] + 40, t < 5 ? 'Too early' : 'Too late');
+      else api.miss(q[0], q[1] + 40, t < 3 ? 'Too early' : 'Too late');
       t = 0; cool = .4;
     };
     api.onPress = () => { if (cool > 0 || hold) return; hold = true; t = 0; beep(440, .05, 'triangle', .03); };
@@ -5346,13 +5402,13 @@ JOBS.push({
     return {
       tick(dt){
         fvSize(); cool = Math.max(0, cool - dt); lastT = Math.max(0, lastT - dt);
-        if (hold){ t += dt; if (t > 7.5){ hold = false; grade(); } }
+        if (hold){ t += dt; if (t > 5){ hold = false; grade(); } }
         const s = hold ? 1 + Math.min(.35, t*.07) : 1 + Math.sin(TNOW*2)*.04;
         const objs = deco.concat([lung(-1.05, s), lung(1.05, s), { f:P(0,0,.18,.18,.9,2.2,8,'w'), p:[0,0,0] }]);
         fvDraw(objs);
         const q = fvP([0, -1.9, .5]);
-        const txt = hold ? (t < 2 ? t.toFixed(2) : '?.??') : lastT > 0 ? last.toFixed(2) : '0.00';
-        fvTag(q[0], q[1], txt + ' S', hold ? false : lastT > 0 && Math.abs(last - 5) <= .45);
+        const txt = hold ? (t < 1 ? t.toFixed(2) : '?.??') : lastT > 0 ? last.toFixed(2) : '0.00';
+        fvTag(q[0], q[1], txt + ' S', hold ? false : lastT > 0 && Math.abs(last - 3) <= .45);
       },
       end(){ api.onPress = api.onRelease = null; }
     };
@@ -5560,61 +5616,70 @@ JOBS.push({
   controls: tapHint('TAP AN EMPTY SQUARE', '空いているマスをタップ')
 });
 
-/* 7. TANK PUSH (詰め倉庫番): push the oxygen tank onto the filling stand. Tap the square next to you to step; you can only push. */
+/* 7. ROCK PATH (岩押しの道): one path to the goal; push the rocks forward into the holes to cross them (user 12-24, simpler than the old tank push). */
 JOBS.push({
-  id:'sokoban', en:'Tank push', ja:'詰め倉庫番',
-  desc:['Push the white tank onto the green filling stand. The arrows move you one square. You can push, not pull.','白いボンベを押して緑の充填台へ。矢印で1マス動く。押すだけで引けない'],
+  id:'sokoban', en:'Rock path', ja:'岩押しの道',
+  desc:['Walk the one path to the green end. Push each rock forward: it drops into the hole ahead and fills it, so you can cross.','一本道を緑のゴールまで進む。岩を前に押すと先の穴に落ちて埋まり、渡れるようになる'],
   time:14,
   start(api){
     const f = api.field; f.innerHTML = ''; fvMount(f);
-    const N = 6, CS = .9, off = (N - 1)/2;
-    fvCam([0, 7.4, 4.4], [0, 0, -.1], 50);
-    const pos = (x, y) => [(x - off)*CS, 0, (y - off)*CS];
-    let wall, me, box, goal, moves = 0, par = 0, bits = [], winT = 0;
-    const free = (x, y) => x >= 0 && y >= 0 && x < N && y < N && !wall[y][x];
-    // made backwards from a solved board, so it always has an answer: pull the tank away from the stand a few times
-    const gen = () => { for (let tries = 0; tries < 300; tries++){
-        wall = Array.from({length:N}, () => Array.from({length:N}, () => Math.random() < .16));
-        goal = [1 + Math.floor(Math.random()*(N - 2)), 1 + Math.floor(Math.random()*(N - 2))]; wall[goal[1]][goal[0]] = false;
-        box = goal.slice(); let p = null; const D = [[1,0],[-1,0],[0,1],[0,-1]];
-        for (const d of D.sort(() => Math.random() - .5)) if (free(box[0] + d[0], box[1] + d[1])){ p = [box[0] + d[0], box[1] + d[1]]; break; }
-        if (!p) continue;
-        let pulls = 0;
-        for (let k=0;k<12;k++){ const d = D[Math.floor(Math.random()*4)], nb = [p[0], p[1]], np = [p[0] + d[0], p[1] + d[1]];
-          // a pull: I step away from the tank (direction d, which must point away from it) and it follows into my old square
-          if (p[0] - box[0] === d[0] && p[1] - box[1] === d[1] && free(np[0], np[1])){ box = nb; p = np; pulls++; }
-          else { const wp = [p[0] + d[0], p[1] + d[1]]; if (free(wp[0], wp[1]) && !(wp[0] === box[0] && wp[1] === box[1])) p = wp; } }
-        if (pulls >= 2 && !(box[0] === goal[0] && box[1] === goal[1])){ me = p; par = pulls; moves = 0; return; } }
-      wall = Array.from({length:N}, () => Array(N).fill(false)); goal = [4, 2]; box = [3, 2]; me = [2, 2]; par = 1; moves = 0; };
+    const NX = 5, NY = 7, CS = .78;
+    fvCam([0, 7.6, 4.0], [0, 0, -.2], 50);
+    const pos = (x, y) => [(x - (NX - 1)/2)*CS, 0, (y - (NY - 1)/2)*CS];
+    let path, onPath, holes, rocks, me, goal, bits = [], winT = 0, stage = 0;
+    const key = (x, y) => x + ',' + y;
+    // a path from the bottom row to the top, going up with a few turns; on each straight part a rock and, a little further on, a hole
+    const gen = () => { for (let tries = 0; tries < 200; tries++){
+        let x = 1 + Math.floor(Math.random()*(NX - 2)), y = NY - 1; path = [[x, y]]; const segs = []; let ok = true;
+        while (y > 0){
+          let len = Math.min(y, 2 + Math.floor(Math.random()*2)), seg = [[x, y]];
+          for (let i=0;i<len;i++){ y--; path.push([x, y]); seg.push([x, y]); } segs.push(seg);
+          if (y === 0) break;
+          const dir = x <= 1 ? 1 : x >= NX - 2 ? -1 : (Math.random() < .5 ? -1 : 1), run = 1 + Math.floor(Math.random()*2), hs = [[x, y]];
+          for (let i=0;i<run;i++){ const nx = x + dir; if (nx < 0 || nx >= NX) break; x = nx; path.push([x, y]); hs.push([x, y]); }
+          if (hs.length >= 3) segs.push(hs);
+        }
+        onPath = new Set(path.map(([a, b]) => key(a, b))); holes = new Set(); rocks = [];
+        for (const sg of segs){ if (sg.length < 3) continue; if (Math.random() < .25 && rocks.length) continue; rocks.push(sg[1].slice()); holes.add(key(...sg[sg.length - 1 > 2 ? 2 + Math.floor(Math.random()*(sg.length - 2)) : 2])); }
+        // the first cell and the goal stay clear; a hole may not sit under a rock
+        if (!rocks.length || rocks.some(r => holes.has(key(...r)))) ok = false;
+        if (ok){ me = path[0].slice(); goal = path[path.length - 1].slice(); holes.delete(key(...goal)); return; } }
+      path = [[2,6],[2,5],[2,4],[2,3],[2,2],[2,1],[2,0]]; onPath = new Set(path.map(([a, b]) => key(a, b))); rocks = [[2,5]]; holes = new Set(['2,3']); me = [2,6]; goal = [2,0]; };
     gen();
+    const rockAt = (x, y) => rocks.findIndex(r => r[0] === x && r[1] === y);
     const step = (dx, dy) => {
-      const nx = me[0] + dx, ny = me[1] + dy; if (!free(nx, ny) || winT > 0) return;
-      if (nx === box[0] && ny === box[1]){ const bx = box[0] + dx, by = box[1] + dy; if (!free(bx, by)){ beep(150, .05, 'square', .03); return; } box = [bx, by]; beep(330, .05, 'square', .03); }
+      if (winT > 0) return; const nx = me[0] + dx, ny = me[1] + dy;
+      if (!onPath.has(key(nx, ny)) || holes.has(key(nx, ny))) { beep(150, .04, 'square', .025); return; }
+      const ri = rockAt(nx, ny);
+      if (ri >= 0){ const bx = nx + dx, by = ny + dy;
+        if (!onPath.has(key(bx, by)) || rockAt(bx, by) >= 0){ beep(150, .05, 'square', .03); return; }
+        if (holes.has(key(bx, by))){ holes.delete(key(bx, by)); rocks.splice(ri, 1); const q = fvP(pos(bx, by)); api.hit(q[0], q[1]); burst(bits, pos(bx, by), 'g', 10); beep(220, .12, 'square', .05); setTimeout(() => beep(440, .08, 'triangle', .04), 90); }
+        else { rocks[ri] = [bx, by]; beep(330, .05, 'square', .03); } }
       else beep(520, .025, 'triangle', .02);
-      me = [nx, ny]; moves++;
-      if (box[0] === goal[0] && box[1] === goal[1]){ const q = fvP(pos(goal[0], goal[1])); winT = .6;
-        if (moves <= par + 4){ api.grade(q[0], q[1] - 40, 'PERFECT'); for (let i=0;i<3;i++) api.hit(q[0], q[1]); } else { api.hit(q[0], q[1]); api.hit(q[0], q[1]); }
-        burst(bits, pos(goal[0], goal[1]), 'pv', 14); }
+      me = [nx, ny];
+      if (me[0] === goal[0] && me[1] === goal[1]){ const q = fvP(pos(goal[0], goal[1])); winT = .6; stage++; api.grade(q[0], q[1] - 40, 'GREAT'); api.hit(q[0], q[1]); api.hit(q[0], q[1]); burst(bits, pos(goal[0], goal[1]), 'pv', 14); }
     };
     const onDown = e => { e.preventDefault(); const [x, y] = fvXY(e), q = fvP(pos(me[0], me[1])), dx = x - q[0], dy = y - q[1];
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 12) return;
       if (Math.abs(dx) > Math.abs(dy)) step(Math.sign(dx), 0); else step(0, Math.sign(dy)); };
     FV.cv.addEventListener('pointerdown', onDown);
     api.press = i => { const d = [[-1,0],[0,-1],[0,1],[1,0]][i]; step(d[0], d[1]); };
-    const TANK = Z(P(0,0,.3,.3,0,.62,12,'w'), P(0,0,.3,.14,.62,.78,12,'w'), P(0,0,.06,.06,.78,.9,6,'y'), P(0,0,.31,.31,.42,.5,12,'c'));
-    const ME = Z(B(-.2, 0, -.14, .2, .5, .14, 'o'), Ba(0, .7, 0, .18, 'w', 8, 5));
+    const ROCK = tf(Ba(0, 0, 0, .3, 'g', 8, 5), p => [p[0], Math.max(-.02, p[1])*.85 + .26, p[2]]);
+    const ME = Z(B(-.17, 0, -.12, .17, .44, .12, 'o'), Ba(0, .62, 0, .15, 'w', 8, 5));
     return {
       tick(dt){
         fvSize(); stepBits(bits, dt);
         if (winT > 0){ winT -= dt; if (winT <= 0) gen(); }
-        const objs = [{ f:B(-N/2*CS - .15, -.3, -N/2*CS - .15, N/2*CS + .15, -.02, N/2*CS + .15, 'k'), p:[0,0,0], L:-1 }];
-        for (let y=0;y<N;y++) for (let x=0;x<N;x++){
-          if (wall[y][x]) objs.push({ f:B(-CS/2, 0, -CS/2, CS/2, .7, CS/2, 'f'), p:pos(x, y) });
-          else objs.push({ f:B(-CS/2 + .03, -.04, -CS/2 + .03, CS/2 - .03, 0, CS/2 - .03, x === goal[0] && y === goal[1] ? 'pv' : 'cn'), p:pos(x, y), L:-1 }); }
-        objs.push({ f:TANK, p:pos(box[0], box[1]), l:box[0] === goal[0] && box[1] === goal[1] ? .4 : 0 }, { f:ME, p:pos(me[0], me[1]) });
+        const objs = [{ f:B(-NX/2*CS - .1, -.3, -NY/2*CS - .1, NX/2*CS + .1, -.06, NY/2*CS + .1, 'k'), p:[0,0,0], L:-2 }];
+        for (const [x, y] of path){
+          const h = holes.has(key(x, y)), g = x === goal[0] && y === goal[1];
+          objs.push({ f:h ? B(-CS/2 + .06, -.28, -CS/2 + .06, CS/2 - .06, -.2, CS/2 - .06, 'mgi') : B(-CS/2 + .03, -.06, -CS/2 + .03, CS/2 - .03, 0, CS/2 - .03, g ? 'pv' : 'cn'), p:pos(x, y), L:-1 });
+        }
+        for (const r of rocks) objs.push({ f:ROCK, p:pos(r[0], r[1]) });
+        objs.push({ f:ME, p:pos(me[0], me[1]) });
         fvDraw(objs.concat(bits));
-        const qg = fvP(pos(goal[0], goal[1])); fvTag(qg[0], qg[1] + 18, 'FILL', true);
-        const qm = fvP([N/2*CS - .4, 0, -N/2*CS - .5]); fvTag(qm[0], qm[1], 'MOVES ' + moves, false);
+        const qg = fvP(pos(goal[0], goal[1])); fvTag(qg[0], qg[1] + 18, 'GOAL', true);
+        for (const h of holes){ const [x, y] = h.split(',').map(Number), q = fvP(pos(x, y)); fvTag(q[0], q[1] + 14, 'HOLE', false); }
       },
       end(){ FV.cv.removeEventListener('pointerdown', onDown); }
     };
@@ -5625,7 +5690,7 @@ JOBS.push({
 /* ---------- balance: later CHARGEs are harder and pay more ----------
    JOB_HITS: about how many successes a good 10-12 s run of each job gets; pay per success is evened out by it,
    so a slow job (valve) pays more per success than a busy one (scrub). Combos count against the same number. */
-const JOB_HITS = { scrub:24, valve:7, leak:22, pump:15, tank:6, sort:11, fan:18, crust:5, vent:8, cart:10, stack:13, pipes:2, maxfill:6, breath:4, photo:10, stackt:12, electro:14, othello:9, sokoban:6 };   // pump, stack, leak and fan tuned down and pipes up after playtest (12-22)
+const JOB_HITS = { scrub:24, valve:7, leak:22, pump:15, tank:6, sort:11, fan:18, crust:3, vent:1, cart:10, stack:13, pipes:2, maxfill:6, breath:6, photo:10, stackt:12, electro:14, othello:9, sokoban:6 };   // pump, stack, leak and fan tuned down and pipes up after playtest (12-22)
 const TIER_STEP = 1.4;
 const NEW_TIER = { maxfill:2, breath:3, photo:4, stackt:5, electro:6, othello:7, sokoban:8 };   // the 12-23 recipes sit in the middle of the pay scale, not past the end of it
 const tierOf = j => NEW_TIER[j.id] != null ? NEW_TIER[j.id] : Math.max(0, JOBS.indexOf(j));
@@ -6697,7 +6762,7 @@ if (document.addEventListener){ let lastEnd = 0;
 $('titleBtn') && $('titleBtn').addEventListener('click', () => { save(); try{ location.reload(); }catch(e){} });
 /* moving a save to another browser: everything (the game and the minigame records) as one line of text.
    CO2SAVE1: then base64 of {app, v, s, mg}. A save from any earlier version loads, and load() brings it up to date */
-const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 94;
+const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 96;
 function saveCode(){ save(); let mg = {}; try{ mg = JSON.parse(localStorage.getItem(KEY + '_mg') || '{}') || {}; }catch(e){}
   const json = JSON.stringify({ app:'co2', v:SAVE_V, s:S, mg }); return SAVE_TAG + btoa(unescape(encodeURIComponent(json))); }
 function readSaveCode(t){
