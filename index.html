@@ -117,7 +117,14 @@ button{font-family:inherit}
 .st-row .nm small{display:block;font-size:8.5px;letter-spacing:.06em;color:var(--ink-dim)}
 .st-row .pal-btn{flex:none;padding:5px 8px;font-size:11px}
 .st-row .pal-btn .ja{display:block;font-size:8.5px}
-.st-row.pick{border-color:var(--hi,#45d65a);border-style:solid}
+.st-row{cursor:pointer}
+.st-row.pick{border-color:#45d65a;border-style:solid;background:rgba(69,214,90,.08)}
+.st-chk{flex:none;width:16px;height:16px;border:1.5px solid currentColor;font-style:normal;font-size:12px;line-height:13px;text-align:center;color:#45d65a}
+.st-tabs{display:flex;gap:6px;margin-bottom:4px}
+.st-tabs .pal-btn{flex:1;padding:6px 6px;font-size:11px}
+.st-tabs .pal-btn.on{background:#45d65a;color:#14130f;border-color:#45d65a}
+.st-note{font-size:10px;color:#ff5a3a;min-height:14px;margin-top:6px}
+#stAct:disabled{opacity:.4}
 .bd-list{display:flex;flex-direction:column;gap:6px}
 .bd-row{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--orange);padding:8px 10px}
 .bd-row.lock{border-color:var(--ink-dim);border-style:dashed;color:var(--ink-dim)}
@@ -171,10 +178,11 @@ body.fr3 #roomBar .big-btn:active{transform:translate(3px,3px);box-shadow:1px 1p
 .save-msg{font-size:11px;margin-bottom:5px;line-height:1.4}
 .save-msg .ja{display:block;font-size:10px;opacity:.85}
 .save-msg.bad{color:#ff5a3a}
-.ztip{position:fixed;z-index:12;pointer-events:none;left:50%;transform:translateX(-50%);width:min(330px,84vw);background:rgba(20,19,15,.9);border:1px solid #45d65a;color:#e8e2d4;font-size:11px;line-height:1.45;padding:7px 10px;white-space:normal}
-.ztip b{display:block;color:#45d65a;font-size:12px;letter-spacing:.04em}
-.ztip .ja{display:block;font-size:10px;opacity:.85}
-.ztip .zn{display:block;margin-top:4px}
+.ztip{position:fixed;z-index:12;pointer-events:none;left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 32px));box-sizing:border-box;background:rgba(20,19,15,.9);border:1px solid #45d65a;color:#e8e2d4;font-size:11px;line-height:1.45;padding:7px 10px;white-space:normal}
+.ztip b{display:block;color:#45d65a;font-size:14px;letter-spacing:.04em;line-height:1.25}
+.ztip i{font-style:normal;margin-left:8px;font-size:9px;letter-spacing:.06em;opacity:.75}
+.ztip .ja{display:block;font-size:11px;opacity:.9;margin-top:2px}
+.ztip .zn{display:block;margin-top:5px;padding-top:5px;border-top:1px dotted rgba(69,214,90,.5);font-size:11px;line-height:1.55}
 .ztip .zh{display:block;margin-top:4px;font-size:9px;opacity:.6}
 .tip{position:fixed;z-index:12;pointer-events:none;background:var(--ink);color:var(--bg);font-size:11px;font-weight:700;padding:6px 9px;white-space:nowrap;transform:translate(-50%,-120%)}
 .tip .ja{display:block;font-size:10px;font-weight:500;opacity:.85}
@@ -759,7 +767,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="tapgo">TAP TO START / タップで開始</div>
   <div class="sndnote">SOUND ON<span class="ja">音が出ます。鳴らないときはマナーモードを確認</span></div>
   <div class="proto">PROTOTYPE — 試作版</div>
-  <div class="ver" id="verTag"><i></i>BUILD <b>v88</b><span class="ja">版</span></div>
+  <div class="ver" id="verTag"><i></i>BUILD <b>v90</b><span class="ja">版</span></div>
 </div>
 
 <!-- JOB BOARD -->
@@ -803,7 +811,8 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
     <h2 id="stTitle">STORAGE BOXES<span class="ja">段ボール</span></h2>
     <div class="bd-sub" id="stSub"></div>
     <div class="st-list" id="stList"></div>
-    <div class="row"><button class="big-btn ghost" id="stClose">CLOSE<span class="ja">閉じる</span></button></div>
+    <div class="st-note" id="stNote"></div>
+    <div class="row"><button class="big-btn" id="stAct" style="display:none">PACK<span class="ja">しまう</span></button><button class="big-btn ghost" id="stClose">CLOSE<span class="ja">閉じる</span></button></div>
   </div>
 </div>
 
@@ -2968,7 +2977,7 @@ function applyCam(){
   RC.K = RC.K0*Math.pow(ZOOM_MAX, k); RC.cx = RC.cx0; RC.cy = RC.cy0;   // zooming in log steps feels even
   if (k > 0){
     const q = camRoom(tc), px = RC.cx0 + q[0]/q[2]*RC.K, py = RC.cy0 - q[1]/q[2]*RC.K;
-    const mx = (RC.vx0 + RC.vx1)/2, my = (RC.vy0 + RC.vy1)/2 - 6;
+    const mx = (RC.vx0 + RC.vx1)/2, my = roomZ && roomZ.tipH ? (RC.vy0 + RC.vy1 - roomZ.tipH - 10)/2 : (RC.vy0 + RC.vy1)/2 - 6;   // with the note up, the thing sits in the clear part above it
     const cf = roomZ && roomZ.peak > 0 ? clamp(k/roomZ.peak, 0, 1) : k;   // a close-up on a thing ends with it in the middle
     RC.cx = RC.cx0 + (mx - px)*cf; RC.cy = RC.cy0 + (my - py)*cf;
   }
@@ -2991,10 +3000,13 @@ function zoomTo(o){
   if (zTipEl) zTipEl.remove();
   const def = o.def, note = ITEM_NOTE[def.id];
   zTipEl = document.createElement('div'); zTipEl.className = 'ztip';
-  zTipEl.innerHTML = '<b>' + esc(def.en.toUpperCase()) + '</b><span class="ja">' + esc(def.ja) + '</span>' + (def.by ? '<span class="ja">' + esc(def.by) + '</span>' : '')
-    + (note ? '<span class="zn">' + esc(note[0]) + '<span class="ja">' + esc(note[1]) + '</span></span>' : '') + '<span class="zh">TAP TO GO BACK / タップで戻る</span>';
+  const by = def.by ? String(def.by).replace(/\s*\([^)]*\)\s*$/, '') : '';   // the maker without the years
+  zTipEl.innerHTML = '<b>' + esc(def.en.toUpperCase()) + '</b><span class="ja">' + esc(def.ja) + (by ? '<i>' + esc(by) + '</i>' : '') + '</span>' + (note ? '<span class="zn">' + esc(note[1]) + '</span>' : '') + '<span class="zh">TAP TO GO BACK / タップで戻る</span>';   // the note in Japanese only
   zTipEl.style.top = Math.round((RC.vy1 || H*.6) - 8) + 'px'; zTipEl.style.transform = 'translate(-50%, -100%)';
   document.body.appendChild(zTipEl);
+  // fit the thing into the part of the picture the note leaves free
+  { const th = zTipEl.offsetHeight || 96, vh = Math.max(1, RC.vy1 - RC.vy0), avail = Math.max(70, vh - th - 14);
+    roomZ.tipH = th; roomZ.to = clamp(Math.log(Math.max(1.05, dist/(size*2.2)*avail/vh))/Math.log(ZOOM_MAX), .25, .92); }
 }
 function zoomOut(){ if (roomZ) roomZ.to = 0; if (zTipEl){ zTipEl.remove(); zTipEl = null; } }
 function tickRoomZoom(dt){
@@ -3009,7 +3021,8 @@ function tickRoomZoom(dt){
    the CRT look and the dials on top are drawn every frame as before. */
 let RCACHE = null, rcT = -9, rcKey = '', rcMs = 0;
 const ROOM_STEP = 1/12;   // on a phone that takes long over a full picture, the picture is redrawn less often (down to 4 a second)
-const roomStep = () => rcMs > 60 ? 1/4 : rcMs > 30 ? 1/6 : rcMs > 12 ? ROOM_STEP : 0;   // a quick phone draws every frame, as before v86
+let rcSlow = false;   // once a phone is found slow it stays in reuse mode until it is clearly quick again, so the picture does not switch back and forth
+const roomStep = () => { if (!rcSlow && rcMs > 16) rcSlow = true; else if (rcSlow && rcMs && rcMs < 9) rcSlow = false; return !rcSlow ? 0 : rcMs > 60 ? 1/4 : rcMs > 30 ? 1/6 : ROOM_STEP; };
 function renderRoom(time){
   sunTick(time);
   applyCam();
@@ -3049,7 +3062,7 @@ function renderRoom(time){
   const boxes = new Map();
   let patchDone = false;
   // the daylight drifts very slowly: the room picture may be redrawn only a few times a second, and a quicker wobble showed as flicker (v86, v87)
-  const flick = roomStep() === 0 ? .92 + .08*Math.sin(time*1.7) + .03*Math.sin(time*7.3) : .95 + .03*Math.sin(time*.5);   // drawn every frame: the light keeps its old shimmer
+  const flick = .95 + .03*Math.sin(time*.5);   // the daylight drifts very slowly, the same in every mode: a quicker wobble, or a switch between two, showed as flicker (v86 to v88)
   for (const it of list){
     if (it.L === 2 && !patchDone){
       patchDone = true;
@@ -6397,39 +6410,48 @@ cv.addEventListener('pointerdown', e => {
   }
 });
 /* the storage boxes: what is kept, and swapping a kept thing for one in the room */
-let stPick = -1;
 function stCat(def){ const c = def.ax ? CAT_NAME.design : CAT_NAME[def.cat]; return c ? c[0] + ' / ' + c[1] : String(def.cat || '').toUpperCase(); }
 function stRow(i, label, ja, fn){ const it = S.items[i], def = BYID[it.id], r = document.createElement('div'); r.className = 'st-row';
   const n = document.createElement('div'); n.className = 'nm'; n.textContent = def.en; const j = document.createElement('span'); j.className = 'ja'; j.textContent = def.ja; n.appendChild(j);
   const sm = document.createElement('small'); sm.textContent = stCat(def); n.appendChild(sm);
   const b = document.createElement('button'); b.className = 'pal-btn'; b.innerHTML = label + '<span class="ja">' + ja + '</span>'; b.addEventListener('click', e => { e.stopPropagation(); fn(); });
   r.appendChild(n); r.appendChild(b); return r; }
+let stTab = 'box', stSel = new Set();
 function stRender(){
-  const L = $('stList'); L.innerHTML = ''; const kept = boxedIdx(), shown = roomIdx();
-  if (stPick < 0){
-    $('stTitle').childNodes[0].textContent = 'STORAGE BOXES ';
-    $('stSub').textContent = shown.length + ' IN THE ROOM / 部屋に' + shown.length + '品　' + kept.length + ' IN BOXES / 箱に' + kept.length + '品（部屋は' + ROOM_CAP + '品まで）';
-    if (!kept.length){ const e = document.createElement('div'); e.className = 'res-empty'; e.textContent = 'The boxes are empty. / 箱は空です'; L.appendChild(e); }
-    kept.slice().reverse().forEach(i => L.appendChild(stRow(i, 'TAKE OUT', '部屋に出す', () => {
-      if (roomIdx().length < ROOM_CAP){ stSwap(i, -1); return; }
-      stPick = i; stRender(); beep(880, .04, 'triangle', .03); })));
-  } else {
-    const def = BYID[S.items[stPick].id];
-    $('stTitle').childNodes[0].textContent = 'SWAP ';
-    $('stSub').textContent = 'The room is full. Pick one to pack away for ' + def.en + ' / ' + def.ja + 'と入れ替えて、箱にしまう物を選ぶ';
-    const back = document.createElement('div'); back.className = 'st-row pick'; back.innerHTML = '<div class="nm">' + esc(def.en) + '<span class="ja">' + esc(def.ja) + '（箱から出す物）</span></div>';
-    const bb = document.createElement('button'); bb.className = 'pal-btn'; bb.innerHTML = 'BACK<span class="ja">戻る</span>'; bb.addEventListener('click', e => { e.stopPropagation(); stPick = -1; stRender(); }); back.appendChild(bb); L.appendChild(back);
-    shown.forEach(i => L.appendChild(stRow(i, 'PACK', 'しまう', () => stSwap(stPick, i))));
-  }
+  const L = $('stList'); L.innerHTML = ''; const kept = boxedIdx(), shown = roomIdx(), toBox = stTab === 'room';
+  $('stTitle').childNodes[0].textContent = 'STORAGE BOXES ';
+  $('stSub').textContent = shown.length + ' IN THE ROOM / 部屋に' + shown.length + '品　' + kept.length + ' IN BOXES / 箱に' + kept.length + '品（部屋は' + ROOM_CAP + '品まで）';
+  const tabs = document.createElement('div'); tabs.className = 'st-tabs';
+  [['box', 'IN BOXES', '箱の中', kept.length], ['room', 'IN THE ROOM', '部屋', shown.length]].forEach(([k, en, ja, n]) => {
+    const b = document.createElement('button'); b.className = 'pal-btn' + (stTab === k ? ' on' : ''); b.innerHTML = en + ' ' + n + '<span class="ja">' + ja + '</span>';
+    b.addEventListener('click', e => { e.stopPropagation(); if (stTab !== k){ stTab = k; stSel.clear(); stRender(); beep(880, .03, 'triangle', .025); } }); tabs.appendChild(b); });
+  L.appendChild(tabs);
+  const list = toBox ? shown : kept.slice().reverse();
+  if (!list.length){ const e = document.createElement('div'); e.className = 'res-empty'; e.textContent = toBox ? 'Nothing in the room. / 部屋に物はありません' : 'The boxes are empty. / 箱は空です'; L.appendChild(e); }
+  list.forEach(i => { const def = BYID[S.items[i].id], r = document.createElement('div'); r.className = 'st-row' + (stSel.has(i) ? ' pick' : '');
+    const box = document.createElement('i'); box.className = 'st-chk'; box.textContent = stSel.has(i) ? '■' : '';
+    const n = document.createElement('div'); n.className = 'nm'; n.textContent = def.en; const j = document.createElement('span'); j.className = 'ja'; j.textContent = def.ja; n.appendChild(j);
+    const sm = document.createElement('small'); sm.textContent = stCat(def); n.appendChild(sm);
+    r.appendChild(box); r.appendChild(n);
+    r.addEventListener('click', e => { e.stopPropagation(); stSel.has(i) ? stSel.delete(i) : stSel.add(i); stRender(); beep(stSel.has(i) ? 1320 : 990, .02, 'square', .02); });
+    L.appendChild(r); });
+  // the action for everything ticked
+  const n = stSel.size, room = ROOM_CAP - shown.length, over = !toBox && n > room;
+  const act = $('stAct'); act.style.display = n ? '' : 'none'; act.disabled = over;
+  act.innerHTML = toBox ? 'PACK ' + n + '<span class="ja">' + n + '品を箱にしまう</span>' : 'TAKE OUT ' + n + '<span class="ja">' + n + '品を部屋に出す</span>';
+  $('stNote').textContent = over ? 'The room holds ' + ROOM_CAP + '. Pack ' + (n - room) + ' first. / 部屋は' + ROOM_CAP + '品まで。先に' + (n - room) + '品しまってください' : '';
 }
-function stSwap(outI, inI){
-  const a = S.items[outI]; a.box = 0; a.pl = { cv: a.pl && a.pl.cv };
-  if (inI >= 0){ const b = S.items[inI]; b.box = 1; b.ord = 0; }
-  a.ord = Math.max(0, ...S.items.map(q => q.ord || 0)) + 1;   // the thing taken out keeps its place in the room
-  stPick = -1; save(); rebuildRoom(); roomDirty = true; stRender(); beep(1320, .05, 'square', .03); setTimeout(() => beep(1760, .05, 'square', .025), 60);
+function stApply(){
+  const ids = [...stSel]; if (!ids.length) return;
+  if (stTab === 'room'){ for (const i of ids){ S.items[i].box = 1; } }
+  else { if (roomIdx().length + ids.length > ROOM_CAP) return;
+    let ord = Math.max(0, ...S.items.map(q => q.ord || 0)); for (const i of ids){ const a = S.items[i]; a.box = 0; a.pl = { cv: a.pl && a.pl.cv }; a.ord = ++ord; } }
+  stSel.clear(); save(); rebuildRoom(); roomDirty = true; stRender(); beep(1320, .05, 'square', .03); setTimeout(() => beep(1760, .05, 'square', .025), 60);
 }
-function openStore(){ stPick = -1; stRender(); show('storeCard', true); beep(660, .05, 'triangle', .035); }
-$('stClose').addEventListener('click', () => { show('storeCard', false); stPick = -1; });
+function stSwap(outI, inI){ stTab = 'room'; stSel = new Set(inI >= 0 ? [inI] : []); if (inI >= 0) stApply(); stTab = 'box'; stSel = new Set([outI]); stApply(); }   // kept for the tests: one out, one in
+function openStore(){ stTab = boxedIdx().length ? 'box' : 'room'; stSel.clear(); stRender(); show('storeCard', true); beep(660, .05, 'triangle', .035); }
+$('stClose').addEventListener('click', () => { show('storeCard', false); stSel.clear(); });
+$('stAct').addEventListener('click', e => { e.stopPropagation(); stApply(); });
 const runBtn = $('runBtn');
 const setRun = on => { running = on && !!ware && ware.phase !== 'end'; runBtn.classList.toggle('held', running); };
 runBtn.addEventListener('pointerdown', e => { e.preventDefault(); setRun(true); try{ runBtn.setPointerCapture(e.pointerId); }catch(_){} });
@@ -6653,7 +6675,7 @@ if (document.addEventListener){ let lastEnd = 0;
 $('titleBtn') && $('titleBtn').addEventListener('click', () => { save(); try{ location.reload(); }catch(e){} });
 /* moving a save to another browser: everything (the game and the minigame records) as one line of text.
    CO2SAVE1: then base64 of {app, v, s, mg}. A save from any earlier version loads, and load() brings it up to date */
-const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 88;
+const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 90;
 function saveCode(){ save(); let mg = {}; try{ mg = JSON.parse(localStorage.getItem(KEY + '_mg') || '{}') || {}; }catch(e){}
   const json = JSON.stringify({ app:'co2', v:SAVE_V, s:S, mg }); return SAVE_TAG + btoa(unescape(encodeURIComponent(json))); }
 function readSaveCode(t){
@@ -7101,7 +7123,7 @@ function start(d){
 try{ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => CRISP.clear()); }catch(e){}
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data || null);
-if (window.__CO2_TEST) window.__CO2 = { capRoom, stSwap, openStore, boxedIdx, roomIdx, ROOM_CAP, showResult, drawSupply, saveCode, readSaveCode, zoomTo, tickRoomZoom, get roomObjs(){ return roomObjs; }, get roomZ(){ return roomZ; }, openMgPick, mgText, drawCounter, toggleItem, openInv, applyThemeO: () => applyTheme("O"), get MG(){ return MG; }, get roomBase(){ return roomBase; }, facesOf, col, lumRoom, newell, norm, applyTheme, setFrame, FV, get S(){ return S; }, shuffleRoom, opTest:{ dark(v){ roomDark = v; }, sayk(k){ opSay(k); }, tv(z, pw, i, pt, lt){ camZoom = z; tvPow = pw; newsIdx = i; tvPT = pt; tvLT = lt == null ? 1 : lt; }, fly(t){ flyerAnim = t == null ? null : {t}; }, say(k, age){ opMsg = { l:OP_LINES[k], t0:TNOW - (age || 0) }; } }, JOBS, ITEMS, genSeg, startShift, tickShift, finishShift, closeShift, enterWarehouse, tickWare, grab, endRun, showResult, closeResult, renderRoom, renderWare, renderGoal, GOAL, openGoal, tickGoal, openItemView, ivGo, goalCheck, IV, openBook, openDexView, thumbOf, CRANK, wevStart, get wev(){ return wev; }, rebuildRoom, drawGizmo, GZ, CAT_NAME, cam, get ware(){ return ware; }, get mode(){ return mode; }, set mode(v){ mode = v; }, get shift(){ return shift; }, setRun, frame };
+if (window.__CO2_TEST) window.__CO2 = { stApply, setSt: (t, sel) => { stTab = t; stSel = new Set(sel); }, capRoom, stSwap, openStore, boxedIdx, roomIdx, ROOM_CAP, showResult, drawSupply, saveCode, readSaveCode, zoomTo, tickRoomZoom, get roomObjs(){ return roomObjs; }, get roomZ(){ return roomZ; }, openMgPick, mgText, drawCounter, toggleItem, openInv, applyThemeO: () => applyTheme("O"), get MG(){ return MG; }, get roomBase(){ return roomBase; }, facesOf, col, lumRoom, newell, norm, applyTheme, setFrame, FV, get S(){ return S; }, shuffleRoom, opTest:{ dark(v){ roomDark = v; }, sayk(k){ opSay(k); }, tv(z, pw, i, pt, lt){ camZoom = z; tvPow = pw; newsIdx = i; tvPT = pt; tvLT = lt == null ? 1 : lt; }, fly(t){ flyerAnim = t == null ? null : {t}; }, say(k, age){ opMsg = { l:OP_LINES[k], t0:TNOW - (age || 0) }; } }, JOBS, ITEMS, genSeg, startShift, tickShift, finishShift, closeShift, enterWarehouse, tickWare, grab, endRun, showResult, closeResult, renderRoom, renderWare, renderGoal, GOAL, openGoal, tickGoal, openItemView, ivGo, goalCheck, IV, openBook, openDexView, thumbOf, CRANK, wevStart, get wev(){ return wev; }, rebuildRoom, drawGizmo, GZ, CAT_NAME, cam, get ware(){ return ware; }, get mode(){ return mode; }, set mode(v){ mode = v; }, get shift(){ return shift; }, setRun, frame };
 }
 </script>
 <div id="crt" aria-hidden="true"><div class="crt-roll"></div></div>
