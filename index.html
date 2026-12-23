@@ -171,7 +171,22 @@ body.fr3 #roomBar .big-btn:active{transform:translate(3px,3px);box-shadow:1px 1p
 .tut-hi{position:relative;z-index:5;animation:tutPulse 1.15s ease-in-out infinite}
 @keyframes tutPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.85),var(--glow);filter:brightness(1)}50%{box-shadow:0 0 0 9px rgba(255,255,255,0),var(--glow);filter:brightness(1.18)}}
 .o2-val.tut-hi{outline:2px solid #fff;outline-offset:3px}
+.big-btn:disabled.tut-hi{animation:none;box-shadow:none}
 .tut-dim{opacity:.32;transition:opacity .3s}
+/* the protagonist talking in the warehouse: same look as the lines in the room (yellow Japanese in brackets) */
+.wsay{position:fixed;left:16px;right:16px;bottom:150px;z-index:45;pointer-events:none;padding:7px 10px 8px;background:rgba(0,0,0,.72);border-left:3px solid #ffd84a;font-family:var(--mono);font-size:13px;letter-spacing:.06em;color:#ffe9a8;opacity:0;transition:opacity .25s}
+.wsay.on{opacity:1}
+.gsay{bottom:90px;transition:opacity .8s}
+.iv-bar{position:fixed;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));z-index:46;display:none;gap:6px;align-items:center;background:#14130f;border:1px solid #ebe3c8;padding:6px}
+.iv-bar.on{display:flex}
+.iv-bar button{flex:1;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.06em;color:#ebe3c8;background:transparent;border:1px solid #ebe3c8;padding:6px 4px;cursor:pointer}
+.iv-bar button.hot{background:#45d65a;border-color:#45d65a;color:#14130f}
+.iv-bar button .ja{display:block;font-family:"Space Grotesk",sans-serif;font-size:9px;font-weight:500;letter-spacing:0}
+.iv-n{flex:1.2;text-align:center;font-family:var(--mono);font-size:13px;color:#ebe3c8}
+.iv-n .ja{display:block;font-family:"Space Grotesk",sans-serif;font-size:9px;color:#45d65a}
+.goal-flash{position:fixed;inset:0;z-index:70;pointer-events:none;background:#fff3cf;animation:goalFlash 2.4s ease-out forwards}
+@keyframes goalFlash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.wsay .ja{display:block;margin-top:3px;font-family:"Space Grotesk",sans-serif;font-size:11px;font-weight:700;letter-spacing:0;color:#ffd84a}
 #tutTip{position:fixed;z-index:60;max-width:250px;padding:8px 11px 9px;background:#16110d;color:#fff;border:1.5px solid var(--orange);font-size:12px;font-weight:700;letter-spacing:.05em;line-height:1.3;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s}
 #tutTip.on{opacity:1;transform:none}
 #tutTip .ja{display:block;font-size:10.5px;font-weight:500;letter-spacing:0;margin-top:3px;opacity:.9}
@@ -223,6 +238,8 @@ body.fr3 #roomBar .big-btn:active{transform:translate(3px,3px);box-shadow:1px 1p
 @keyframes lgCol{to{color:var(--bg)}}
 #title .tagline,#title .howto,#title .outside,#title .tapgo,#title .op-pick{opacity:0;animation:tiIn .6s 2.5s forwards}
 #title .tapgo{animation:tiIn .6s 2.8s forwards,blink 1.3s 3.4s ease-in-out infinite}
+#title .sndnote{margin-top:8px;font-size:9px;letter-spacing:.12em;color:var(--ink-dim);opacity:0;animation:tiIn .6s 2.9s forwards}
+#title .sndnote .ja{display:block;margin-top:3px;font-size:9px;letter-spacing:.02em}
 @keyframes tiIn{to{opacity:1}}
 .outside{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-top:16px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink-dim)}
 .outside .dot{width:6px;height:6px;background:#ff3b30;border-radius:50%;align-self:center;animation:blink 1s steps(2) infinite}
@@ -291,17 +308,17 @@ body.fr3 #roomBar .big-btn:active{transform:translate(3px,3px);box-shadow:1px 1p
 .cue .cnt{font-size:56px;font-weight:700;color:var(--orange);margin-top:18px;min-height:60px;line-height:1}
 .judge{position:absolute;z-index:5;pointer-events:none;white-space:nowrap;font-weight:700;font-size:13px;color:var(--orange);transform:translate(-50%,-50%);animation:floatUp .8s ease-out forwards}
 .judge.miss{color:var(--ink)}
-.slip{position:absolute;inset:0;z-index:7;background:var(--orange);color:var(--bg);display:flex;flex-direction:column;padding:22px 20px 18px;overflow-y:auto;touch-action:pan-y}
+.slip{position:absolute;inset:0;z-index:7;background:var(--orange);color:var(--bg);display:flex;flex-direction:column;padding:14px 16px 12px;overflow-y:auto;touch-action:pan-y}
 .slip-head{text-align:center;font-weight:700;letter-spacing:.08em}
-.slip-head .ja{display:block;font-size:10.5px;opacity:.85;font-weight:500}
-.slip-head .stamp{display:inline-block;margin-top:8px;border:1.5px solid var(--bg);padding:2px 9px;font-size:10px;letter-spacing:.14em}
-.slip-lines{margin-top:12px;font-size:12.5px;font-weight:700}
-.slip-line{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dotted rgba(22,17,13,.45)}
-.slip-line .ja{display:block;font-size:10px;font-weight:400;opacity:.85}
-.slip-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding-top:10px;border-top:2px dashed rgba(22,17,13,.55);font-weight:700}
-.slip-total .amt{font-family:var(--mono);font-size:32px;font-weight:400}
-.slip .row{display:flex;gap:8px;margin-top:auto;padding-top:16px}
-.slip .big-btn{min-height:54px;font-size:13px;background:var(--bg);color:var(--orange)}
+.slip-head .ja{display:inline;margin-left:6px;font-size:10px;opacity:.85;font-weight:500}
+.slip-head .stamp{display:table;margin:5px auto 0;border:1.5px solid var(--bg);padding:1px 8px;font-size:10px;letter-spacing:.14em}
+.slip-lines{margin-top:6px;font-size:12px;font-weight:700}
+.slip-line{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0;border-bottom:1px dotted rgba(22,17,13,.45)}
+.slip-line .ja{display:inline;margin-left:6px;font-size:10px;font-weight:400;opacity:.85}
+.slip-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;padding-top:6px;border-top:2px dashed rgba(22,17,13,.55);font-weight:700}
+.slip-total .amt{font-family:var(--mono);font-size:28px;font-weight:400}
+.slip .row{display:flex;gap:8px;margin-top:auto;padding-top:10px}
+.slip .big-btn{min-height:48px;font-size:13px;background:var(--bg);color:var(--orange)}
 .slip .big-btn.ghost{background:transparent;color:var(--bg);border-color:var(--bg)}
 
 /* job: scrub */
@@ -563,6 +580,8 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
     </div>
   </div>
 </div>
+<div class="wsay" id="wSay"></div>
+<div class="wsay gsay" id="gSay"></div>
 <div class="whint hidden" id="wHint"><span class="in">Tap things on the shelves to grab them<span class="ja">棚の物をタップで拾う</span></span></div>
 <div class="bar hidden" id="wareBar">
   <div class="bar-in">
@@ -580,6 +599,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="howto" id="titleNote"></div>
   <div class="outside" id="outside"><i class="dot"></i><span class="k">OUTSIDE CO2</span><span class="v num" id="outsideVal">41,206.38</span><span class="u">PPM</span><span class="no">NO ENTRY<span class="ja">外出不可</span></span></div>
   <div class="tapgo">TAP TO START / タップで開始</div>
+  <div class="sndnote">SOUND ON<span class="ja">音が出ます。鳴らないときはマナーモードを確認</span></div>
   <div class="proto">PROTOTYPE — 試作版</div>
 </div>
 
@@ -665,7 +685,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
 <!-- CLEAR -->
 <div class="ov" id="clear">
   <div class="card solid">
-    <h2>THE GIANT HOUSEPLANT<span class="ja">巨大な観葉植物を持ち帰った（仮のクリア）</span></h2>
+    <h2>THE GARDEN HALL<span class="ja">植物の部屋にたどり着いた（仮のクリア）</span></h2>
     <p id="clearStats"></p>
     <p style="opacity:.85">The story is not written yet. You can keep playing.<br>ストーリーはまだありません。このまま続けて遊べます。</p>
     <div class="row"><button class="big-btn" id="clearOk">KEEP GOING<span class="ja">続ける</span></button></div>
@@ -910,7 +930,132 @@ ITEMS.push({id:'giantplant', en:'The giant houseplant', ja:'巨大な観葉植�
   for (let i=0;i<14;i++){ const a = i/14*Math.PI*2 + (i%2)*.3, r = .35 + (i%3)*.22, y = 1.1 + (i%4)*.32, x = Math.cos(a)*r, z = Math.sin(a)*r;
     f.push(...tf(B(-.09,-.36,-.02,.09,.36,.02,'v'), p => { const c = Math.cos(a), sn = Math.sin(a), tilt = .7; const yy = p[1]*Math.cos(tilt), out = p[1]*Math.sin(tilt) + .25; return [x + c*out + -sn*p[0], y + yy, z + sn*out + c*p[0]]; })); }
   f.push(...Ba(0,2.05,0,.42,'v',8,5)); return f; }});
-const GIANT_K = 97;   // about 235 m in: 90 s of walking at the steady pace (it can be picked from 8 m, about 87 s in)
+/* ---------- finds by real artists and designers: things around their work (a ticket, a catalogue, a lamp in that manner), never the work itself ---------- */
+ITEMS.push(
+  // Nam June Paik
+  {id:'ax_paik_ticket', ax:1, en:'Paik show ticket', ja:'パイク展の半券', cat:'junk', h:.04, by:'ARTIST: NAM JUNE PAIK (1932–2006)', b:()=>Z(
+    B(-.17,0,-.08,.17,.012,.08,'p'), B(-.17,.012,-.08,-.07,.016,.08,'k'), B(-.03,.012,-.05,.13,.015,-.03,'b'), B(-.03,.012,-.01,.1,.015,.01,'k'), B(-.03,.012,.03,.08,.015,.05,'k'), B(-.15,.016,-.06,-.09,.019,.06,'yl'))},
+  {id:'ax_paik_tv', ax:1, en:'Old TV and a magnet', ja:'古いテレビと磁石', cat:'furniture', h:.56, by:'ARTIST: NAM JUNE PAIK (1932–2006)', b:()=>{
+    const f = [Br(-.32,0,-.24,.32,.5,.22,'f',.02), B(-.27,.07,.22,.17,.43,.235,'k')];
+    for (let i=0;i<5;i++){ const y = .12 + i*.065, x0 = -.22 + Math.sin(i*1.7)*.05; f.push(B0(x0, y, .235, x0 + .3 - (i % 2)*.08, y + .018, .24, i % 2 ? 'tq' : 'pk')); }
+    f.push(disc(.24,.34,.22,.035,.02,8,'k'), disc(.24,.22,.22,.035,.02,8,'k'), B(.2,.08,.22,.28,.14,.23,'g'));
+    f.push(B(-.06,.5,-.02,-.04,.56,0,'k'), B(.04,.5,-.02,.06,.56,0,'k'));
+    f.push(B(.38,0,.0,.44,.2,.06,'rd'), B(.54,0,.0,.6,.2,.06,'rd'), B(.38,0,.0,.6,.06,.06,'rd'), B(.38,.2,0,.44,.24,.06,'g'), B(.54,.2,0,.6,.24,.06,'g'));
+    return Z(...f); }},
+  {id:'ax_buddha', ax:1, en:'Small Buddha statue', ja:'小さな仏像', cat:'junk', h:.46, by:'ARTIST: NAM JUNE PAIK (1932–2006)', b:()=>Z(
+    P(0,0,.17,.17,0,.04,10,'f'), P(0,0,.16,.15,.04,.08,10,'y'), tf(Ba(0,0,0,.14,'y',10,6), p => [p[0]*1.1, Math.max(0, p[1])*.7 + .08, p[2]*.9]),
+    Ba(0,.2,0,.09,'y',9,6,1.1), Ba(0,.33,0,.065,'y',9,6), Ba(0,.405,0,.03,'y',6,4), B(-.06,.13,.07,.06,.15,.11,'y'))},
+  // Jeff Koons
+  {id:'ax_koons_cat', ax:1, en:'Koons catalogue', ja:'クーンズの図録', cat:'book', h:.32, by:'ARTIST: JEFF KOONS (1955– )', b:()=>Z(
+    B(-.035,0,-.12,.035,.32,.12,'pk'), B(-.03,.008,-.126,.03,.312,.1,'p'), B(-.036,.22,-.06,.036,.26,.06,'k'), B(-.036,.05,-.04,.036,.07,.04,'w'))},
+  {id:'ax_koons_ticket', ax:1, en:'Koons show ticket', ja:'クーンズ展の半券', cat:'junk', h:.04, by:'ARTIST: JEFF KOONS (1955– )', b:()=>Z(
+    B(-.17,0,-.08,.17,.012,.08,'w'), B(.07,.012,-.08,.17,.016,.08,'pk'), B(-.14,.012,-.05,.03,.015,-.03,'k'), B(-.14,.012,-.01,0,.015,.01,'k'), B(-.14,.012,.03,-.04,.015,.05,'pk'))},
+  // Frank Lloyd Wright
+  {id:'ax_fw_card', ax:1, en:'Fallingwater postcard', ja:'落水荘の絵はがき', cat:'junk', h:.23, by:'DESIGN: FRANK LLOYD WRIGHT (1867–1959)', b:()=>Z(
+    B(-.16,0,-.04,.16,.02,.05,'k'), B(-.15,.02,0,.15,.23,.012,'w'),
+    B(-.13,.035,.012,.13,.085,.016,'b'), B(-.13,.085,.012,.13,.2,.016,'v'), B(-.09,.1,.016,.1,.115,.02,'p'), B(-.05,.125,.016,.12,.14,.02,'p'), B(-.07,.15,.016,.03,.165,.02,'p'), B(-.02,.115,.016,.0,.18,.02,'f'))},
+  {id:'ax_wr_lamp', ax:1, en:'Wright-style lamp', ja:'ライト風のランプ', cat:'furniture', h:.62, by:'STYLE: FRANK LLOYD WRIGHT (1867–1959)', b:()=>{
+    const f = [Br(-.12,0,-.12,.12,.04,.12,'f',.01), B(-.025,.04,-.025,.025,.42,.025,'f'), P(0,0,.27,.27,.56,.6,4,'f',Math.PI/4), P(0,0,.27,.14,.6,.64,4,'f',Math.PI/4)];
+    for (const [x0,z0,x1,z1] of [[-.18,.18,.18,.19],[-.18,-.19,.18,-.18],[.18,-.18,.19,.18],[-.19,-.18,-.18,.18]]){
+      f.push(B(x0,.42,z0,x1,.56,z1,'yl'));
+      const vert = Math.abs(x1 - x0) < .05; for (const k of [-.06, .06]) f.push(vert ? B(x0 - .003,.42,k - .008,x1 + .003,.56,k + .008,'f') : B(k - .008,.42,z0 - .003,k + .008,.56,z1 + .003,'f'));
+      f.push(vert ? B(x0 - .003,.485,z0,x1 + .003,.5,z1,'rd') : B(x0,.485,z0 - .003,x1,.5,z1 + .003,'rd')); }
+    f.push(B(-.18,.405,-.18,.18,.42,.18,'f'));
+    return Z(...f); }},
+  {id:'ax_wr_chair', ax:1, en:'Wright-style oak chair', ja:'ライト風のオークの椅子', cat:'furniture', h:1.32, by:'STYLE: FRANK LLOYD WRIGHT (1867–1959)', b:()=>{
+    const f = [Br(-.22,.42,-.22,.22,.47,.22,'fw',.01), legs(.19,.42,.025,'f'), Br(-.2,.47,-.2,.2,.5,.2,'v',.02),
+      B(-.22,.47,-.24,-.17,1.32,-.19,'f'), B(.17,.47,-.24,.22,1.32,-.19,'f'), B(-.22,1.24,-.24,.22,1.32,-.19,'f'), B(-.22,.5,-.24,.22,.55,-.19,'f')];
+    for (let x=-.12;x<=.121;x+=.06) f.push(B(x - .014,.55,-.23,x + .014,1.24,-.2,'f'));
+    return Z(...f); }},
+  // Le Corbusier, Pierre Jeanneret, Charlotte Perriand
+  {id:'ax_lounger', ax:1, en:'1928-style lounger', ja:'シェーズロング風の寝椅子', cat:'furniture', h:.72, by:'STYLE: LE CORBUSIER, P. JEANNERET, C. PERRIAND (1928)', b:()=>{
+    const f = [B(-.3,0,-.34,-.24,.26,-.3,'k'), B(.24,0,-.34,.3,.26,-.3,'k'), B(-.3,0,.3,-.24,.26,.34,'k'), B(.24,0,.3,.3,.26,.34,'k'), B(-.3,0,-.34,.3,.04,.34,'k')];
+    const prof = [[-.62,.58],[-.45,.46],[-.25,.36],[-.02,.32],[.2,.34],[.4,.42],[.58,.52],[.7,.5]];
+    for (let i=0;i<prof.length-1;i++){ const [z0,y0] = prof[i], [z1,y1] = prof[i+1];
+      f.push({c:'k', p:[[-.27,y0+.02,z0],[.27,y0+.02,z0],[.27,y1+.02,z1],[-.27,y1+.02,z1]]}, {c:'k', p:[[-.27,y1+.02,z1],[.27,y1+.02,z1],[.27,y0+.02,z0],[-.27,y0+.02,z0]]});
+      f.push(...tf(cylX(-.29,.29,y0,z0,.018,6,'g'), p => p)); }
+    for (let i=0;i<prof.length-1;i++){ const [z0,y0] = prof[i], [z1,y1] = prof[i+1]; const q = [[-.24,y0+.05,z0],[.24,y0+.05,z0],[.24,y1+.05,z1],[-.24,y1+.05,z1]]; f.push({c:'w', p:q.slice().reverse()}); }
+    f.push(tf(cylX(-.22,.22,0,0,.07,10,'w'), p => [p[0], p[1] + .6, p[2] - .55]));
+    return Z(...f); }},
+  {id:'ax_corbu_book', ax:1, en:'Le Corbusier book', ja:'コルビュジエの作品集', cat:'book', h:.3, by:'DESIGN: LE CORBUSIER (1887–1965)', b:()=>Z(
+    B(-.04,0,-.11,.04,.3,.11,'k'), B(-.035,.008,-.116,.035,.292,.09,'p'), B(-.041,.2,-.08,.041,.215,.08,'w'), B(-.041,.06,-.03,.041,.09,.03,'rd'))},
+  // Piet Mondrian
+  {id:'ax_mon_rug', ax:1, en:'Primary colour rug', ja:'三原色のラグ', cat:'furniture', h:.03, by:'STYLE: PIET MONDRIAN (1872–1944)', b:()=>{
+    const f = [B(-.62,0,-.46,.62,.012,.46,'w')];
+    for (const [x0,z0,x1,z1,c] of [[-.6,-.44,-.1,.06,'rd'],[.3,.18,.6,.44,'b'],[-.6,.32,-.32,.44,'yl'],[.44,-.44,.6,-.22,'yl']]) f.push(B0(x0,.012,z0,x1,.016,z1,c));
+    for (const x of [-.1,.3,.44]) f.push(B0(x - .02,.012,-.46,x + .02,.02,.46,'k'));
+    for (const z of [.06,.18,-.22,.32]) f.push(B0(-.62,.012,z - .02,.62,.02,z + .02,'k'));
+    return Z(...f); }},
+  {id:'ax_boogie', ax:1, en:'Boogie-woogie record', ja:'ブギウギのレコード', cat:'junk', h:.33, by:'ARTIST: PIET MONDRIAN (1872–1944)', b:()=>{
+    const f = [B(-.16,0,-.04,.16,.02,.05,'k'), B(-.16,.02,0,.16,.33,.012,'yl'), disc(.07,.2,-.006,.12,.006,14,'k'), disc(.07,.2,-.01,.04,.006,10,'rd')];
+    const pal = ['rd','b','g','k'];
+    for (let i=0;i<9;i++){ const x = -.14 + (i % 3)*.06, y = .06 + Math.floor(i/3)*.08; f.push(B0(x, y, .012, x + .045, y + .045, .018, pal[(i*7) % 4])); }
+    return Z(...f); }},
+  // László Moholy-Nagy
+  {id:'ax_bauhaus_nb', ax:1, en:'Bauhaus notebook', ja:'バウハウスのノート', cat:'book', h:.26, by:'ARTIST: LÁSZLÓ MOHOLY-NAGY (1895–1946)', b:()=>Z(
+    B(-.03,0,-.1,.03,.26,.1,'rd'), B(-.025,.008,-.106,.025,.252,.08,'p'), B(-.031,.16,-.07,.031,.18,.07,'k'), B(-.031,.06,-.07,.031,.07,-.02,'k'), B(-.031,.06,.0,.031,.07,.07,'yl'))},
+  {id:'ax_light_toy', ax:1, en:'Spinning light toy', ja:'回る光のおもちゃ', cat:'furniture', h:.62, by:'ARTIST: LÁSZLÓ MOHOLY-NAGY (1895–1946)', b:()=>Z(
+    Br(-.16,0,-.16,.16,.08,.16,'k',.012), P(0,0,.018,.018,.08,.56,8,'g'), disc(0,.3,0,.16,.008,14,'w'), tf(disc(0,0,0,.12,.008,12,'tq'), p => [p[0], p[2] + .45, -p[1]]),
+    B(-.14,.38,-.012,.14,.4,.012,'g'), Ba(0,.58,0,.05,'wtl',10,6), B(.06,.18,-.05,.16,.2,.05,'yl'))},
+  // Man Ray
+  {id:'ax_iron', ax:1, en:'Old iron', ja:'古いアイロン', cat:'junk', h:.18, by:'ARTIST: MAN RAY (1890–1976)', b:()=>Z(
+    Br(-.18,0,-.1,.06,.055,.1,'k',.01), tf(B(-.1,0,-.1,.1,.055,.1,'k'), p => { const r = rotY(.785)(p); return [r[0]*.9 + .06, r[1], r[2]*.72]; }),
+    B(-.15,.055,-.02,-.11,.15,.02,'k'), B(.03,.055,-.02,.07,.15,.02,'k'), Br(-.16,.14,-.025,.08,.18,.025,'f',.01))},
+  {id:'ax_photo_paper', ax:1, en:'Photo paper box', ja:'印画紙の箱', cat:'junk', h:.11, by:'ARTIST: MAN RAY (1890–1976)', b:()=>Z(
+    B(-.2,0,-.15,.2,.07,.15,'yl'), B(-.205,.06,-.155,.205,.095,.155,'k'), B(-.12,.095,-.08,.12,.1,.2,'p'), B(-.16,.02,.15,.0,.05,.155,'rd'))},
+  // Memphis (Ettore Sottsass and others)
+  {id:'ax_mem_shelf', ax:1, en:'Memphis-style cabinet', ja:'メンフィス風の棚', cat:'furniture', h:.82, by:'STYLE: MEMPHIS, MILAN (1980–1988)', b:()=>{
+    const f = [Br(-.5,.12,-.22,.5,.62,.22,'w',.012), Br(-.55,.62,-.25,.55,.68,.25,'pk',.01)];
+    for (let i=0;i<14;i++){ const x = -.44 + (i*.137) % .88, y = .17 + ((i*.29) % .4); f.push(B0(x, y, .22, x + .04, y + .025, .225, 'k')); f.push(B0(x + .03, y + .06, .22, x + .05, y + .1, .225, 'k')); }
+    for (const x of [-.4, .4]) for (const z of [-.14, .14]) f.push(P(x, z, .06, .06, 0, .12, 10, 'yl'));
+    f.push(B(-.02,.25,.225,.02,.5,.235,'b'), tf(Ba(0,0,0,.14,'tq',12,4), p => [p[0] + .3, Math.max(0, p[1]) + .68, p[2]*.3]));
+    return Z(...f); }},
+  {id:'ax_mem_board', ax:1, en:'Squiggle laminate board', ja:'くねくね柄の化粧板', cat:'art', wall:1, h:.62, by:'STYLE: MEMPHIS, MILAN (1980–1988)', b:()=>{
+    const f = [B(-.4,-.3,0,.4,.3,.03,'pk')];
+    for (let r=0;r<5;r++) for (let i=0;i<9;i++){ const x = -.36 + i*.085, y = -.24 + r*.12 + (i % 2)*.03; f.push(B0(x, y, .03, x + .07, y + .018, .036, 'k')); }
+    for (let i=0;i<10;i++){ const x = -.34 + (i*.173) % .68, y = -.26 + (i*.311) % .52; f.push(B0(x, y, .03, x + .03, y + .03, .038, i % 2 ? 'yl' : 'tq')); }
+    return Z(...f); }},
+  {id:'ax_mem_flyer', ax:1, en:'Memphis showroom flyer', ja:'メンフィスのショールームのチラシ', cat:'art', wall:1, h:.56, by:'DESIGN: MEMPHIS, MILAN (1980–1988)', b:()=>Z(
+    B(-.2,-.28,0,.2,.28,.012,'w'), B(-.16,.1,.012,.04,.22,.018,'rd'), tf(disc(0,0,0,.07,.006,12,'b'), p => [p[0] + .1, p[1] + .06, p[2] + .016]),
+    B(-.16,-.06,.012,.16,-.03,.016,'k'), B(-.16,-.12,.012,.08,-.1,.016,'k'), B(-.16,-.18,.012,.12,-.16,.016,'k'), B(.06,-.24,.012,.16,-.2,.016,'yl'))},
+  // Alberto Giacometti
+  {id:'ax_gia_poster', ax:1, en:'Giacometti show poster', ja:'ジャコメッティ展のポスター', cat:'art', wall:1, h:.84, by:'ARTIST: ALBERTO GIACOMETTI (1901–1966)', b:()=>Z(
+    B(-.3,-.42,0,.3,.42,.02,'w'), B(-.25,.26,.02,.25,.34,.026,'k'), B(-.25,.17,.02,.1,.21,.026,'k'), B(-.25,-.3,.02,-.05,-.27,.026,'k'), B(-.25,-.36,.02,.15,-.34,.026,'g'), B(.18,-.36,.02,.25,-.27,.026,'f'))},
+  {id:'ax_gia_cat', ax:1, en:'Giacometti catalogue', ja:'ジャコメッティの図録', cat:'book', h:.31, by:'ARTIST: ALBERTO GIACOMETTI (1901–1966)', b:()=>Z(
+    B(-.035,0,-.115,.035,.31,.115,'w'), B(-.03,.008,-.121,.03,.302,.095,'p'), B(-.036,.22,-.08,.036,.25,.08,'k'), B(-.036,.04,-.02,.036,.06,.02,'f'))},
+  // a balloon dog from the party aisle (no artist)
+  {id:'balloondog', en:'Balloon dog', ja:'バルーンドッグ', cat:'junk', h:.5, b:()=>{
+    const c = 'tq', seg = (x0,y0,z0,x1,y1,z1,r) => { const d = [x1-x0,y1-y0,z1-z0], L = Math.hypot(...d); return tf(Ba(0,0,0,r,c,8,6,L/(2*r)), p => { const u = norm(d), yy = p[1]; const a = Math.abs(u[1]) > .99 ? [1,0,0] : norm(cross(u,[0,1,0])), b2 = cross(a,u); return [ (x0+x1)/2 + a[0]*p[0] + u[0]*yy + b2[0]*p[2], (y0+y1)/2 + a[1]*p[0] + u[1]*yy + b2[1]*p[2], (z0+z1)/2 + a[2]*p[0] + u[2]*yy + b2[2]*p[2] ]; }); };
+    return Z(seg(-.14,.24,0,.12,.25,0,.06), seg(-.12,0,-.06,-.12,.22,-.06,.045), seg(-.12,0,.06,-.12,.22,.06,.045), seg(.1,0,-.06,.1,.22,-.06,.045), seg(.1,0,.06,.1,.22,.06,.045),
+      seg(.13,.27,0,.2,.4,0,.05), seg(.2,.42,0,.33,.4,0,.045), seg(.19,.44,-.04,.17,.52,-.06,.03), seg(.19,.44,.04,.17,.52,.06,.03), seg(-.16,.27,0,-.22,.36,0,.03),
+      B(-.02,.26,.05,.0,.3,.052,'k'), B(-.06,.14,.05,.04,.2,.055,'w'), B(-.06,.2,.05,.04,.205,.056,'k')); }}
+);
+Object.assign(ITEM_NOTE, {
+  ax_paik_ticket:['A torn ticket from a Nam June Paik show. He made art out of televisions.', 'ナムジュン・パイク展の半券。テレビを作品にした作家'],
+  ax_paik_tv:['An old TV and a magnet. In 1965 Paik bent a TV picture with a magnet.', '古いテレビと磁石。1965年、パイクは磁石でテレビの映像をゆがめた'],
+  ax_buddha:["A small Buddha. In Paik's TV Buddha (1974), one watches itself on TV.", '小さな仏像。パイクの《TVブッダ》（1974年）では、仏像が自分の映るテレビを見つめる'],
+  ax_koons_cat:['A Jeff Koons catalogue. Only words on the cover.', 'ジェフ・クーンズの図録。表紙は文字だけ'],
+  ax_koons_ticket:['A ticket from a Jeff Koons show. His Rabbit is from 1986.', 'ジェフ・クーンズ展の半券。《ラビット》は1986年の作品'],
+  ax_fw_card:['Fallingwater: a weekend house over a waterfall, finished in 1937.', '落水荘の絵はがき。滝の上の週末の家で、1937年に完成'],
+  ax_wr_lamp:['Wood and coloured glass, after Frank Lloyd Wright.', 'フランク・ロイド・ライト風の、木と色ガラスのランプ'],
+  ax_wr_chair:['A tall-backed oak chair, after Frank Lloyd Wright.', 'フランク・ロイド・ライト風の、背の高いオークの椅子'],
+  ax_lounger:['After the lounger Le Corbusier, Jeanneret and Perriand drew in 1928.', '1928年にル・コルビュジエ、ジャンヌレ、ペリアンがデザインした寝椅子の風'],
+  ax_corbu_book:["Le Corbusier's work. He was born Charles-Édouard Jeanneret.", 'ル・コルビュジエの作品集。本名はシャルル＝エドゥアール・ジャンヌレ'],
+  ax_mon_rug:['Red, blue, yellow and black lines, after Mondrian.', '赤・青・黄と黒い線のラグ。モンドリアン風'],
+  ax_boogie:['Mondrian painted Broadway Boogie Woogie in New York, 1942–43.', 'ブギウギのレコード。モンドリアンは1942〜43年に《ブロードウェイ・ブギウギ》を描いた'],
+  ax_bauhaus_nb:['Moholy-Nagy taught at the Bauhaus from 1923 to 1928.', 'バウハウスのノート。モホイ＝ナジは1923〜28年にここで教えた'],
+  ax_light_toy:['It spins and throws light. Moholy-Nagy finished his light machine in 1930.', '回って光を散らすおもちゃ。モホイ＝ナジは1930年に光の装置を完成させた'],
+  ax_iron:['In 1921 Man Ray put tacks on an iron and called it Gift.', '古いアイロン。1921年、マン・レイはアイロンに鋲を並べて《贈り物》とした'],
+  ax_photo_paper:['Man Ray made pictures on this without a camera.', '印画紙の箱。マン・レイはカメラを使わずにこれで写真を作った'],
+  ax_mem_shelf:['A loud cabinet after Memphis, the group that began in Milan in 1980.', '1980年にミラノで始まったメンフィス風の、にぎやかな棚'],
+  ax_mem_board:['A laminate board with a squiggle print, after Memphis.', 'くねくね柄の化粧板。メンフィス風'],
+  ax_mem_flyer:['Memphis first showed in Milan on 18 September 1981.', 'ショールームのチラシ。メンフィスの初展示は1981年9月18日、ミラノ'],
+  ax_gia_poster:['A Giacometti show poster. Only words.', 'ジャコメッティ展のポスター。文字だけ'],
+  ax_gia_cat:['Walking Man II is from 1960, in bronze.', 'ジャコメッティの図録。《歩く男 II》は1960年のブロンズ'],
+  balloondog:['A party balloon twisted into a dog. The price tag is still on.', 'パーティー用の風船をひねった犬。値札がついたまま']
+});
+const AX_IDS = ITEMS.filter(it => it.ax).map(it => it.id);
+const GIANT_K = 96;   // the door at the end of the aisles: about 230 m in; it can be pushed from about 89 s of walking
 ITEMS.push({id:'ticket', en:'Shuffle ticket', ja:'模様替えチケット', cat:'ticket', h:.2, fx:['Use it to move everything in your room','部屋の物を全部入れ替えられる'],
   b:()=>Z(B(-.22,0,-.02,.22,.2,.02,'y'),B(-.2,.02,.02,.2,.18,.025,'o'),B(-.14,.07,.025,.14,.13,.03,'w'))});
 /* things that move a little on their own: live(t) gives the moving parts, in the item's own space */
@@ -1419,7 +1564,7 @@ function catWeights(d){
   const ramp = (from, per, cap) => d > from ? Math.min(cap, (d - from)*per) : 0;
   return { junk:1, book:.08 + ramp(0,.01,.2), plant:ramp(12,.0015,.015), furniture:ramp(5,.03,.26), art:ramp(6,.02,.16), clothes:ramp(6,.015,.1), shelf:ramp(7,.015,.12), hang:ramp(9,.015,.12) };
 }
-const CAT_LIST = {}; for (const it of ITEMS){ (CAT_LIST[it.cat] = CAT_LIST[it.cat] || []).push(it.id); }
+const CAT_LIST = {}; for (const it of ITEMS){ if (it.ax) continue; (CAT_LIST[it.cat] = CAT_LIST[it.cat] || []).push(it.id); }   // the artists' finds come only from their own rare roll
 
 /* ---------- jobs (add a new one by adding an entry here) ---------- */
 const JOBS = [];
@@ -1457,7 +1602,7 @@ const GREY = [];
 const MAT_IX = { w:1, g:2, o:3, k:4, e:5, d:6, f:7, p:8, c:9, v:10, b:11, y:12 };
 /* red = brightness, green = which material (so the multi-colour mode knows what colour to dot with) */
 /* every material has a natural colour; a face is that colour times its light */
-const MATRGB = { w:[226,222,212], g:[138,142,148], o:[232,104,44], k:[52,52,58], e:[255,244,214], d:[226,218,204], f:[146,98,62], p:[240,236,226], c:[176,52,46], v:[88,150,70], b:[70,118,180], y:[228,178,56], ce:[214,210,200], pv:[62,196,104], cn:[120,118,114], cw:[150,148,142], cwb:[150,148,142], bl:[122,122,122], wsg:[214,224,210], wtl:[208,222,232], wwd:[222,208,186], wdm:[238,218,214], fck:[214,214,210], yl:[250,212,20], tq:[46,190,184], rd:[226,52,48], pk:[242,124,162], fcp:[214,204,186], ftt:[206,206,176], fw:[222,210,190], wpl:[238,236,230], fpq:[204,176,140], wnv:[204,208,218], wgr:[220,230,222], wbr:[236,230,218], nr:[255,72,60], nc:[90,236,230], ny:[255,214,90], np:[255,120,190] };
+const MATRGB = { w:[226,222,212], g:[138,142,148], o:[232,104,44], k:[52,52,58], e:[255,244,214], d:[226,218,204], f:[146,98,62], p:[240,236,226], c:[176,52,46], v:[88,150,70], b:[70,118,180], y:[228,178,56], ce:[214,210,200], pv:[62,196,104], cn:[120,118,114], cw:[150,148,142], cwb:[150,148,142], bl:[122,122,122], wsg:[214,224,210], wtl:[208,222,232], wwd:[222,208,186], wdm:[238,218,214], fck:[214,214,210], yl:[250,212,20], tq:[46,190,184], rd:[226,52,48], pk:[242,124,162], fcp:[214,204,186], ftt:[206,206,176], fw:[222,210,190], wpl:[238,236,230], fpq:[204,176,140], wnv:[204,208,218], wgr:[220,230,222], wbr:[236,230,218], nr:[255,72,60], nc:[90,236,230], ny:[255,214,90], np:[255,120,190], lv1:[40,104,56], lv2:[92,168,72], lv3:[156,214,96], bk:[124,86,58], bk2:[88,60,42] };
 const COLC = new Map();
 const shadeRGB = (rgb, l) => { const f = Math.max(0, Math.min(1.3, l)); return [Math.min(255, Math.round(rgb[0]*f)), Math.min(255, Math.round(rgb[1]*f)), Math.min(255, Math.round(rgb[2]*f))]; };
 const col = (l, c) => { const q = Math.round(clamp(l, 0, 1.3)*120), key = c + q; let v = COLC.get(key); if (!v){ const r = shadeRGB(MATRGB[c] || [200,200,200], q/120); v = 'rgb(' + r[0] + ',' + r[1] + ',' + r[2] + ')'; COLC.set(key, v); } return v; };
@@ -1469,7 +1614,7 @@ const hex32 = h => (0xFF000000 | (parseInt(h.slice(5,7),16) << 16) | (parseInt(h
 const PAL_MULTI = ['#ff3d00','#ece6da','#8d9196','#f0692c','#34343a','#fff6dc','#cdbfa6','#9a6640','#f6f3ec','#b23a33','#5f9c4c','#4b7dbb','#e6b43c'].map(hex32);
 const PAL_TWO = PAL_MULTI.map(() => OR32);
 /* material: [albedo, emissive] */
-const MAT = { w:[1,0], g:[1,0], o:[1,.05], k:[1,0], e:[0,1], d:[1,0], f:[1,0], p:[1,.05], c:[1,0], v:[1,0], b:[1,0], y:[1,0], ce:[1,.22], pv:[1,.06], cn:[1,0], cw:[1,0], cwb:[1,0], bl:[1,0], wsg:[1,0], wtl:[1,0], wwd:[1,0], wdm:[1,0], yl:[1,0], tq:[1,0], rd:[1,0], pk:[1,.04], fck:[1,0], fcp:[1,0], ftt:[1,0], fw:[1,0], wpl:[1,0], fpq:[1,0], wnv:[1,0], wgr:[1,0], wbr:[1,0], nr:[0,1.05], nc:[0,1.05], ny:[0,1.05], np:[0,1.05] };
+const MAT = { w:[1,0], g:[1,0], o:[1,.05], k:[1,0], e:[0,1], d:[1,0], f:[1,0], p:[1,.05], c:[1,0], v:[1,0], b:[1,0], y:[1,0], ce:[1,.22], pv:[1,.06], cn:[1,0], cw:[1,0], cwb:[1,0], bl:[1,0], wsg:[1,0], wtl:[1,0], wwd:[1,0], wdm:[1,0], yl:[1,0], tq:[1,0], rd:[1,0], pk:[1,.04], fck:[1,0], fcp:[1,0], ftt:[1,0], fw:[1,0], wpl:[1,0], fpq:[1,0], wnv:[1,0], wgr:[1,0], wbr:[1,0], nr:[0,1.05], nc:[0,1.05], ny:[0,1.05], np:[0,1.05], lv1:[1,0], lv2:[1,0], lv3:[1,.05], bk:[1,0], bk2:[1,0] };
 // the narrow chamfers on edges: the same colour, catching a little more light
 for (const k of Object.keys(MAT)){ MAT[k + '^'] = [MAT[k][0]*1.42, MAT[k][1]]; if (MATRGB[k]) MATRGB[k + '^'] = MATRGB[k]; }
 const LK = norm([.35, .8, -.9]);     // sunlight comes in through the window (towards the light)
@@ -1759,13 +1904,14 @@ function present(time){
   paintBg(ctx, W, H);
   if (!presentCam()){
     // an old camera feed: the picture is soaked into a smaller frame and stretched back, so edges go soft and detail drops
-    const sw = Math.max(2, Math.round(BW*.62)), sh = Math.max(2, Math.round(BH*.62));
+    const sw = Math.max(2, Math.round(BW*SOFT)), sh = Math.max(2, Math.round(BH*SOFT));
     if (!LOWC || LOWC.width !== sw || LOWC.height !== sh){ LOWC = document.createElement('canvas'); LOWC.width = sw; LOWC.height = sh; }
     const l2 = LOWC.getContext('2d'); l2.imageSmoothingEnabled = true; l2.drawImage(buf, 0, 0, sw, sh);
     ctx.imageSmoothingEnabled = true; ctx.drawImage(LOWC, 0, 0, BW*PX, BH*PX); ctx.imageSmoothingEnabled = false;
   }
 }
 let LOWC = null;
+const SOFT = .92;   // how much detail the old camera keeps: the picture is shrunk to this much and stretched back (was .62)
 let TNOW = 0;
 function hull(ps){
   const p = ps.slice().sort((a,b) => a[0]-b[0] || a[1]-b[1]);
@@ -2309,7 +2455,11 @@ function camPost(time){
     // the warehouse keeps its own light; with the dark status look it only gets its colour turned up
     if (!THEME.vivid) return;
     bx.setTransform(1,0,0,1,0,0); const im2 = bx.getImageData(0, 0, BW, BH), q = im2.data, sv = 1 + (THEME.vivid - 1)*.7;
-    for (let i=0;i<q.length;i+=4){ const l = q[i]*.3 + q[i+1]*.59 + q[i+2]*.11; q[i] = l + (q[i] - l)*sv; q[i+1] = l + (q[i+1] - l)*sv; q[i+2] = l + (q[i+2] - l)*sv; }
+    for (let i=0;i<q.length;i+=4){ const l = q[i]*.3 + q[i+1]*.59 + q[i+2]*.11;
+      if (mode === 'goal'){                                                    // the garden hall only: the shadows go hard black
+        if (l < 34){ q[i] = q[i+1] = q[i+2] = 0; continue; }
+        const k = 1.14, o = 26; q[i] = (l + (q[i] - l)*sv - o)*k; q[i+1] = (l + (q[i+1] - l)*sv - o)*k; q[i+2] = (l + (q[i+2] - l)*sv - o)*k; continue; }
+      q[i] = l + (q[i] - l)*sv; q[i+1] = l + (q[i+1] - l)*sv; q[i+2] = l + (q[i+2] - l)*sv; }
     quantize(q, BW); bx.putImageData(im2, 0, 0); return;
   }
   let x0 = 0, y0 = 0, x1 = BW, y1 = BH;
@@ -2840,6 +2990,7 @@ function rollItem(depth){
   const gear = ['helmet','sneakers','dict'].filter(g => !hasGear(g));
   if (gear.length && Math.random() < Math.min(.002 + depth*.0001, .008)) return pick(gear);
   if (depth > 12 && Math.random() < .004 + (depth - 12)*.0004) return 'armor';
+  if (depth > 4 && Math.random() < Math.min(.006 + depth*.0009, .04)){ const own = new Set(S.items.map(it => it.id)), left = AX_IDS.filter(id => !own.has(id)); return pick(left.length ? left : AX_IDS); }   // finds by real artists and designers
   const w = catWeights(depth); let tot = 0; for (const k in w) tot += w[k];
   let r = Math.random()*tot, cat = 'junk';
   for (const k in w){ r -= w[k]; if (r <= 0){ cat = k; break; } }
@@ -2899,10 +3050,19 @@ function genSeg0(k){
       }
     });
   }
-  if (k === GIANT_K && !S.items.some(it => it.id === 'giantplant')){
-    // in the aisle under a lamp, hard to miss
-    const def = BYID.giantplant, sc = .9, cz = zA - 1.2;
-    items.push({ def, cv:0, faces:fin(place(facesOf(def), sc, 0, 0, 0, cz), 1, W2), c:[0, 1.1, cz], r:1.1, picked:false, special:true });
+  if (k === GIANT_K){
+    // the end of the aisles: a wall across the store, and a double door with daylight round its edges
+    const zd = zA - 1.6, F = [];
+    F.push(...B(-3.4, 0, zd - .3, -1.05, 4.4, zd, 'cwb'), ...B(1.05, 0, zd - .3, 3.4, 4.4, zd, 'cwb'), ...B(-1.05, 2.5, zd - .3, 1.05, 4.4, zd, 'cwb'));
+    F.push(...B(-1.12, 0, zd, -1.02, 2.56, zd + .06, 'k'), ...B(1.02, 0, zd, 1.12, 2.56, zd + .06, 'k'), ...B(-1.12, 2.46, zd, 1.12, 2.56, zd + .06, 'k'));
+    F.push(...B(-1.02, 0, zd - .2, 1.02, 2.46, zd - .18, 'e'));                        // daylight behind the doors
+    for (const sx of [-1, 1]){ const x0 = sx < 0 ? -1.0 : .03, x1 = sx < 0 ? -.03 : 1.0;
+      F.push(...B(x0, .02, zd - .12, x1, 2.44, zd - .04, 'g'));
+      F.push(...B(x0 + .22, 1.45, zd - .04, x1 - .22, 2.0, zd - .03, 'e'));          // the little window in each door
+      F.push(...B(x0 + .08, 1.0, zd - .04, x1 - .08, 1.08, zd + .02, 'k')); }            // push bars
+    F.push(...B(-.75, 2.75, zd, .75, 3.15, zd + .05, 'pv'));                            // the sign over the door
+    faces.push(...fin(F, 1, W2));
+    ware.doorZ = zd;
   }
   return { k, zA, faces, items };
 }
@@ -2921,6 +3081,7 @@ function renderWare(time){
     const d = -(cz - cam.z), fog = clamp((d-FOG0)/(FOG1-FOG0), 0, 1);
     glow(cl.flatMap(camProj), .1*(1-fog));
   }
+
   const list = [], camP = [cam.x, cam.y, cam.z];
   const add = (f, item) => {
     if (f.m[2] > cam.z + 1.5 || f.m[2] < cam.z - VIEW) return;
@@ -2955,6 +3116,18 @@ function renderWare(time){
       { const dd = Math.max(2, Math.round(2*DPR)), nn = Math.max(12, Math.round(r*Math.PI*2/7)); ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle = ORANGE; ctx.globalAlpha = inReach ? 1 : .35;
         for (let i=0;i<nn;i++){ const a = i/nn*Math.PI*2 + time; ctx.fillRect(Math.round((x + Math.cos(a)*r)*DPR - dd/2), Math.round((y + Math.sin(a)*r)*DPR - dd/2), dd, dd); } ctx.restore(); }
       pxText(ctx, inReach ? 'TAP' : '?', clamp(x, 16, W - 16)*DPR, (y - r - 18)*DPR, Math.round(2*DPR), inReach ? '#45d65a' : dimHex(ORANGE, .45), 'c');
+    }
+    if (sg.k === GIANT_K && ware.doorZ != null){
+      // the sign over the door, and a green PUSH tag once the door is close
+      const qs = camSpace([0, 2.95, ware.doorZ + .06]);
+      if (qs[2] > .8 && qs[2] < FOG1){ const [x, y] = camProj(qs), dd = Math.max(1, Math.round(clamp(9/qs[2], .8, 3)*DPR)); pxText(ctx, 'GARDEN HALL', x*DPR, y*DPR - dd*3, dd, DARK, 'c'); }
+      const qd = camSpace([0, 1.3, ware.doorZ]);
+      if (qd[2] > .5 && qd[2] < REACH + 2){ const [x, y] = camProj(qd), dd = Math.round(2*DPR), on = Math.floor(time*2.4) % 2 === 0;
+        const tw = pxW('PUSH')*dd/DPR + 12, th = 7*dd/DPR + 8;
+        ctx.fillStyle = on ? '#45d65a' : '#1f5a28'; ctx.fillRect(Math.round(x - tw/2), Math.round(y - th/2), Math.round(tw), Math.round(th));
+        pxText(ctx, 'PUSH', x*DPR, (y - th/2 + 4)*DPR, dd, DARK, 'c');
+        crispDraw(ctx, '押す', '700 11px "Space Grotesk", sans-serif', '#45d65a', x, y + th/2 + 13, 'c');
+        WARE_HITS.push({ door:true, d:qd[2], box:[x - 70, y - 120, x + 70, y + 110], tag:[x - tw/2 - 6, y - th/2 - 6, x + tw/2 + 6, y + th/2 + 20] }); }
     }
     if (sg.k % 4 === 0){
       const q = camSpace([0, 3.05, sg.zA]); if (q[2] > .8 && q[2] < FOG1){
@@ -3041,10 +3214,33 @@ function setSfxVol(v){
   S.sfxVol = v; save();
   if (SFX_BUS && AC){ const t = AC.currentTime; SFX_BUS.gain.cancelScheduledValues(t); SFX_BUS.gain.setTargetAtTime(sfxGain(v), t, .05); }
 }
+/* iPhone Safari stops a page's sound when the app is switched, the screen locks or a call comes in (the state turns
+   'suspended' or 'interrupted'), and it only lets the sound start again inside a tap. So every tap wakes the sound
+   (one silent sample is played, which iOS needs to count the tap), and so does coming back to the page.
+   audioSession 'playback' (iOS 17 and later) lets the game sound even with the ring switch on silent. */
+function audioWake(){
+  try{
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+  }catch(e){}
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state !== 'running' && AC.resume){ const p = AC.resume(); if (p && p.catch) p.catch(() => {}); }
+    if (!audioWake.done || AC.state !== 'running'){
+      const b = AC.createBuffer(1, 1, 22050), s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination); s.start(0);
+      audioWake.done = true;
+    }
+  }catch(e){}
+}
+if (document.addEventListener){
+  ['pointerdown','touchend','keydown'].forEach(ev => document.addEventListener(ev, audioWake, { capture:true, passive:true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && AC && AC.state !== 'running' && AC.resume){ try { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); } catch(e){} } });
+}
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('pageshow', () => { if (AC && AC.state !== 'running' && AC.resume){ try { const p = AC.resume(); if (p && p.catch) p.catch(() => {}); } catch(e){} } });
 function beep(f, d, type, v){
   if (muted) return;
   try{
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state !== 'running' && AC.resume){ const p = AC.resume(); if (p && p.catch) p.catch(() => {}); }
     const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
     o.type = type || 'square'; o.frequency.setValueAtTime(f, t);
     g.gain.setValueAtTime(v || .04, t); g.gain.exponentialRampToValueAtTime(.0001, t + (d || .07));
@@ -3162,7 +3358,7 @@ const WBGM = { on:false, nodes:null, timer:null,
   }
 };
 let GOT = null;
-function showGot(def, cv){
+function showGot(def, cv, hold){
   const el = $('gotCard'); if (!el || !el.classList) return;
   const note = ITEM_NOTE[def.id] || ['', ''];
   el.querySelector('.got-en').textContent = def.en.toUpperCase() + '!';
@@ -3174,7 +3370,7 @@ function showGot(def, cv){
   const faces = facesCv(def, cv || 0); let lo = 1e9, hi = -1e9, rr = 0;
   for (const f of faces) for (const q of f.p){ lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); rr = Math.max(rr, Math.hypot(q[0], q[2])); }
   GOT = { faces, t0:TNOW, mid:(lo + hi)/2, k:50/Math.max(.2, rr, (hi - lo)/2) };
-  if (typeof clearTimeout === 'function') clearTimeout(showGot.tm); showGot.tm = setTimeout(() => { el.classList.add('out'); setTimeout(() => { if (el.classList.contains('out')) el.classList.remove('show', 'out'); GOT = null; }, 300); }, 2600);
+  if (typeof clearTimeout === 'function') clearTimeout(showGot.tm); if (!hold) showGot.tm = setTimeout(() => { el.classList.add('out'); setTimeout(() => { if (el.classList.contains('out')) el.classList.remove('show', 'out'); GOT = null; }, 300); }, 2600);
 }
 function drawGot(){
   if (!GOT) return; const cv = $('gotCv'); if (!cv || !cv.getContext) return;
@@ -4281,7 +4477,10 @@ function tickShift0(dt){
 function finishShift(quit){
   if (!shift || shift.phase === 'slip') return;
   if (shift.inst) shift.inst.end();
-  const made = shift.made;
+  let made = shift.made, first = 0;
+  // the tutorial: the very first CHARGE always gives enough for a first trip to the warehouse (0.5 s and a little more)
+  if (!MG && !S.runs && !S.firstBonus && made < MIN_ENTRY + .05){ first = MIN_ENTRY + .05 + Math.random()*.03 - made; made += first; shift.made = made; }
+  if (!MG && !S.runs) S.firstBonus = 1;
   shift.phase = 'slip';
   S.o2 += made; S.made += made; save();
   if (MG) mgNote(shift.job, made);
@@ -4297,6 +4496,7 @@ function finishShift(quit){
     + L('Level ' + (tierOf(shift.job) + 1), 'レベル倍率', '×' + tierMult(shift.job).toFixed(2))
     + (shift.jack > 1 ? L('JACKPOT', '大当たり', '×' + shift.jack) : '')
     + (hasGear('helmet') ? L('Helmet bonus', 'ヘルメット', '×1.25') : '')
+    + (first > 0 ? L('First charge bonus', 'はじめてのボーナス', '+' + fmt(first)) : '')
     + '</div>'
     + '<div class="slip-total"><span>O2 MADE<span class="ja" style="display:block;font-size:10px;font-weight:400">できた酸素</span></span><span class="amt num">+' + fmt(made) + ' s</span></div>'
     + '<div class="slip-total" style="border-top:none;margin-top:4px;padding-top:0"><span style="font-size:11px">TOTAL O2 / 酸素の合計</span><span class="num" style="font-size:15px">' + fmt(S.o2) + ' s</span></div>'
@@ -4331,7 +4531,7 @@ function syncWare(){
 }
 function tickWare(dt){
   if (!ware) return;
-  while (ware.next*SEG < VIEW - cam.z + SEG){ ware.segs.push(genSeg(ware.next)); ware.next++; }
+  while (ware.next*SEG < VIEW - cam.z + SEG && ware.next <= GIANT_K){ ware.segs.push(genSeg(ware.next)); ware.next++; }
   ware.segs = ware.segs.filter(sg => sg.zA - SEG < cam.z + 2);
   if (ware.goT > 0) ware.goT -= dt;
   if (ware.phase === 'count'){
@@ -4342,7 +4542,8 @@ function tickWare(dt){
   } else if (ware.phase === 'go'){
     ware.left -= dt;
     const sp = 2.6 * (hasGear('sneakers') ? 1.3 : 1);   // one steady, brisk pace
-    cam.z -= sp*dt; ware.dist += sp*dt;
+    const stopZ = ware.doorZ != null ? ware.doorZ + 4 : -1e9;
+    if (cam.z - sp*dt > stopZ){ cam.z -= sp*dt; ware.dist += sp*dt; } else { cam.z = stopZ; ware.atDoor = true; }
     cam.y = 1.5 + Math.sin(ware.dist*4.8)*.035;
     if (ware.left <= 0){ ware.left = 0; endRun(true); }
   } else if (ware.phase === 'end'){
@@ -4351,6 +4552,243 @@ function tickWare(dt){
   }
   syncWare();
 }
+/* =========================================================
+   THE GOAL: the door at the end of the aisles opens on the old garden hall.
+   A huge real plant has broken through the roof; light falls in, and the leaves move.
+   This is the only bright, open place in the game.
+   ========================================================= */
+const lumGoal = (n, c) => { const m = MAT[c]; return m[0]*(.46 + .6*Math.max(0, n[1]) + .2*Math.abs(n[0]) + .26*Math.max(0, n[2]) + .16*Math.max(0, -n[1])) + m[1]; };   // light from the hole, and bounced off the bright floor onto the roof
+const GOAL = { stat:null, leaves:null, motes:null, beams:null, t:0, hole:null, Z0:-8.2 };
+const GH = 7;   // the hall's ceiling height
+function goalBuild(){
+  const S0 = Math.random; let seed = 7; const R = () => (seed = (seed*16807) % 2147483647, (seed - 1)/2147483646);
+  const st = [], L = lumGoal, add = fs => st.push(...fin(fs, 0, L)), Z0 = GOAL.Z0;
+  // the hole in the roof: a ragged ring round the plant
+  const hole = []; for (let i=0;i<14;i++){ const a = i/14*Math.PI*2, r = 5.2 + R()*1.4; hole.push([Math.cos(a)*r, Math.sin(a)*r*.9 + Z0]); }
+  GOAL.hole = hole;
+  const inHole = (x, z) => { let ins = false; for (let i=0,j=hole.length-1;i<hole.length;j=i++){ const [xi,zi] = hole[i], [xj,zj] = hole[j]; if ((zi > z) !== (zj > z) && x < (xj - xi)*(z - zi)/(zj - zi) + xi) ins = !ins; } return ins; };
+  // floor: old concrete, moss creeping out from the light, a puddle
+  for (let x=-7;x<7;x+=1.4) for (let z=1;z>-17;z-=1.4){
+    const cx = x + .7, cz = z - .7, d = Math.hypot(cx, (cz - Z0)/.9);
+    const c = d < 3.2 && R() < .8 ? 'v' : d < 6 && R() < .45 ? 'v' : R() < .55 ? 'cn' : 'cw';
+    add(B(x, -.02, z - 1.4, x + 1.4, 0, z, c).filter(f => newell(f.p)[1] > 0));
+  }
+  add(B(-2.8, 0, Z0 + 2.4, -1.2, .012, Z0 + 3.3, 'wtl').filter(f => newell(f.p)[1] > 0));
+  // walls with tall shop windows, boarded and grey
+  add(B(-7.3, 0, -16.5, -7, GH, 1.5, 'wsg')); add(B(7, 0, -16.5, 7.3, GH, 1.5, 'wsg')); add(B(-7, 0, -16.6, 7, GH, -16.3, 'wsg'));
+  add(B(-7, 0, 1.5, 7, GH, 1.8, 'wsg'));
+  for (const s of [-1, 1]) for (let z=-1.5;z>-15;z-=3.2){ add(B(s*6.99 - (s>0?.02:0), 1.4, z - 2, s*6.99 + (s<0?.02:0), 4.6, z, 'k')); for (let k=0;k<3;k++) add(B(s*6.97 - (s>0?.03:0), 1.6 + k*1, z - 2.1, s*6.97 + (s<0?.03:0), 1.95 + k*1, z + .1, 'f')); }
+  // the old garden-centre fittings: long planting tables with empty pots, an old trolley
+  for (const tx of [-5, 5]) for (let z=-1.5;z>-15;z-=4.2){ if (Math.abs(z - Z0) < 3) continue;
+    add(B(tx - .8, .78, z - 3.2, tx + .8, .86, z, 'f')); add(legs(.7, .78, .04, 'k').map(f => ({ c:f.c, p:f.p.map(p => [p[0] + tx, p[1], p[2] + z - 1.6]) })));
+    for (let k=0;k<5;k++){ const px = tx - .5 + R(), pz = z - .3 - R()*2.6; add(P(px, pz, .14, .1, .86, 1.08, 7, R() < .5 ? 'c' : 'k')); } }
+  // the roof: tiles everywhere but the hole; the tiles at the edge hang down, broken
+  for (let x=-7;x<7;x+=1.4) for (let z=1.5;z>-16.5;z-=1.5){
+    const cx = x + .7, cz = z - .75; if (inHole(cx, cz)) continue;
+    const near = [[-1.4,0],[1.4,0],[0,-1.5],[0,1.5]].some(([a,b]) => inHole(cx + a, cz + b));
+    let tile = B(x, GH, z - 1.5, x + 1.4, GH + .3, z, 'cw');
+    if (near){ const ang = (R() - .5)*.7, dy = -.25 - R()*.5; tile = tf(tile, p => { const yy = p[1] - GH; return [p[0], GH + dy + yy*Math.cos(ang) + (p[2] - cz)*Math.sin(ang)*.6, p[2]]; }); }
+    add(tile);
+  }
+  for (let z=0;z>-17;z-=2.8){ const cut = [...Array(30)].map((_, i) => -7 + i*.5).filter(x => !inHole(x, z)); if (!cut.length) continue;
+    let a = cut[0]; for (let i=1;i<=cut.length;i++){ if (i === cut.length || cut[i] - cut[i-1] > .6){ add(B(a, GH - .45, z - .15, cut[i-1] + .5, GH, z + .15, 'k')); if (i < cut.length) a = cut[i]; } } }
+  // a beam that snapped and hangs into the room
+  add(tf(B(-.12, -2.6, -.12, .12, 0, .12, 'k'), p => [p[0]*Math.cos(.5) - p[1]*Math.sin(.5) + 2.6, p[0]*Math.sin(.5) + p[1]*Math.cos(.5) + GH - .2, p[2] + Z0 + 3]));
+  // the fallen roof round the plant
+  for (let i=0;i<16;i++){ const a = R()*Math.PI*2, r = 2.6 + R()*2.6, x = Math.cos(a)*r, z = Z0 + Math.sin(a)*r, w = .4 + R()*.7, rot = R()*3, tilt = (R() - .5)*.6;
+    add(tf(B(-w, 0, -w*.7, w, .18, w*.7, R() < .3 ? 'cn' : 'cw'), p => { const c = Math.cos(rot), s = Math.sin(rot); const xx = p[0]*c + p[2]*s, zz = -p[0]*s + p[2]*c; return [xx + x, p[1] + xx*Math.sin(tilt) + .05, zz + z]; })); }
+  // the planter, burst open by the roots
+  for (let i=0;i<9;i++){ const a0 = i/9*Math.PI*2, a1 = (i + .82)/9*Math.PI*2, r0 = 2.0, r1 = 2.3, h = .55 + (i%3)*.1;
+    const q = (a, r, y) => [Math.cos(a)*r, y, Math.sin(a)*r + Z0];
+    const fs = [ {c:'c', p:[q(a0,r1,0), q(a1,r1,0), q(a1,r1,h), q(a0,r1,h)]}, {c:'c', p:[q(a1,r0,0), q(a0,r0,0), q(a0,r0,h), q(a1,r0,h)]}, {c:'c', p:[q(a0,r0,h), q(a0,r1,h), q(a1,r1,h), q(a1,r0,h)]} ];
+    add(i === 4 ? tf(fs, p => [p[0]*1.05, p[1]*.6, (p[2] - Z0)*1.05 + Z0]) : fs); }
+  add(P(0, Z0, 2.0, 2.0, .48, .52, 12, 'f'));
+  // roots over the rim
+  for (let i=0;i<7;i++){ const a = i/7*Math.PI*2 + .3, x = Math.cos(a), z = Math.sin(a);
+    add(tf(P(0, 0, .2, .08, 0, 1.8, 6, 'f'), p => [x*(1.5 + p[1]*1.1) + p[0], .85 + Math.sin(p[1]*1.9)*.55 - p[1]*.5, z*(1.5 + p[1]*1.1) + p[2] + Z0])); }
+  // THE TREE OF LIFE: one huge trunk, twisted bark, roots that hold the broken planter, great branches out through the roof
+  const tub = (pts, rf, n, cA, cB, ridge) => {          // a tube along points, radius by height along it, with ridges in the bark
+    const rings = pts.map((p, i) => { const r = rf(i/(pts.length - 1)), q = [];
+      for (let k=0;k<n;k++){ const a = k/n*Math.PI*2, rr = r*(1 + (ridge ? Math.sin(k*3 + i*.9)*ridge + Math.sin(k*7 - i*1.7)*ridge*.55 + (k % 2 ? -ridge*.35 : 0) : 0)); q.push([p[0] + Math.cos(a)*rr, p[1], p[2] + Math.sin(a)*rr]); } return q; });
+    for (let i=0;i<rings.length-1;i++) for (let k=0;k<n;k++){ const k2 = (k + 1) % n;
+      add([{ c:(k + i) % 3 === 0 ? cB : cA, p:[rings[i][k], rings[i+1][k], rings[i+1][k2], rings[i][k2]] }]); }
+  };
+  const spine = (p0, dir, len, segs, bend, up) => { const pts = [p0.slice()]; let d = dir.slice();
+    for (let i=1;i<=segs;i++){ d = norm([d[0] + bend[0]/segs, d[1] + up/segs, d[2] + bend[2]/segs]); const q = pts[i-1]; pts.push([q[0] + d[0]*len/segs, q[1] + d[1]*len/segs, q[2] + d[2]*len/segs]); } return pts; };
+  // the trunk: thick, flaring at the foot, with a slow twist, deep grooves in the bark
+  const trunk = []; for (let i=0;i<=24;i++){ const y = .3 + i*.52; trunk.push([Math.sin(i*.15)*.35, y, Math.cos(i*.12)*.2 + Z0]); }
+  const trR = u => 1.55*Math.pow(1 - u, 1.4) + .4 + (u < .08 ? (.08 - u)*8 : 0);
+  tub(trunk, trR, 22, 'bk', 'bk2', .1);
+  // knots and moss on the bark
+  for (let i=0;i<12;i++){ const ti = 2 + Math.floor(R()*18), p = trunk[ti], a = R()*Math.PI*2, r = trR(ti/24)*.98;
+    add(tf(Ba(0, 0, 0, .16 + R()*.14, 'bk2', 7, 4), q => [q[0]*.8 + p[0] + Math.cos(a)*r, q[1]*1.3 + p[1], q[2]*.8 + p[2] + Math.sin(a)*r])); }
+  for (let i=0;i<26;i++){ const ti = Math.floor(R()*7), p = trunk[ti], a = R()*Math.PI*2, r = trR(ti/24)*1.01;
+    add(tf(Ba(0, 0, 0, .14 + R()*.16, R() < .6 ? 'lv1' : 'lv2', 6, 3), q => [q[0] + p[0] + Math.cos(a)*r, q[1]*.45 + p[1] + R()*.2, q[2] + p[2] + Math.sin(a)*r])); }
+  // buttress roots over the rim of the burst planter, each with smaller roots off it
+  for (let i=0;i<14;i++){ const a = i/14*Math.PI*2 + .2 + R()*.15, d = [Math.cos(a), -.25, Math.sin(a)], big = i % 2 === 0;
+    const rp = spine([Math.cos(a)*1.1, 1.3 + R()*.5, Math.sin(a)*1.1 + Z0], d, (big ? 3.4 : 2.4) + R()*.9, 7, [d[0]*.4, 0, d[2]*.4], -1.1);
+    tub(rp, u => (big ? .46 : .3)*(1 - u) + .05, 7, 'bk', 'bk2', .06);
+    for (let k=0;k<2;k++){ const sp = rp[3 + k*2], aa = a + (k ? .8 : -.8); tub(spine(sp, [Math.cos(aa), -.3, Math.sin(aa)], 1 + R()*.8, 4, [0, 0, 0], -.6), u => .12*(1 - u) + .03, 5, 'bk', 'bk2', 0); } }
+  // branches: great limbs, then smaller ones, then twigs; their ends carry the leaf clusters
+  const tips = [], limbs = [], subs = [];
+  const twig = (from, a, len, r0, lvl) => {
+    const dd = [Math.cos(a)*.8, .55 + R()*.3, Math.sin(a)*.8], pts = spine(from, dd, len, 4, [0, 0, 0], .2 + R()*.2);
+    tub(pts, u => r0*(1 - u) + .03, lvl ? 5 : 6, 'bk', 'bk2', 0); tips.push({ p:pts[pts.length - 1], s:lvl ? .7 : 1 });
+    return pts; };
+  for (let i=0;i<9;i++){ const a = i/9*Math.PI*2 + R()*.4, y0 = 5.4 + (i % 4)*1.1, bi = Math.min(trunk.length - 1, Math.round((y0 - .3)/.52)), base = trunk[bi];
+    const d = [Math.cos(a)*.9, .55, Math.sin(a)*.9], len = 4.2 + R()*1.8, pts = spine(base, d, len, 8, [Math.cos(a)*.4, 0, Math.sin(a)*.4], .25);
+    tub(pts, u => .52*(1 - u) + .1, 9, 'bk', 'bk2', .06); limbs.push(pts);
+    tips.push({ p:pts[pts.length - 1], s:1.15 }, { p:pts[5], s:.8 });
+    for (const side of [-1, 1]){ const sp = pts[side > 0 ? 3 : 5], aa = a + side*(.6 + R()*.3);
+      const sub = twig(sp, aa, 2.2 + R()*1.2, .2, 0); subs.push(sub); tips.push({ p:sub[2], s:.7 });
+      for (const s2 of [-1, 1]) twig(sub[2 + (s2 > 0 ? 1 : 0)], aa + s2*(.7 + R()*.4), .9 + R()*.7, .08, 1); } }
+  // the crown at the top of the trunk
+  for (let i=0;i<6;i++){ const a = i/6*Math.PI*2, pts = spine(trunk[trunk.length - 1], [Math.cos(a)*.5, .8, Math.sin(a)*.5], 2.6, 4, [Math.cos(a)*.5, 0, Math.sin(a)*.5], 0); tub(pts, u => .3*(1 - u) + .06, 6, 'bk', 'bk2', 0); tips.push({ p:pts[pts.length - 1], s:1 }, { p:pts[2], s:.7 }); twig(pts[3], a + .9, 1.2, .07, 1); }
+  tips.push({ p:trunk[trunk.length - 1], s:1.2 });
+  GOAL.stat = st;
+  GOAL.inHole = inHole;
+  // leaf clusters: many leaves of very different sizes round each tip; they sway together. Fruit hangs under many of them
+  const clusters = [], fruit = [];
+  for (const tp of tips){ const t0 = tp.p, n = Math.round(30*tp.s), cr = (.6 + R()*.35)*tp.s + .1, cl = { c:t0.slice(), ph:R()*6.3, faces:[] };
+    for (let k=0;k<n;k++){
+      const u = R()*Math.PI*2, v = Math.acos(1 - R()*1.6), rr = cr*(.45 + R()*.6), o = [t0[0] + Math.sin(v)*Math.cos(u)*rr, t0[1] + Math.cos(v)*rr*.7 - .1, t0[2] + Math.sin(v)*Math.sin(u)*rr];
+      const len = (.2 + Math.pow(R(), 1.6)*.55)*(.8 + tp.s*.3), wd = len*(.32 + R()*.16), ya = R()*Math.PI*2, tl = (R() - .3)*1.0;
+      const dir = [Math.cos(ya)*Math.cos(tl), Math.sin(tl), Math.sin(ya)*Math.cos(tl)], side = norm(cross(dir, [0,1,0]).map((x, j) => x + (j === 1 ? .001 : 0)));
+      const pt = (a, b) => [o[0] + dir[0]*a + side[0]*b, o[1] + dir[1]*a + side[1]*b + Math.abs(b)*.25, o[2] + dir[2]*a + side[2]*b];
+      const q = [pt(0, 0), pt(len*.4, wd), pt(len, 0), pt(len*.4, -wd)], top = o[1] > GH + .3;
+      const c = top ? (R() < .55 ? 'lv3' : 'lv2') : (R() < .45 ? 'lv1' : R() < .6 ? 'lv2' : 'lv3');
+      const f = fin([{ c, p:q }], 0, lumGoal)[0]; f.ds = 1; if (f.n[1] < 0) { f.n = f.n.map(x => -x); f.l = lumGoal(f.n, c); }   // one face, seen from both sides, lit as its upper side
+      cl.faces.push(f);
+    }
+    clusters.push(cl);
+    if (R() < .7) for (let k=0;k<1 + Math.floor(R()*2.4);k++) fruit.push({ p:[t0[0] + (R() - .5)*cr*1.4, t0[1] - cr*.5 - R()*.35, t0[2] + (R() - .5)*cr*1.4], r:.09 + R()*.07, cl:clusters.length - 1, c:R() < .65 ? 'ny' : 'nr' });
+  }
+  GOAL.clusters = clusters; GOAL.fruit = fruit.map(f => ({ ...f, faces:fin(Ba(0, 0, 0, f.r, f.c, 7, 5), 0, lumGoal) }));
+  // hard light and shade: a face is in the sun only if the line back up towards the sun passes through the hole
+  const sunLit = m => { if (m[1] > GH + .05) return 1.06; const t = GH - m[1], x = m[0] - .32*t, z = m[2] - .2*t; return inHole(x, z) ? 1.1 : .3; };
+  for (const f of st) f.l *= sunLit(f.m);
+  for (const cl of clusters) for (const f of cl.faces) f.l *= sunLit(f.m)*.95 + .05;
+  // vines hanging from the limbs, the smaller branches and the broken roof; some carry flowers
+  const vines = [];
+  for (const pts of limbs) for (let k=1;k<pts.length-1;k++) if (R() < .7) vines.push({ a:pts[k].slice(), len:1.2 + R()*3, ph:R()*6.3, fl:R() < .35 });
+  for (const pts of subs) if (R() < .6) vines.push({ a:pts[2].slice(), len:.8 + R()*1.8, ph:R()*6.3, fl:R() < .3 });
+  for (let i=0;i<20;i++){ const [x, z] = hole[Math.floor(R()*hole.length)]; vines.push({ a:[x*.97, GH - .1, (z - Z0)*.97 + Z0], len:1.5 + R()*3.4, ph:R()*6.3, fl:R() < .25 }); }
+  GOAL.vines = vines;
+  // the floor of the hall: moss clumps, ferns and flowers in the light
+  for (let i=0;i<90;i++){ const a = R()*Math.PI*2, r = 2.2 + R()*5, x = Math.cos(a)*r + .6, z = Math.sin(a)*r*.85 + Z0 + .4; if (z > Z0 + 4) continue;
+    add(tf(Ba(0, 0, 0, .14 + R()*.22, R() < .55 ? 'lv1' : 'lv2', 6, 3), q => [q[0] + x, Math.max(0, q[1])*.6, q[2] + z])); }
+  for (let i=0;i<22;i++){ const a = R()*Math.PI*2, r = 2.4 + R()*2.6, x = Math.cos(a)*r, z = Math.sin(a)*r*.85 + Z0;
+    for (let k=0;k<6;k++){ const aa = k/6*Math.PI*2 + R(), l = .45 + R()*.3; const f = fin([{ c:k % 2 ? 'lv2' : 'lv3', p:[[x, .02, z], [x + Math.cos(aa - .18)*l*.5, .3, z + Math.sin(aa - .18)*l*.5], [x + Math.cos(aa)*l, .22, z + Math.sin(aa)*l], [x + Math.cos(aa + .18)*l*.5, .3, z + Math.sin(aa + .18)*l*.5]] }], 0, lumGoal)[0]; f.ds = 1; if (f.n[1] < 0) { f.n = f.n.map(q => -q); f.l = lumGoal(f.n, f.c); } st.push(f); } }
+  for (let i=0;i<190;i++){ const a = R()*Math.PI*2, r = 2.3 + R()*4.6, x = Math.cos(a)*r + .6, z = Math.sin(a)*r*.85 + Z0 + .4; if (z > .3) continue;
+    const c = ['pk','yl','w','pk','np','w','yl'][Math.floor(R()*7)], h = .08 + R()*.22, big = R() < .15;
+    add(B(x - .01, 0, z - .01, x + .01, h, z + .01, 'lv2')); add(Ba(x, h + .03, z, (big ? .07 : .035) + R()*.03, c, 5, 3, .7)); if (big) add(Ba(x, h + .05, z, .025, 'yl', 4, 2)); }
+  // birds: white ones and small coloured ones, circling in the light; several sit on the limbs
+  GOAL.birds = [...Array(13)].map((_, i) => ({ r:1.8 + R()*3.6, y:GH - 2 + R()*5, sp:.22 + R()*.3, ph:R()*6.3, flap:5 + R()*4, dir:R() < .5 ? 1 : -1, c:i < 9 ? '#f6f1e4' : ['#8fc3d6','#f2d24a','#e2778f','#35a99a'][i - 9], sz:i < 9 ? 1 : .6 }));
+  GOAL.perch = [limbs[1][5], limbs[5][4], limbs[3][6], limbs[7][3], subs[4][3]].map((p, i) => ({ p:p.slice(), c:i < 3 ? '#f6f1e4' : ['#f2d24a','#8fc3d6'][i - 3] }));
+  GOAL.flies = [...Array(7)].map((_, i) => ({ x:(R() - .5)*7, z:Z0 + 1 + R()*4, y:.4 + R()*1.2, ph:R()*6.3, c:i % 2 ? '#fff3cf' : '#f2d24a' }));
+  GOAL.petals = [...Array(46)].map(() => ({ x:(R() - .5)*9, z:Z0 + (R() - .5)*7, y0:R()*12, sp:.25 + R()*.3, ph:R()*6.3, c:R() < .6 ? '#e2778f' : '#fff3cf' }));
+  // shafts of light: thin beams from the hole, slanting the way the sun does
+  GOAL.beams = [...Array(22)].map((_, i) => { const a = R()*Math.PI*2, r = Math.sqrt(R())*4.2; return { x:Math.cos(a)*r, z:Math.sin(a)*r*.9 + Z0, w:i < 6 ? .35 + R()*.4 : .05 + R()*.16, ph:R()*6.3, a:i < 6 ? .06 + R()*.03 : .13 + R()*.09 }; });
+  GOAL.motes = [...Array(190)].map(() => ({ x:(R() - .5)*7.5, y:R()*GH, z:Z0 + (R() - .5)*5, s:.6 + R()*.8, ph:R()*6.3 }));
+  void S0;
+}
+/* one leaf, swaying: a split blade (two halves with notches) on a stalk */
+function goalLeaf(l, t){
+  const sw = Math.sin(t*1.1 + l.ph)*.09 + Math.sin(t*2.3 + l.ph*2)*.03, a = l.a + sw*.6, tilt = l.tilt + sw;
+  const ca = Math.cos(a), sa = Math.sin(a), ct = Math.cos(tilt), stt = Math.sin(tilt);
+  // the leaf's own space: u along the leaf (out), v across it
+  const P3 = (u, v) => { u += .35; const out = u*ct, up = -u*stt + Math.abs(v)*.1 - u*u*.05; return [l.o[0] + ca*out - sa*v, l.o[1] + up + .1, l.o[2] + sa*out + ca*v]; };
+  const L0 = l.len, W0 = l.w, fs = [];
+  const prof = [[0,.15],[.14,.7],[.32,.96],[.52,1],[.72,.85],[.88,.52],[1,0]];
+  for (const side of [-1, 1]) for (let i=0;i<prof.length-1;i++){
+    const [u0, w0] = prof[i], [u1, w1] = prof[i+1], gap = i > 0 && i < 5 ? .07 : 0;    // the splits between the lobes
+    const q = [P3(u0*L0, 0), P3(u1*L0, 0), P3((u1 - gap)*L0, side*w1*W0), P3(u0*L0, side*w0*W0*(i === 0 ? 1 : .96))];
+    fs.push({ c:l.c, p:side > 0 ? q : q.slice().reverse() }, { c:l.c, p:side > 0 ? q.slice().reverse() : q });
+  }
+  // the stalk
+  const s0 = [l.o[0], l.o[1] + .1, l.o[2]], s1 = P3(0, 0);
+  if (Math.hypot(s1[0] - s0[0], s1[2] - s0[2]) > .05) fs.push({ c:'v', p:[s0, s1, [s1[0], s1[1] + .05, s1[2]], [s0[0], s0[1] + .05, s0[2]]] }, { c:'v', p:[[s0[0], s0[1] + .05, s0[2]], [s1[0], s1[1] + .05, s1[2]], s1, s0] });
+  return fin(fs, 0, lumGoal);
+}
+function goalCam(t){
+  const e = t < 9 ? (1 - Math.cos(Math.min(t, 9)/9*Math.PI))/2 : 1;
+  cam.x = Math.sin(t*.13)*.15; cam.y = 1.6 + e*.3; cam.z = 1.3 - e*1.5;
+  cam.pitch = -.08 - e*.4;
+}
+function renderGoal(time){
+  if (!GOAL.stat) goalBuild();
+  const t = GOAL.t, F0 = cam.F;
+  goalCam(t); cam.F = Math.round(Math.min(W, H)*.72);
+  bx.setTransform(1,0,0,1,0,0); bx.globalCompositeOperation = 'source-over'; bx.globalAlpha = 1;
+  // the sky above the hole: pale and clear, warmer low down
+  const gs = bx.createLinearGradient(0, 0, 0, BH); gs.addColorStop(0, '#8fc3d6'); gs.addColorStop(.55, '#e6dcc0'); gs.addColorStop(1, '#fff3cf');
+  bx.fillStyle = gs; bx.fillRect(0, 0, BW, BH);
+  bx.setTransform(1/PX,0,0,1/PX,0,0);
+  const list = [], camP = [cam.x, cam.y, cam.z];
+  const add = f => {
+    if (!f.ds && dot(f.n, sub(camP, f.p[0])) <= 0) return;
+    let ps = f.p.map(camSpace);
+    if (ps.some(q => q[2] < NEAR)){ ps = clipNear(ps); if (ps.length < 3) return; }
+    const pts = []; let d = 0, mnx=1e9, mxx=-1e9, mny=1e9, mxy=-1e9;
+    for (const q of ps){ const x = W/2 + q[0]/q[2]*cam.F, y = H/2 - q[1]/q[2]*cam.F; pts.push(x, y); d += q[2]; if (x<mnx) mnx=x; if (x>mxx) mxx=x; if (y<mny) mny=y; if (y>mxy) mxy=y; }
+    if (mxx < 0 || mnx > W || mxy < 0 || mny > H) return;
+    d /= ps.length;
+    const haze = clamp((d - 8)/18, 0, 1)*.35;
+    list.push({ d, pts, n:f.n, l:f.l*(1 - haze) + haze*.5, c:f.c });
+  };
+  for (const f of GOAL.stat) add(f);
+  const sh = (f, dx, dy, dz) => ({ c:f.c, n:f.n, l:f.l, ds:f.ds, p:f.p.map(p => [p[0] + dx, p[1] + dy, p[2] + dz]) });
+  const swayOf = (ph, y) => { const k = clamp(y/12, .2, 1.2); return [Math.sin(time*1.05 + ph)*.08*k, Math.sin(time*1.7 + ph*1.3)*.025*k, Math.cos(time*.83 + ph)*.06*k]; };
+  for (const cl of GOAL.clusters){ const [dx, dy, dz] = swayOf(cl.ph, cl.c[1]); for (const f of cl.faces) add(sh(f, dx, dy, dz)); }
+  for (const fr of GOAL.fruit){ const cl = GOAL.clusters[fr.cl], [dx, dy, dz] = swayOf(cl.ph, cl.c[1]); for (const f of fr.faces) add(sh(f, fr.p[0] + dx*1.2, fr.p[1] + dy, fr.p[2] + dz*1.2)); }
+  list.sort((a, b) => b.d - a.d);
+  for (const it of list) drawPolyT(it.pts, null, it.n, it.c, it.l, null, .045);
+  // vines: hanging strands with small leaves, swaying
+  const ell = (x, y, rx, ry, rot) => { const c = Math.cos(rot), sn = Math.sin(rot); bx.beginPath(); for (let i=0;i<10;i++){ const a = i/10*Math.PI*2, u = Math.cos(a)*rx, v = Math.sin(a)*ry; bx.lineTo(x + u*c - v*sn, y + u*sn + v*c); } bx.closePath(); bx.fill(); };
+  for (const v of GOAL.vines){
+    if (v.a[2] < GOAL.Z0 + .2 && Math.abs(v.a[0] - cam.x) < 2.2) continue;   // a vine behind the trunk would show through it
+    const pts = []; for (let i=0;i<=8;i++){ const u = i/8, sw = Math.sin(time*1.2 + v.ph + u*2)*.18*u; const q = camSpace([v.a[0] + sw, v.a[1] - u*v.len, v.a[2] + sw*.5]); if (q[2] < NEAR) { pts.length = 0; break; } pts.push([...camProj(q), q[2]]); }
+    if (pts.length < 2) continue;
+    bx.fillStyle = col(.62, 'lv1');
+    for (let i=0;i<pts.length-1;i++){ const a = pts[i], b = pts[i+1], w = clamp(.035/a[2]*cam.F, .5, 2.5); bx.beginPath(); bx.moveTo(a[0] - w, a[1]); bx.lineTo(a[0] + w, a[1]); bx.lineTo(b[0] + w, b[1]); bx.lineTo(b[0] - w, b[1]); bx.closePath(); bx.fill(); }
+    for (let i=1;i<pts.length;i++){ const q = pts[i], r = clamp(.09/q[2]*cam.F, .8, 5); bx.fillStyle = col(.9, i % 2 ? 'lv2' : 'lv3'); ell(q[0] + (i % 2 ? r : -r)*.7, q[1], r, r*.55, (i % 2 ? .5 : -.5)); if (v.fl && i % 3 === 2){ bx.fillStyle = i % 2 ? '#e2778f' : '#fff3cf'; ell(q[0] - (i % 2 ? r : -r)*.6, q[1] + r*.3, r*.6, r*.6, 0); } }
+  }
+  // the fruit glows a little
+  for (const fr of GOAL.fruit){ if (fr.p[1] > GH - .3) continue; const cl = GOAL.clusters[fr.cl], [dx, , dz] = swayOf(cl.ph, cl.c[1]); const q = camSpace([fr.p[0] + dx*1.2, fr.p[1], fr.p[2] + dz*1.2]); if (q[2] < NEAR) continue;
+    const [x, y] = camProj(q), r = Math.min(fr.r*1.9/q[2]*cam.F, 14); const pts = []; for (let i=0;i<10;i++){ const a = i/10*Math.PI*2; pts.push(x + Math.cos(a)*r, y + Math.sin(a)*r); } glow(pts, .12 + .05*Math.sin(time*2 + fr.cl), fr.c === 'nr' ? 'rgb(255,150,110)' : 'rgb(255,226,140)'); }
+  // birds: small and white, wings beating, circling the trunk in the light; two sit on the limbs
+  const bird = (x, y, z, wing, head, c, sz) => { const q = camSpace([x, y, z]); if (q[2] < .4) return; const [sx, sy] = camProj(q), s = clamp(.32*(sz || 1)/q[2]*cam.F, 1.2, 14);
+    bx.fillStyle = c || '#f6f1e4'; bx.beginPath(); bx.moveTo(sx - s, sy - wing*s*.6); bx.lineTo(sx - s*.15, sy + s*.08); bx.lineTo(sx, sy - s*.12); bx.lineTo(sx + s*.15, sy + s*.08); bx.lineTo(sx + s, sy - wing*s*.6); bx.lineTo(sx, sy + s*.3); bx.closePath(); bx.fill();
+    if (head) { bx.fillRect(sx - s*.12, sy - s*.3, s*.24, s*.24); } };
+  for (const b of GOAL.birds){ const a = b.ph + time*b.sp*b.dir; bird(Math.cos(a)*b.r, b.y + Math.sin(time*.7 + b.ph)*.4, Math.sin(a)*b.r*.8 + GOAL.Z0, Math.sin(time*b.flap + b.ph), 0, b.c, b.sz); }
+  for (const pp of GOAL.perch){ const p = pp.p, q = camSpace([p[0], p[1] + .28, p[2]]); if (q[2] < .4) continue; const [sx, sy] = camProj(q), s = clamp(.2/q[2]*cam.F, 1.5, 10), hop = Math.sin(time*.9 + p[0]) > .97 ? -s*.4 : 0;
+    bx.fillStyle = pp.c; const sy0 = sy; { const sy = sy0 + hop; ell(sx, sy, s*.9, s*.55, 0); ell(sx + s*.7, sy - s*.55, s*.38, s*.36, 0); bx.fillStyle = '#e2a23a'; bx.fillRect(sx + s*1.02, sy - s*.6, s*.3, s*.14); } }
+  // butterflies over the flowers, and petals drifting down through the light
+  for (const b of GOAL.flies){ const x = b.x + Math.sin(time*.6 + b.ph)*.8, y = b.y + Math.sin(time*1.9 + b.ph)*.25, z = b.z + Math.cos(time*.5 + b.ph)*.6, q = camSpace([x, y, z]); if (q[2] < .4) continue;
+    const [sx, sy] = camProj(q), s = clamp(.09/q[2]*cam.F, 1, 6), w = Math.abs(Math.sin(time*11 + b.ph)); bx.fillStyle = b.c; ell(sx - s*w*.8, sy, s*w, s*.8, -.4); ell(sx + s*w*.8, sy, s*w, s*.8, .4); }
+  for (const pt of GOAL.petals){ const y = 12 - ((pt.y0 + time*pt.sp) % 12), x = pt.x + Math.sin(time*.8 + pt.ph + y)*.5, z = pt.z + Math.cos(time*.6 + pt.ph)*.3, q = camSpace([x, y, z]); if (q[2] < .4) continue;
+    const [sx, sy] = camProj(q), s = clamp(.05/q[2]*cam.F, .7, 4); bx.fillStyle = pt.c; ell(sx, sy, s, s*.55*Math.abs(Math.sin(time*2 + pt.ph)) + s*.15, time + pt.ph); }
+  // light coming down through the hole, a little slanted, flickering where leaves pass
+  const sun = [.32, -1, .2];
+  const floorPts = clipNear(GOAL.hole.map(([x, z]) => camSpace([x + sun[0]*GH*.9, .02, z + sun[2]*GH*.9]))); if (floorPts.length >= 3) glow(floorPts.flatMap(camProj), .14, 'rgb(255,236,180)');
+  for (const b of GOAL.beams){
+    const top = [b.x, GH + .2, b.z], bot = [b.x + sun[0]*GH*.9, .02, b.z + sun[2]*GH*.9];
+    const q0 = camSpace(top), q1 = camSpace(bot); if (q0[2] < NEAR || q1[2] < NEAR) continue;
+    const [x0, y0] = camProj(q0), [x1, y1] = camProj(q1), w0 = b.w/q0[2]*cam.F*.5, w1 = b.w*1.15/q1[2]*cam.F*.5;
+    const a = b.a*(.6 + .4*Math.sin(time*1.3 + b.ph));
+    glow([x0 - w0, y0, x0 + w0, y0, x1 + w1, y1, x1 - w1, y1], a, 'rgb(255,243,207)');
+  }
+  // dust and seeds drifting in the light
+  bx.save(); bx.globalCompositeOperation = 'lighter';
+  for (const m of GOAL.motes){
+    const y = (m.y + time*.12*m.s) % GH, x = m.x + Math.sin(time*.5 + m.ph)*.3 + sun[0]*(GH - y)*.9, z = m.z + sun[2]*(GH - y)*.9;
+    const q = camSpace([x, y, z]); if (q[2] < .3) continue; const [sx, sy] = camProj(q), r = clamp(1.6/q[2]*3, .6, 2.4);
+    bx.globalAlpha = .5 + .4*Math.sin(time*2 + m.ph); bx.fillStyle = '#fff3cf'; bx.fillRect(sx - r/2, sy - r/2, r, r);
+  }
+  bx.restore();
+  cam.F = F0;
+  present();
+}
 const REACH = 8;            // how far away a thing can be picked; the frames show exactly these
 const WARE_HITS = [];       // the frames and name tags drawn last frame, as tap areas
 function grab(x, y){
@@ -4358,7 +4796,7 @@ function grab(x, y){
   let best = null, bd = 1e9;
   // first the name tags and frames on screen: tapping anywhere on one picks that thing
   const inB = (b) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3];
-  for (const h of WARE_HITS){ if (h.it.picked) continue; if (inB(h.tag) || inB(h.box)){ if (h.d < bd){ bd = h.d; best = h.it; } } }
+  for (const h of WARE_HITS){ if (h.door){ if (inB(h.tag) || inB(h.box)){ openGoal(); return; } continue; } if (h.it.picked) continue; if (inB(h.tag) || inB(h.box)){ if (h.d < bd){ bd = h.d; best = h.it; } } }
   if (!best) for (const sg of ware.segs) for (const it of sg.items){
     if (it.picked) continue;
     const q = camSpace(it.c); if (q[2] < .5 || q[2] > REACH) continue;
@@ -4371,6 +4809,7 @@ function grab(x, y){
   const def = best.def;
   ware.bag.push(def.id); ware.bagCv.push(best.cv);
   showGot(def, best.cv);
+  if (def.cat === 'plant' && !S.fakeSeen && !MG){ S.fakeSeen = 1; wSay('fake1'); setTimeout(() => wSay('fake2'), 1500); setTimeout(() => wSay(null), 3600); }
   beep(740 + Math.random()*200, .06, 'square', .04); setTimeout(() => beep(1180, .08, 'triangle', .04), 90); setTimeout(() => beep(1560, .12, 'triangle', .035), 190);
   if (def.id === 'manual'){
     const lj = lockedJobs();
@@ -4388,10 +4827,58 @@ function grab(x, y){
   }
   save(); syncWare();
 }
+/* check mode: look at every find in turn on its pick-up card, art and design first */
+const IV = { i:0, list:null };
+function openItemView(){
+  IV.list = AX_IDS.concat(['balloondog'], ITEMS.filter(it => !it.ax && it.id !== 'balloondog' && it.cat !== 'fix' && it.cat !== 'goal').map(it => it.id)); IV.i = 0;
+  let bar = $('ivBar');
+  if (!bar || !bar.classList){ bar = document.createElement('div'); bar.className = 'iv-bar'; bar.id = 'ivBar'; document.body.appendChild(bar);
+    bar.innerHTML = '<button id="ivPrev">PREV<span class="ja">前へ</span></button><span class="iv-n" id="ivN"></span><button id="ivNext" class="hot">NEXT<span class="ja">次へ</span></button><button id="ivClose">CLOSE<span class="ja">閉じる</span></button>';
+    $('ivPrev').addEventListener('click', () => ivGo(-1)); $('ivNext').addEventListener('click', () => ivGo(1));
+    $('ivClose').addEventListener('click', () => { bar.classList.remove('on'); const el = $('gotCard'); if (el && el.classList) el.classList.remove('show'); GOT = null; openMgPick(); }); }
+  bar.classList.add('on'); ivGo(0);
+}
+function ivGo(d){
+  IV.i = (IV.i + d + IV.list.length) % IV.list.length; const def = BYID[IV.list[IV.i]];
+  showGot(def, 0, true); beep(d ? 880 : 660, .05, 'triangle', .03);
+  const n = $('ivN'); if (n) n.innerHTML = (IV.i + 1) + ' / ' + IV.list.length + '<span class="ja">' + (def.ax ? '作家もの' : (CAT_NAME[def.cat] || ['', ''])[1]) + '</span>';
+}
+/* check mode: straight into the garden hall, without the 90 seconds of walking; nothing is saved */
+function goalCheck(){
+  ware = { bag:[], bagCv:[], newIdx:[], segs:[], phase:'goal', check:true, left:0, start:0, dist:0 };
+  GOAL.t = 0; GOAL.said = 0; GOAL.stat = null;
+  const fl = document.createElement('div'); fl.className = 'goal-flash'; document.body.appendChild(fl); setTimeout(() => fl.remove(), 2400);
+  setMode('goal');
+}
+/* through the door: the garden hall, then the (for now) ending */
+function openGoal(){
+  if (!ware || mode !== 'ware' || ware.phase !== 'go') return;
+  running = false; ware.phase = 'goal'; wSay(null);
+  GOAL.t = 0; GOAL.said = 0; GOAL.stat = null;
+  beep(220, .5, 'triangle', .05); setTimeout(() => beep(330, .9, 'triangle', .05), 160); setTimeout(() => beep(495, 1.4, 'triangle', .045), 360);
+  const fl = document.createElement('div'); fl.className = 'goal-flash'; document.body.appendChild(fl); setTimeout(() => fl.remove(), 2400);
+  setMode('goal');
+}
+function tickGoal(dt){
+  GOAL.t += dt; const t = GOAL.t, el = $('gSay');
+  const say = (en, ja) => { if (!el || !el.classList) return; el.textContent = en; const j = document.createElement('span'); j.className = 'ja'; j.textContent = '「' + ja + '」'; el.appendChild(j); el.classList.add('on'); };
+  if (GOAL.said === 0 && t > 3){ GOAL.said = 1; say('...WHAT IS THIS PLACE.', 'なんだ、ここ……'); }
+  if (GOAL.said === 1 && t > 7){ GOAL.said = 2; say('THE AIR FEELS CLEAN IN HERE.', 'ここは、空気がきれいな気がする'); }
+  if (GOAL.said === 2 && t > 12){ GOAL.said = 3; if (el && el.classList) el.classList.remove('on');
+    if (!S.cleared && !(ware && ware.check)){ S.cleared = true; save(); }
+    $('clearStats').textContent = 'Charges ' + S.shifts + ' / Warehouse runs ' + S.runs + ' / Items ' + (S.items.length + (ware ? ware.bag.length : 0)) + ' / O2 made ' + fmt(S.made) + ' s';
+    show('clear', true); }
+}
+function wSay(k){
+  const el = $('wSay'); if (!el || !el.classList) return;
+  if (!k || mode !== 'ware'){ el.classList.remove('on'); return; }
+  const l = OP_LINES[k]; el.textContent = l[0].replace(/^ME> /, '');
+  const j = document.createElement('span'); j.className = 'ja'; j.textContent = '「' + l[1] + '」'; el.appendChild(j); el.classList.add('on');
+}
 function endRun(outOfAir){
   if (!ware || ware.phase === 'end') return;
   running = false; if ($('runBtn')) $('runBtn').classList.remove('held');
-  ware.phase = 'end'; ware.endT = .3; ware.out = outOfAir;
+  ware.phase = 'end'; ware.endT = .3; ware.out = outOfAir; wSay(null);
   if (!outOfAir){ S.o2 += ware.left; }
   const depth = Math.max(0, 1.4 - cam.z);
   ware.depth = depth;
@@ -4415,12 +4902,12 @@ function showResult(){
   const counts = {};
   for (const id of ware.bag) counts[id] = (counts[id] || 0) + 1;
   for (const id in counts){
-    const def = BYID[id], rare = def.cat === 'goal' || def.cat === 'ticket' || def.cat === 'fix' || def.cat === 'manual' || def.cat === 'gear' || def.cat === 'armor';
+    const def = BYID[id], rare = !!def.ax || def.cat === 'goal' || def.cat === 'ticket' || def.cat === 'fix' || def.cat === 'manual' || def.cat === 'gear' || def.cat === 'armor';
     const row = document.createElement('div'); row.className = 'res-line' + (rare ? ' rare' : '');
     const l = document.createElement('span'); l.textContent = def.en + (counts[id] > 1 ? ' ×' + counts[id] : '');
     const j = document.createElement('span'); j.className = 'ja'; j.textContent = def.ja; l.appendChild(j);
     const r = document.createElement('span'); r.className = 'tag';
-    r.textContent = def.cat === 'ticket' ? 'TICKET / チケット' : def.cat === 'fix' ? 'ROOM / 部屋に追加' : def.cat === 'manual' ? 'NEW CHARGE / チャージ解放' : def.cat === 'gear' ? 'GEAR / 装備' : def.cat === 'armor' ? 'RARE / レア' : def.cat === 'junk' ? 'JUNK / ゴミ' : def.cat.toUpperCase();
+    r.textContent = def.ax ? 'ART & DESIGN / 作家もの' : def.cat === 'ticket' ? 'TICKET / チケット' : def.cat === 'fix' ? 'ROOM / 部屋に追加' : def.cat === 'manual' ? 'NEW CHARGE / チャージ解放' : def.cat === 'gear' ? 'GEAR / 装備' : def.cat === 'armor' ? 'RARE / レア' : def.cat === 'junk' ? 'JUNK / ゴミ' : def.cat.toUpperCase();
     row.appendChild(l); row.appendChild(r); list.appendChild(row);
   }
   $('resCount').textContent = ware.bag.length;
@@ -4505,7 +4992,7 @@ $('binderClose').addEventListener('click', () => show('binderCard', false));
 $('tapeClose').addEventListener('click', () => show('tapeCard', false));
 $('tapeBtn').addEventListener('click', openTapes);
 /* the things you own, listed: what each one is, and whether it is out in the room */
-const CAT_NAME = { furniture:['FURNITURE','家具'], art:['ART','絵・飾り'], hang:['HANGING','吊るす物'], shelf:['SHELVES','棚'], plant:['FAKE PLANTS','フェイクの植物'], book:['BOOKS','本'], clothes:['CLOTHES','服'], armor:['ARMOUR','甲冑'], junk:['ODDS AND ENDS','がらくた'], gear:['GEAR','道具'], manual:['MANUALS','手順書'], goal:['THE REAL PLANT','本物の植物'] };
+const CAT_NAME = { design:['ART & DESIGN','作家もの'], furniture:['FURNITURE','家具'], art:['ART','絵・飾り'], hang:['HANGING','吊るす物'], shelf:['SHELVES','棚'], plant:['FAKE PLANTS','フェイクの植物'], book:['BOOKS','本'], clothes:['CLOTHES','服'], armor:['ARMOUR','甲冑'], junk:['ODDS AND ENDS','がらくた'], gear:['GEAR','道具'], manual:['MANUALS','手順書'], goal:['THE REAL PLANT','本物の植物'] };
 function openInv(){
   let ov = $('invPick');
   if (!ov){ ov = document.createElement('div'); ov.className = 'ov mg-pick'; ov.id = 'invPick'; document.body.appendChild(ov); ov.addEventListener('pointerdown', e => { if (e.target === ov) show('invPick', false); }); }
@@ -4515,10 +5002,11 @@ function openInv(){
   const list = ov.querySelector('.inv-list');
   if (!rows.length) list.innerHTML = '<div class="inv-empty">NOTHING YET<span class="ja">まだ何もない。倉庫で拾うとここに並ぶ</span></div>';
   const order = Object.keys(CAT_NAME);
-  rows.sort((a, b) => (order.indexOf(a.def.cat) - order.indexOf(b.def.cat)) || a.def.en.localeCompare(b.def.en));
+  const grp = d => d.ax ? 'design' : d.cat;
+  rows.sort((a, b) => (order.indexOf(grp(a.def)) - order.indexOf(grp(b.def))) || a.def.en.localeCompare(b.def.en));
   let lastCat = null;
   for (const r of rows){
-    if (r.def.cat !== lastCat){ lastCat = r.def.cat; const h = document.createElement('div'); h.className = 'inv-cat'; const cn = CAT_NAME[lastCat] || [lastCat.toUpperCase(), '']; h.innerHTML = cn[0] + '<span class="ja">' + cn[1] + '</span>'; list.appendChild(h); }
+    if (grp(r.def) !== lastCat){ lastCat = grp(r.def); const h = document.createElement('div'); h.className = 'inv-cat'; const cn = CAT_NAME[lastCat] || [lastCat.toUpperCase(), '']; h.innerHTML = cn[0] + '<span class="ja">' + cn[1] + '</span>'; list.appendChild(h); }
     const note = ITEM_NOTE[r.def.id] || ['', ''], b = document.createElement('button'); b.className = 'mg-item inv-item' + (r.it.off ? ' off' : '');
     b.innerHTML = '<span class="mg-en">' + r.def.en + '<span class="ja">' + r.def.ja + '</span>' + (r.def.by ? '<span class="inv-by">' + r.def.by + '</span>' : '') + '<span class="inv-note">' + note[0] + '<span class="ja">' + note[1] + '</span></span></span><span class="inv-sw">' + (r.it.off ? 'OFF<span class="ja">しまう</span>' : 'ON<span class="ja">置く</span>') + '</span>';
     b.addEventListener('click', () => { toggleItem(r.i); beep(r.it.off ? 330 : 660, .05, 'triangle', .03); openInv(); });
@@ -4536,7 +5024,7 @@ function toggleItem(i){
 $('invBtn').addEventListener('click', openInv);
 $('shiftQuit').addEventListener('click', () => finishShift(true));
 $('resOk').addEventListener('click', closeResult);
-$('clearOk').addEventListener('click', () => show('clear', false));
+$('clearOk').addEventListener('click', () => { show('clear', false); if (mode === 'goal' && ware && ware.check){ const g = $('gSay'); if (g && g.classList) g.classList.remove('on'); ware = null; setMode('room'); openMgPick(); return; } if (mode === 'goal' && ware){ const g = $('gSay'); if (g && g.classList) g.classList.remove('on'); ware.phase = 'end'; showResult(); } });
 $('themeBtn') && $('themeBtn').addEventListener('click', () => { const ks = ['O','K','M','N','L','U']; applyTheme(ks[(ks.indexOf(S.theme || 'O') + 1) % ks.length]); });
 function swatch(mat){
   const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), im = x.createImageData(32, 32), fn = TEXDEF[mat];
@@ -4618,7 +5106,12 @@ function openMgPick(){
     b.addEventListener('click', () => { show('mgPick', false); beep(660, .06, 'triangle', .04); startShift(j); }); list.appendChild(b); });
   const row = document.createElement('div'); row.className = 'mg-foot';
   row.innerHTML = '<button class="mg-copy" id="mgCopy">COPY RECORDS<span class="ja">記録をコピー</span></button><button class="mg-copy ghost" id="mgClear">CLEAR<span class="ja">記録を消す</span></button>';
+  const row2 = document.createElement('div'); row2.className = 'mg-foot';
+  row2.innerHTML = '<button class="mg-copy" id="mgItems">ITEMS<span class="ja">拾い物を見る</span></button><button class="mg-copy" id="mgGoal">GOAL<span class="ja">ゴールの部屋へ</span></button>';
+  ov.querySelector('.mg-box').appendChild(row2);
   ov.querySelector('.mg-box').appendChild(row);
+  $('mgItems').addEventListener('click', () => { show('mgPick', false); openItemView(); });
+  $('mgGoal').addEventListener('click', () => { show('mgPick', false); goalCheck(); });
   $('mgCopy').addEventListener('click', () => { const t = mgText(); const done = () => { $('mgCopy').innerHTML = 'COPIED<span class="ja">コピーしました</span>'; };
     try{ navigator.clipboard.writeText(t).then(done, () => { mgCopyOld(t); done(); }); }catch(e){ mgCopyOld(t); done(); } });
   $('mgClear').addEventListener('click', () => { if (!$('mgClear').dataset.sure){ $('mgClear').dataset.sure = 1; $('mgClear').innerHTML = 'TAP AGAIN<span class="ja">もう一度押すと消えます</span>'; return; } try{ localStorage.removeItem(KEY + '_mg'); }catch(e){} openMgPick(); });
@@ -4718,11 +5211,12 @@ function frame(ts){
   const p0 = (window.performance && performance.now) ? performance.now() : 0;
   tickShift(dt);
   if (mode === 'ware' && ware){ tickWare(dt); if (ware) renderWare(t); }
+  else if (mode === 'goal'){ tickGoal(dt); renderGoal(t); }
   else if (mode === 'room'){
     animRoom(dt); tickOpening(dt); tickO2Disp(dt); tickTut(dt);
     renderRoom(t); roomDirty = false;
   }
-  if (mode === 'room' || mode === 'ware') crtPost(t, dt);
+  if (mode === 'room' || mode === 'ware' || mode === 'goal') crtPost(t, dt);
   if (mode === 'room'){ try{ drawDials(); }catch(e){} }
   try{ drawGot(); }catch(e){}
   syncCrt();
@@ -4747,10 +5241,11 @@ const OP_LINES = {
   win:['ME> RIGHT. THE WINDOW WILL NOT OPEN.', '窓、開かないんだった', 1],
   hit:['ME> HM? SOMETHING HIT THE WINDOW...', 'ん、窓に何か……チラシ？', 1],
   tap:['TAP THE FLYER ON THE WINDOW', '窓のチラシをタップ', 0],
-  how1:['THIS GAME 1/4 - MAKE EXTRA OXYGEN WITH THE GENERATOR.', '酸素生成機で余分な酸素を作る', 3],
-  how2:['THIS GAME 2/4 - FILL TANKS WITH THAT OXYGEN.', '作った酸素をボンベに詰める', 3],
-  how3:['THIS GAME 3/4 - GO TO EVERGREEN. FIND MANUALS FOR BETTER WAYS TO MAKE OXYGEN.', 'エバーグリーンで手順書を探し、効率のいい酸素の作り方を覚える', 3],
-  how4:['THIS GAME 4/4 - SOMEWHERE DEEP INSIDE, A REAL PLANT MAY STILL REMAIN.', '奥のどこかに、本物の植物が残っているかもしれない', 3],
+  how1:['THIS GAME 1/3 - MAKE OXYGEN.', '酸素を作る', 3],
+  how2:['THIS GAME 2/3 - SEARCH EVERGREEN ON THAT OXYGEN.', '作った分の酸素でホームセンターを探索する', 3],
+  how3:['THIS GAME 3/3 - TAKE HOME WHAT YOU FIND.', '見つけたものは家に持ち帰る', 3],
+  fake1:['ME> IS THIS...!!!', 'これは…！！！', 1],
+  fake2:['ME> ...A FAKE.', '……にせものか', 1],
   jiri:['ME> AT THIS RATE... I WILL NOT LAST LONG.', 'このままだとジリ貧だな…', 1],
   plant3:['ME> IF THERE ARE PLANTS... COULD I MAKE OXYGEN?', '植物が残っていれば、酸素が作れるんじゃないか…？', 1],
   huh:['ME> HUH...?', 'あれ…？', 1],
@@ -4778,7 +5273,7 @@ function newsLine(i){
   c.classList.add('on'); tvLT = 0;
 }
 const opLock = () => !S.introSeen && ((S.introMode || 'B') === 'A' || (S.introMode || 'B') === 'B');
-const HOW_FOCUS = { how1:[[-2.95,.85,-2.9], .7], how2:[[-3,1.1,-3], .78], how3:[[WIN.x0 + .42, WIN.y0 + .5, -3.55], .55], how4:[null, 0] };
+const HOW_FOCUS = { how1:[[-2.95,.85,-2.9], .7], how2:[[WIN.x0 + .42, WIN.y0 + .5, -3.55], .55], how3:[null, 0] };
 function opSay(k){ opMsg = { l:OP_LINES[k], t0:TNOW };
   if (k in HOW_FOCUS){ const [p, z] = HOW_FOCUS[k]; camFocus = p; camZoom = z; beep(1800, .02, 'square', .03); } }
 let opQ = null;
@@ -4808,7 +5303,8 @@ function finishOpening(){ S.introSeen = 1; S.flyerOn = 1; save(); buildRoomBase(
 const TUT = {
   1:{ el:'workBtn', dim:['wareBtn'], n:'1/3', l:['FILL THE TANK WITH OXYGEN.', 'ボンベに酸素を詰める'] },
   3:{ el:'o2Val', dim:['workBtn','wareBtn'], n:'2/3', l:['THIS BECOMES YOUR SEARCH TIME.', '倉庫を探せる時間になる'], below:1 },
-  4:{ el:'wareBtn', dim:['workBtn'], n:'3/3', l:['SEARCH AS LONG AS THE AIR LASTS.', '酸素がある分だけ探しに行ける'] }
+  4:{ el:'wareBtn', dim:['workBtn'], n:'3/3', l:['SEARCH AS LONG AS THE AIR LASTS.', '酸素がある分だけ探しに行ける'] },
+  5:{ el:'workBtn', dim:['wareBtn'], n:'3/3', l:['CHARGE AGAIN. THE WAREHOUSE NEEDS 0.5 S.', 'もう一度詰める。倉庫は0.5秒から'] }
 };
 let tutWait = 0, tutT = 0, howWait = 0;
 function tutTarget(k){ const e = $(k); return k === 'o2Val' ? e.parentNode : e; }
@@ -4834,22 +5330,25 @@ function tickTut(dt){
   const busy = mode !== 'room' || !!document.querySelector('.ov.show'), t = $('tutTip');
   if (TUT[n]){ t.classList.toggle('on', !busy); if (!busy) tutPlace(); }
   if (n === 2 && !busy && S.o2 > 0 && o2Disp != null && o2Disp >= S.o2 - 1e-9){ tutT += dt; if (tutT > .5) tutStep(3); }
-  if (n === 3 && !busy){ tutT += dt; if (tutT > 4) tutStep(4); }
+  // the tip points at the warehouse button only while it can be pressed; short of 0.5 s it points back at CHARGE
+  const canGo = S.o2 >= MIN_ENTRY;
+  if (n === 3 && !busy){ tutT += dt; if (tutT > 4) tutStep(canGo ? 4 : 5); }
+  if (n === 4 && !busy && !canGo) tutStep(5);
+  if (n === 5 && !busy && canGo) tutStep(4);
 }
 const HOW = [
-  ['MAKE EXTRA OXYGEN WITH THE GENERATOR.', '酸素生成機で余分な酸素を作る'],
-  ['FILL TANKS WITH THAT OXYGEN.', '作った酸素をボンベに詰める'],
-  ['GO TO EVERGREEN. FIND MANUALS FOR BETTER WAYS TO MAKE OXYGEN.', 'エバーグリーンで手順書を探し、効率のいい酸素の作り方を覚える'],
-  ['SOMEWHERE DEEP INSIDE, A REAL PLANT MAY STILL REMAIN.', '奥のどこかに、本物の植物が残っているかもしれない'] ];
+  ['MAKE OXYGEN.', '酸素を作る'],
+  ['SEARCH EVERGREEN ON THAT OXYGEN.', '作った分の酸素でホームセンターを探索する'],
+  ['TAKE HOME WHAT YOU FIND.', '見つけたものは家に持ち帰る'] ];
 let howI = 0;
 function howShow(){ const [en, ja] = HOW[howI]; $('howN').textContent = (howI + 1) + '/' + HOW.length; const l = $('howLead'); l.textContent = en; const j = document.createElement('span'); j.className = 'ja'; j.textContent = ja; l.appendChild(j);
   $('howOk').innerHTML = howI < HOW.length - 1 ? 'NEXT<span class="ja">次へ</span>' : 'START<span class="ja">はじめる</span>'; }
-function howTour(){ opSeq(['how1', 'how2', 'how3', 'how4'], () => { camFocus = null; camZoom = 0; void 0; if (!S.tutDone) tutWait = 2.6; }); }
+function howTour(){ opSeq(['how1', 'how2', 'how3'], () => { camFocus = null; camZoom = 0; void 0; if (!S.tutDone) tutWait = 2.6; }); }
 function howOpen(){ howI = 0; howShow(); show('howCard', true); }
 $('howOk').addEventListener('click', () => { if (howI < HOW.length - 1){ howI++; howShow(); beep(880, .04, 'triangle', .03); return; } show('howCard', false); void 0; if (!S.tutDone) tutWait = 2.6; beep(880, .05, 'triangle', .04); });
-$('workBtn').addEventListener('click', () => { if (S.tut === 1){ tutClear(); S.tut = 2; tutT = 0; save(); } });
+$('workBtn').addEventListener('click', () => { if (S.tut === 1 || S.tut === 5){ tutClear(); S.tut = 2; tutT = 0; save(); } });
 $('wareBtn').addEventListener('click', () => { if (S.tut === 3 || S.tut === 4) tutDone(); }, true);
-addEventListener('pointerdown', () => { if (S.tut === 3 && tutT > .8) tutStep(4); });
+addEventListener('pointerdown', () => { if (S.tut === 3 && tutT > .8) tutStep(S.o2 >= MIN_ENTRY ? 4 : 5); });
 addEventListener('resize', () => tutPlace());
 /* the B timeline and the A radio lines, ticked from the room loop */
 function tickOpening(dt){
@@ -4969,7 +5468,7 @@ function start(d){
 try{ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => CRISP.clear()); }catch(e){}
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data || null);
-if (window.__CO2_TEST) window.__CO2 = { openMgPick, mgText, drawCounter, toggleItem, openInv, applyThemeO: () => applyTheme("O"), get MG(){ return MG; }, get roomBase(){ return roomBase; }, facesOf, col, lumRoom, newell, norm, applyTheme, setFrame, FV, get S(){ return S; }, shuffleRoom, opTest:{ dark(v){ roomDark = v; }, sayk(k){ opSay(k); }, tv(z, pw, i, pt, lt){ camZoom = z; tvPow = pw; newsIdx = i; tvPT = pt; tvLT = lt == null ? 1 : lt; }, fly(t){ flyerAnim = t == null ? null : {t}; }, say(k, age){ opMsg = { l:OP_LINES[k], t0:TNOW - (age || 0) }; } }, JOBS, ITEMS, genSeg, startShift, tickShift, finishShift, closeShift, enterWarehouse, tickWare, grab, endRun, showResult, closeResult, renderRoom, renderWare, rebuildRoom, cam, get ware(){ return ware; }, get shift(){ return shift; }, setRun, frame };
+if (window.__CO2_TEST) window.__CO2 = { openMgPick, mgText, drawCounter, toggleItem, openInv, applyThemeO: () => applyTheme("O"), get MG(){ return MG; }, get roomBase(){ return roomBase; }, facesOf, col, lumRoom, newell, norm, applyTheme, setFrame, FV, get S(){ return S; }, shuffleRoom, opTest:{ dark(v){ roomDark = v; }, sayk(k){ opSay(k); }, tv(z, pw, i, pt, lt){ camZoom = z; tvPow = pw; newsIdx = i; tvPT = pt; tvLT = lt == null ? 1 : lt; }, fly(t){ flyerAnim = t == null ? null : {t}; }, say(k, age){ opMsg = { l:OP_LINES[k], t0:TNOW - (age || 0) }; } }, JOBS, ITEMS, genSeg, startShift, tickShift, finishShift, closeShift, enterWarehouse, tickWare, grab, endRun, showResult, closeResult, renderRoom, renderWare, renderGoal, GOAL, openGoal, tickGoal, openItemView, ivGo, goalCheck, IV, rebuildRoom, cam, get ware(){ return ware; }, get mode(){ return mode; }, set mode(v){ mode = v; }, get shift(){ return shift; }, setRun, frame };
 }
 </script>
 <div id="crt" aria-hidden="true"><div class="crt-roll"></div></div>
