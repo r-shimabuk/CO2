@@ -262,6 +262,14 @@ body.fr3 #roomBar .big-btn:active{transform:translate(3px,3px);box-shadow:1px 1p
 .job-name{font-size:13px;font-weight:700}
 .job-lv{font-size:9.5px;font-weight:700;letter-spacing:.06em;margin-top:3px;font-variant-numeric:tabular-nums}
 .job-name .ja{font-size:10px;color:var(--ink-dim);margin-left:6px}
+.lv-bar{height:4px;margin-top:4px;background:rgba(235,227,200,.14);position:relative;overflow:hidden}
+.lv-bar i{position:absolute;left:0;top:0;bottom:0;background:#45d65a;background-image:repeating-linear-gradient(90deg,transparent 0 3px,rgba(14,13,11,.5) 3px 4px)}
+.lv-next{font-size:8.5px;font-weight:400;opacity:.8;margin-top:2px;letter-spacing:.04em}
+.lv-n{background:#45d65a;color:#14130f;padding:0 4px}
+.lvup{margin-top:8px;text-align:center;font-weight:700;font-size:20px;letter-spacing:.12em;background:#45d65a;color:#14130f;padding:6px 4px;animation:lvup .5s steps(4) 4}
+.lvup .lvup-n{display:block;font-size:11px;letter-spacing:.08em}
+.lvup .ja{display:block;font-size:9.5px;font-weight:500;letter-spacing:0;margin-top:2px}
+@keyframes lvup{0%{background:#45d65a}50%{background:#f6f2e6}100%{background:#45d65a}}
 .job-desc{font-size:10.5px;color:var(--ink-dim);margin-top:4px;line-height:1.55}
 .job .go{border:none;background:var(--orange);color:var(--white);font-weight:700;font-size:11px;padding:10px 12px;min-width:64px;min-height:44px;cursor:pointer;letter-spacing:.06em}
 .job .go:disabled{background:transparent;color:var(--ink-dim);border:1.5px solid var(--ink-dim)}
@@ -300,12 +308,70 @@ body.fr3 #roomBar .big-btn:active{transform:translate(3px,3px);box-shadow:1px 1p
 .sstat.pay{text-align:right}
 .sstat.pay .v{color:var(--orange)}
 .controls{display:flex;gap:8px;margin-top:10px;flex-shrink:0}
+.pad{display:grid;gap:4px;width:100%}
+.mail-n{display:inline-block;min-width:14px;background:#45d65a;color:#14130f;font-size:9px;padding:0 3px;margin-left:3px;animation:mailBlink .5s steps(2) infinite}
+@keyframes mailBlink{50%{background:#ffd84a}}
+.mail-row{align-items:center}
+.mail-row .mail-dot{flex:none;width:7px;height:7px;background:#45d65a;margin-top:2px;animation:mailBlink .6s steps(2) infinite}
+.mail-row.read .mail-dot{background:transparent;border:1px solid #3a362e;animation:none}
+.mail-row.read{color:#8f8a78}
+.mail-from{display:block;font-size:8.5px;color:#6f6a5c;margin-top:3px;letter-spacing:.06em}
+.mail-s{color:#ebe3c8;font-size:15px;font-weight:700;line-height:1.3;padding:6px 2px 2px}
+.mail-s .ja,.mail-b .ja,.mail-fx .ja{display:block;font-size:10.5px;font-weight:400;color:#8f8a78;margin-top:3px}
+.mail-b{color:#ebe3c8;font-size:12px;line-height:1.55;padding:6px 2px 8px;border-top:1px dotted #3a362e}
+.mail-fx{background:#45d65a;color:#14130f;font-weight:700;font-size:16px;text-align:center;padding:8px;letter-spacing:.1em}
+.mail-fx .ja{color:#14130f}
+.mail-minus .mail-fx{background:#ff5a3a}
+.mail-toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:60;width:min(340px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;text-align:left;background:#14130f;color:#ebe3c8;border:1px solid #45d65a;font:inherit;padding:8px 10px;cursor:pointer;animation:mtIn .25s steps(4) both}
+.mail-toast.out{animation:mtOut .3s steps(3) forwards}
+@keyframes mtIn{from{transform:translate(-50%,-140%)}to{transform:translate(-50%,0)}}
+@keyframes mtOut{to{transform:translate(-50%,-160%)}}
+.mail-toast .mt-dot{flex:none;width:8px;height:8px;background:#45d65a;animation:mailBlink .3s steps(2) infinite}
+.mail-toast .mt-k{flex:none;font-size:10px;font-weight:700;color:#45d65a;letter-spacing:.08em}
+.mail-toast .mt-k .ja{display:block;font-size:8px;font-weight:400;color:#8f8a78}
+.mail-toast .mt-s{flex:1;min-width:0;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mail-toast .mt-s .ja{display:block;font-size:9.5px;font-weight:400;color:#8f8a78;overflow:hidden;text-overflow:ellipsis}
+.job.crank{opacity:.75;border-style:dashed}
+.job.crank .job-name{font-size:12px}
+.dex-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px}
+.dex-c{position:relative;display:flex;flex-direction:column;align-items:stretch;background:#14130f;color:#ebe3c8;border:1px solid #6f6a5c;font:inherit;font-size:8px;padding:2px 2px 3px;cursor:pointer;line-height:1.15;overflow:hidden;min-width:0}
+.dex-c .dex-img{display:block;width:100%;aspect-ratio:1/1;background-image:radial-gradient(#2a2720 1px,transparent 1px);background-size:4px 4px}
+.dex-c .dex-img canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.dex-c .dex-t{display:block;font-size:7.5px;color:#ebe3c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.dex-c .dex-n{position:absolute;left:3px;top:2px;font-size:7.5px;color:#45d65a;letter-spacing:.06em;z-index:1}
+.dex-c.no{border-style:dashed;border-color:#3a362e;cursor:default}
+.dex-c.no .dex-t{color:#4a463c}
+.dex-c.no .dex-n{color:#3a362e}
+.dex-c.ax{border-color:#ffd84a}
+.pad-b{min-height:46px;background:#14130f;color:#ebe3c8;border:1px solid #6f6a5c;font:inherit;font-size:13px;font-weight:700;letter-spacing:.06em;cursor:pointer;touch-action:none;padding:4px 2px;line-height:1.15}
+.pad.small .pad-b{min-height:34px;font-size:15px}
+.pad-b .ja{display:block;font-size:9px;font-weight:400;color:#8f8a78;letter-spacing:0;margin-top:2px}
+.pad-b.hot{border-color:#45d65a;color:#45d65a}
+.pad-b.lit{background:#45d65a;color:#14130f;border-color:#45d65a}
+.pad-b.lit .ja{color:#14130f}
+.pad-b.push{transform:translateY(1px);filter:brightness(1.25)}
 .hint{flex:1;min-height:64px;border:1.5px dashed var(--orange);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--orange);letter-spacing:.06em}
 .hint .ja{font-size:10px;color:var(--ink-dim);margin-top:3px}
 .cue{position:absolute;inset:0;z-index:6;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px}
 .cue .how{font-size:14px;font-weight:600;line-height:1.6;max-width:290px}
 .cue .how .ja{display:block;font-size:11px;font-weight:400;color:var(--ink-dim);margin-top:6px}
 .cue .cnt{font-size:56px;font-weight:700;color:var(--orange);margin-top:18px;min-height:60px;line-height:1}
+.cbig{position:absolute;right:10px;top:22px;z-index:5;pointer-events:none;font-weight:700;letter-spacing:.06em;color:#45d65a;text-shadow:0 0 6px rgba(69,214,90,.7);text-align:right;line-height:1}
+.cbig b{display:block;font-size:1.9em;letter-spacing:0}
+.cbig.t2{color:#ffd84a;text-shadow:0 0 8px rgba(255,216,74,.8)}
+.cbig.t3{color:#fffbe8;text-shadow:0 0 6px #ffd84a,0 0 14px #ff8a3a}
+.cbig.pop{animation:cpop .18s ease-out}
+@keyframes cpop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+.cbreak{position:absolute;right:10px;top:22px;z-index:5;pointer-events:none;font-size:11px;font-weight:700;color:#ebe3c8;opacity:.8;animation:floatUp .7s ease-out forwards}
+.grade{position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-50%);font-weight:700;font-size:26px;letter-spacing:.1em;animation:gradeIn .9s ease-out forwards}
+.grade.g-perfect{color:#fffbe8;font-size:34px;text-shadow:0 0 8px #ffd84a,0 0 18px #45d65a}
+.grade.g-great{color:#ffd84a;text-shadow:0 0 8px rgba(255,216,74,.7)}
+.grade.g-good{color:#45d65a;font-size:20px}
+.grade.g-miss{color:#ebe3c8;font-size:18px;opacity:.8}
+@keyframes gradeIn{0%{transform:translate(-50%,-50%) scale(1.6);opacity:0}15%{transform:translate(-50%,-50%) scale(1);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-90%);opacity:0}}
+.pflash{position:absolute;inset:0;z-index:7;pointer-events:none;background:#fffbe8;animation:pflash .26s ease-out forwards}
+.pflash.soft{background:#45d65a}
+@keyframes pflash{0%{opacity:.75}100%{opacity:0}}
 .judge{position:absolute;z-index:5;pointer-events:none;white-space:nowrap;font-weight:700;font-size:13px;color:var(--orange);transform:translate(-50%,-50%);animation:floatUp .8s ease-out forwards}
 .judge.miss{color:var(--ink)}
 .slip{position:absolute;inset:0;z-index:7;background:var(--orange);color:var(--bg);display:flex;flex-direction:column;padding:14px 16px 12px;overflow-y:auto;touch-action:pan-y}
@@ -317,6 +383,18 @@ body.fr3 #roomBar .big-btn:active{transform:translate(3px,3px);box-shadow:1px 1p
 .slip-line .ja{display:inline;margin-left:6px;font-size:10px;font-weight:400;opacity:.85}
 .slip-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;padding-top:6px;border-top:2px dashed rgba(22,17,13,.55);font-weight:700}
 .slip-total .amt{font-family:var(--mono);font-size:28px;font-weight:400}
+.slip-line.pend,.lvup.pend{visibility:hidden}
+.slip-total .amt.rolling{color:#2e9e3e}
+.slip-total .amt.landed{animation:landed .3s ease-out}
+@keyframes landed{0%{transform:scale(1.18)}100%{transform:scale(1)}}
+.slip.jack .amt{animation:jackc .24s steps(3) infinite}
+@keyframes jackc{0%{color:#e3322e}33%{color:#c98a00}66%{color:#2e9e3e}}
+.lamps{position:absolute;inset:0;pointer-events:none;z-index:70}
+.lamps i{position:absolute;background-repeat:repeat;animation:lampRun .36s steps(2) infinite}
+.lamps .lt,.lamps .lb{left:0;right:0;height:10px;background-image:radial-gradient(circle,#ffd84a 0 2.5px,transparent 3.5px),radial-gradient(circle,#ff5a3a 0 2.5px,transparent 3.5px);background-size:20px 10px;background-position:0 0,10px 0}
+.lamps .ll,.lamps .lr{top:0;bottom:0;width:10px;background-image:radial-gradient(circle,#ffd84a 0 2.5px,transparent 3.5px),radial-gradient(circle,#ff5a3a 0 2.5px,transparent 3.5px);background-size:10px 20px;background-position:0 0,0 10px}
+.lamps .lt{top:2px}.lamps .lb{bottom:2px}.lamps .ll{left:2px}.lamps .lr{right:2px}
+@keyframes lampRun{0%{filter:none}50%{filter:hue-rotate(40deg) brightness(1.4)}100%{filter:none}}
 .slip .row{display:flex;gap:8px;margin-top:auto;padding-top:10px}
 .slip .big-btn{min-height:48px;font-size:13px;background:var(--bg);color:var(--orange)}
 .slip .big-btn.ghost{background:transparent;color:var(--bg);border-color:var(--bg)}
@@ -438,6 +516,8 @@ body.thO .th-top .brand{position:static;display:flex;align-items:center;padding:
 body.thO .th-top .place{flex:1;display:flex;align-items:center;padding:2px 7px;font-size:10px;order:0;flex-basis:auto}
 body.thO .th-top .icon-btn{width:30px;height:auto;min-height:24px;border:1px solid var(--cr-line);flex:none}
 body.thO .th-keys{flex-wrap:wrap;row-gap:3px}
+body.thO .th-giz canvas{display:block;width:100%;height:22px;pointer-events:auto}
+.th-giz canvas{display:block;width:100%;height:22px}
 body.thO .th-keys > *{flex:1 1 auto}
 body.thO .th-keys .pal-btn{border:1px solid var(--cr-line);min-height:26px;padding:2px 5px;font-size:10px;white-space:nowrap}
 body.thO .th-keys .pal-btn .ja{font-size:9px}
@@ -541,10 +621,11 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
       <button class="icon-btn" id="menuBtn" aria-label="Menu">≡</button>
     </div>
     <div class="th-keys">
-      <button class="pal-btn" id="decorBtn">WALLS<span class="ja">壁と床</span></button>
       <button class="pal-btn" id="shuffleBtn">SHUFFLE<span class="ja">模様替え</span></button>
       <button class="pal-btn" id="tapeBtn">TAPES<span class="ja">曲</span></button>
       <button class="pal-btn" id="invBtn">ITEMS<span class="ja">持ち物</span></button>
+      <button class="pal-btn" id="bookBtn">BOOK<span class="ja">図鑑</span></button>
+      <button class="pal-btn" id="mailBtn">MAIL<span class="ja">受信</span></button>
       <div class="chips" id="chips"></div>
     </div>
     <div class="th-main">
@@ -555,6 +636,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
       <div class="th-dial"><canvas id="dialClock" width="44" height="44"></canvas><span>TIME<span class="ja">時刻</span></span></div>
       <div class="th-dial"><canvas id="dialO2" width="44" height="44"></canvas><span>TANK<span class="ja">ボンベ</span></span></div>
     </div>
+    <div class="th-giz"><canvas id="gizmo"></canvas></div>
     <div class="stat-row th-stats"><span>DEEPEST<span class="ja">最深</span><b class="num" id="deepVal">0.00 m</b></span><span>ITEMS<span class="ja">持ち帰った物</span><b class="num" id="itemsVal">0</b></span></div>
   </div>
 </div>
@@ -616,7 +698,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
 </div>
 <div class="ov" id="jobBoard">
   <div class="card">
-    <h2>CHARGE<span class="ja">酸素チャージ</span></h2>
+    <h2>OXYGEN RECIPES<span class="ja">酸素のレシピ</span></h2>
     <div class="jobs" id="jobList"></div>
     <div class="row"><button class="big-btn ghost" id="jobClose">CLOSE<span class="ja">閉じる</span></button></div>
   </div>
@@ -631,7 +713,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
 </div>
 <div class="ov" id="binderCard">
   <div class="card">
-    <h2>MANUALS<span class="ja">チャージの手順書</span></h2>
+    <h2>RECIPE BOOK<span class="ja">レシピ帳</span></h2>
     <div class="bd-sub" id="binderSub"></div>
     <div class="bd-list" id="binderList"></div>
     <div id="binderGear"></div>
@@ -709,7 +791,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
 <div class="shift" id="shift">
   <div class="shift-in">
     <div class="shift-top">
-      <span class="shift-no" id="shiftNo">CHARGE #001</span>
+      <span class="shift-no" id="shiftNo">OXYGEN RECIPE 01</span>
       <span class="shift-ag">.co2 Oxygen Staffing — 酸素人材派遣</span>
       <button class="quit" id="shiftQuit">QUIT / やめる</button>
     </div>
@@ -840,7 +922,7 @@ function leaf(a, b){ return tf(tf(tf(P(0,0,.09,0,0,.5,4,'v'), rotZ(a)), rotY(b))
 /* ---------- item catalogue ----------
    floor items: footprint within ±0.45, origin at bottom centre
    wall items (wall:1): face +z, centred on y=0, back at z=0          */
-const ITEM_NOTE = {"can": ["An empty drink can. The label has faded.", "飲み物の空き缶。ラベルは色あせている"], "bottle": ["A glass bottle. No cap, no smell.", "ガラスのビン。ふたはなく、匂いもしない"], "cardboard": ["A flattened box from the stock room.", "倉庫の奥にあった、つぶれたダンボール"], "tire": ["A worn car tyre. Nobody drives now.", "すり減った車のタイヤ。今は誰も車に乗らない"], "tv": ["The screen is cracked. It will not turn on.", "画面が割れている。電源は入らない"], "bucket": ["A plastic bucket. Still holds water.", "プラスチックのバケツ。水はまだ漏れない"], "cone": ["A traffic cone from the car park.", "駐車場にあったカラーコーン"], "duck": ["A rubber duck. It squeaks once.", "ゴムのアヒル。一度だけ鳴った"], "sock": ["One sock. The other is not here.", "片方の靴下。もう片方は見つからない"], "globe": ["The borders on it are out of date.", "描かれている国境は、もう古い"], "head": ["A shop mannequin head. No wig.", "店のマネキンの頭。かつらはない"], "boot": ["A single work boot, size 27.", "片方だけの作業用ブーツ。27センチ"], "fan": ["An electric fan. Moves the air, makes none.", "扇風機。空気は動かすが、作りはしない"], "cap": ["A cap with the store name worn off.", "店の名前がすり切れたキャップ"], "mug": ["A mug with a chip on the rim.", "ふちの欠けたマグカップ"], "radio": ["A radio with no batteries.", "電池の入っていないラジオ"], "sofa": ["A two-seat sofa from the display floor.", "売り場に展示されていた2人掛けのソファ"], "chair": ["A plain dining chair.", "ふつうのダイニングチェア"], "table": ["A low table. Fits beside a bed.", "低いテーブル。ベッドの横に置ける"], "lamp": ["A floor lamp. Warm bulb, still good.", "フロアランプ。暖かい色の電球はまだ点く"], "shelf": ["A bookshelf with one loose board.", "板が一枚ゆるい本棚"], "stool": ["A round stool. Wobbles a little.", "丸イス。少しぐらつく"], "drawer": ["A chest of drawers. The bottom one sticks.", "引き出し。いちばん下が引っかかる"], "plant": ["Plastic leaves, a price tag still on the pot. It makes no oxygen.", "プラスチックの葉。鉢には値札のまま。酸素は作らない"], "cactus": ["A plastic cactus. Never needs water.", "プラスチックのサボテン。水はいらない"], "leafy": ["Silk leaves on wire stems. Dusty.", "針金の茎に布の葉。ほこりをかぶっている"], "books": ["A stack of books. Some pages are stuck together.", "本の山。ページがくっついたものもある"], "comics": ["Old comics. The last volume is missing.", "古いマンガ。最終巻だけない"], "armor": ["A suit of armour from a hobby shelf.", "趣味の売り場にあった甲冑"], "paint1": ["An abstract painting. No signature.", "抽象画。サインはない"], "paint2": ["A sunset. The sky outside has not looked like this for years.", "夕日の絵。外の空はもう何年もこんな色をしていない"], "portrait": ["A portrait of someone nobody remembers.", "誰も覚えていない人の肖像画"], "mountain": ["A painting of a green mountain.", "緑の山の絵"], "stilllife": ["A vase of flowers, in oil paint.", "花瓶の花の油絵"], "clock": ["Stopped at 4:12.", "4時12分で止まっている"], "poster": ["A poster of the planets.", "惑星のポスター"], "shirt": ["A pressed shirt on a hanger.", "アイロンのかかったシャツ"], "jacket": ["A light jacket. One button left.", "薄手のジャケット。ボタンはひとつだけ"], "helmet": ["Work helmet. +25% oxygen per CHARGE.", "作業用ヘルメット。チャージの酸素 +25%"], "sneakers": ["Running shoes. You walk faster in the warehouse.", "運動靴。倉庫を速く歩ける"], "dict": ["A translation book. +3 s on each CHARGE.", "翻訳の本。チャージの時間 +3秒"], "manual": ["Instructions for a new way to make oxygen.", "新しい酸素の作り方の手順書"], "fx_wall": ["A roll of plain wallpaper.", "無地の壁紙のロール"], "fx_floor": ["A box of parquet blocks.", "寄木の床材の箱"], "fx_ceil": ["A stack of ceiling tiles.", "天井パネルの束"], "fx_rug": ["A rolled-up rug.", "巻いたラグ"], "fx_pc": ["An old computer. It still boots.", "古いパソコン。まだ起動する"], "fx_fan": ["A ventilation fan for the wall.", "壁につける換気扇"], "fx_curtain": ["Curtains and a blind for the window.", "窓のカーテンとブラインド"], "fx_bedding": ["A clean set of bedding, still sealed.", "未開封の布団一式"], "fx_tv": ["An old television that still shows the news.", "まだニュースが映る古いテレビ"], "fx_radio": ["A radio that still picks up a station.", "まだ局が入るラジオ"], "fx_wall2": ["Sage green wallpaper.", "セージ色の壁紙"], "fx_wall3": ["A can of pale blue paint.", "薄い青のペンキ"], "fx_wall4": ["Oak panels for one wall.", "壁一面ぶんのオークの板"], "fx_wall5": ["Pale pink wallpaper.", "淡いピンクの壁紙"], "fx_wall6": ["A can of pale grey paint.", "薄いグレーのペンキ"], "fx_wall7": ["A can of mint paint.", "ミント色のペンキ"], "fx_wall8": ["White brick slips for a wall.", "壁に貼る白いレンガタイル"], "fx_rug2": ["A round rug.", "丸いラグ"], "fx_rug3": ["A zigzag rug.", "ジグザグ模様のラグ"], "fx_floor2": ["Grey floor tiles.", "グレーの床タイル"], "fx_floor3": ["A roll of oat carpet.", "ベージュの絨毯のロール"], "fx_floor4": ["Tatami mats, still smelling of straw.", "まだい草の匂いがする畳"], "giantplant": ["A real plant. Its leaves move by themselves.", "本物の植物。葉がひとりでに動く"], "ticket": ["Use it in your room to rearrange everything.", "部屋で使うと、家具をすべて入れ替えられる"], "crt": ["A little TV. It works.", "小さなテレビ。映る"], "aquarium": ["A fish tank. No fish.", "水槽。魚はいない"], "lavalamp": ["A lava lamp. The wax still rises.", "ラバランプ。ろうはまだ上がっていく"], "metronome": ["A metronome. Keeps time for no one.", "メトロノーム。誰のためでもなく拍を刻む"], "clock2": ["A wall clock. Still ticking.", "壁掛け時計。まだ動いている"], "bigcase": ["A tall bookcase, empty.", "空の大きな本棚"], "cubeshelf": ["A cube shelf, empty.", "空のキューブ棚"], "glasscase": ["A glass display cabinet, empty.", "空のガラスの飾り棚"], "crate": ["A wooden crate, empty.", "空の木箱"], "paperback": ["A paperback with a bus ticket as a bookmark.", "バスの切符がしおりの文庫本"], "hardcover": ["Three hardcovers from the same series.", "同じシリーズのハードカバー3冊"], "figure": ["A tiny robot figure. One arm moves.", "小さなロボットのフィギュア。片腕が動く"], "snowglobe": ["A snow globe of a town that is gone.", "もうない町のスノードーム"], "candle": ["Half a candle.", "使いかけのろうそく"], "jar": ["A jar full of loose buttons.", "ばらばらのボタンが詰まったビン"], "cassette": ["A cassette tape. Play it in your room.", "カセットテープ。部屋で流せる"], "trophy": ["A small trophy. The name plate is blank.", "小さなトロフィー。名札は空白"], "shell": ["A seashell. Nobody here has seen the sea.", "貝殻。ここにいる誰も海を見たことがない"], "minicactus": ["A tiny fake cactus with a price tag.", "値札つきの、ちいさなフェイクサボテン"], "pendant": ["A pendant lamp for the ceiling.", "天井から吊るすランプ"], "lantern": ["A paper lantern.", "紙のちょうちん"], "mobile": ["A hanging mobile. Turns in any draught.", "吊るすモビール。少しの風で回る"], "hplant": ["A fake hanging plant. Plastic vines.", "吊り鉢のフェイクグリーン。プラスチックのつる"], "discoball": ["A mirror ball. Throws small lights.", "ミラーボール。小さな光を散らす"], "birdcage": ["An empty birdcage.", "空の鳥かご"], "chandelier": ["A chandelier from the lighting aisle.", "照明売り場のシャンデリア"], "neon_open": ["An OPEN sign. The store is not.", "OPENの看板。店は開いていない"], "neon_heart": ["A heart in neon tube.", "ネオン管のハート"], "neon_bolt": ["A lightning bolt in neon tube.", "ネオン管のイナズマ"], "stringlights": ["A string of small bulbs.", "小さな電球のガーランド"], "gridcab": ["A cabinet with a grid front.", "格子の扉のキャビネット"], "totem": ["A stacked totem shelf.", "積み上げたトーテムの棚"], "tubechair": ["A lounge chair on a bent tube frame.", "曲げたパイプのラウンジチェア"], "zigtable": ["A zigzag side table.", "ジグザグのサイドテーブル"], "flatshelf": ["A flat-pack shelf, built once.", "一度組み立てられた組み立て棚"], "wavelamp": ["A lamp with a wavy stem.", "くねくねした支柱のランプ"], "cubechair": ["A boxy armchair.", "箱型のアームチェア"], "arclamp": ["A floor lamp on a long arc.", "長いアーチのフロアランプ"], "cubestools": ["Three cube stools.", "3つのキューブのスツール"], "plydesk": ["A flat-pack desk.", "組み立て式のデスク"], "plychairs": ["Plywood chairs, stacked.", "重ねた合板の椅子"], "terrazzo": ["A terrazzo side table.", "テラゾーのサイドテーブル"], "divider": ["A screen of colour panels.", "色面のついたて"], "squiggle": ["A bookcase that bends.", "くねくね曲がった本棚"], "tubesofa": ["A sofa on a tube frame.", "パイプフレームのソファ"], "gridcabinet": ["A cabinet of small grid doors.", "小さな格子の扉のキャビネット"], "mushlamp": ["A mushroom-shaped table lamp.", "きのこの形のテーブルランプ"], "glasstable": ["A glass coffee table.", "ガラスのローテーブル"], "beanbag": ["A bean bag. Takes your shape.", "ビーズクッション。体の形になる"], "trolley": ["A three-tier trolley.", "3段のワゴン"], "slabbench": ["A bench made of one thick slab.", "厚い一枚板のベンチ"], "stepshelf": ["A shelf built like a stair.", "階段の形の棚"]};
+const ITEM_NOTE = {"can": ["An empty drink can. The label has faded.", "飲み物の空き缶。ラベルは色あせている"], "bottle": ["A glass bottle. No cap, no smell.", "ガラスのビン。ふたはなく、匂いもしない"], "cardboard": ["A flattened box from the stock room.", "倉庫の奥にあった、つぶれたダンボール"], "tire": ["A worn car tyre. Nobody drives now.", "すり減った車のタイヤ。今は誰も車に乗らない"], "tv": ["The screen is cracked. It will not turn on.", "画面が割れている。電源は入らない"], "bucket": ["A plastic bucket. Still holds water.", "プラスチックのバケツ。水はまだ漏れない"], "cone": ["A traffic cone from the car park.", "駐車場にあったカラーコーン"], "duck": ["A rubber duck. It squeaks once.", "ゴムのアヒル。一度だけ鳴った"], "sock": ["One sock. The other is not here.", "片方の靴下。もう片方は見つからない"], "globe": ["The borders on it are out of date.", "描かれている国境は、もう古い"], "head": ["A shop mannequin head. No wig.", "店のマネキンの頭。かつらはない"], "boot": ["A single work boot, size 27.", "片方だけの作業用ブーツ。27センチ"], "fan": ["An electric fan. Moves the air, makes none.", "扇風機。空気は動かすが、作りはしない"], "cap": ["A cap with the store name worn off.", "店の名前がすり切れたキャップ"], "mug": ["A mug with a chip on the rim.", "ふちの欠けたマグカップ"], "radio": ["A radio with no batteries.", "電池の入っていないラジオ"], "sofa": ["A two-seat sofa from the display floor.", "売り場に展示されていた2人掛けのソファ"], "chair": ["A plain dining chair.", "ふつうのダイニングチェア"], "table": ["A low table. Fits beside a bed.", "低いテーブル。ベッドの横に置ける"], "lamp": ["A floor lamp. Warm bulb, still good.", "フロアランプ。暖かい色の電球はまだ点く"], "shelf": ["A bookshelf with one loose board.", "板が一枚ゆるい本棚"], "stool": ["A round stool. Wobbles a little.", "丸イス。少しぐらつく"], "drawer": ["A chest of drawers. The bottom one sticks.", "引き出し。いちばん下が引っかかる"], "plant": ["Plastic leaves, a price tag still on the pot. It makes no oxygen.", "プラスチックの葉。鉢には値札のまま。酸素は作らない"], "cactus": ["A plastic cactus. Never needs water.", "プラスチックのサボテン。水はいらない"], "leafy": ["Silk leaves on wire stems. Dusty.", "針金の茎に布の葉。ほこりをかぶっている"], "books": ["A stack of books. Some pages are stuck together.", "本の山。ページがくっついたものもある"], "comics": ["Old comics. The last volume is missing.", "古いマンガ。最終巻だけない"], "armor": ["A suit of armour from a hobby shelf.", "趣味の売り場にあった甲冑"], "paint1": ["An abstract painting. No signature.", "抽象画。サインはない"], "paint2": ["A sunset. The sky outside has not looked like this for years.", "夕日の絵。外の空はもう何年もこんな色をしていない"], "portrait": ["A portrait of someone nobody remembers.", "誰も覚えていない人の肖像画"], "mountain": ["A painting of a green mountain.", "緑の山の絵"], "stilllife": ["A vase of flowers, in oil paint.", "花瓶の花の油絵"], "clock": ["Stopped at 4:12.", "4時12分で止まっている"], "poster": ["A poster of the planets.", "惑星のポスター"], "shirt": ["A pressed shirt on a hanger.", "アイロンのかかったシャツ"], "jacket": ["A light jacket. One button left.", "薄手のジャケット。ボタンはひとつだけ"], "helmet": ["Work helmet. +25% oxygen per CHARGE.", "作業用ヘルメット。チャージの酸素 +25%"], "sneakers": ["Running shoes. You walk faster in the warehouse.", "運動靴。倉庫を速く歩ける"], "dict": ["A translation book. +3 s on each CHARGE.", "翻訳の本。チャージの時間 +3秒"], "manual": ["A recipe for a new way to make oxygen.", "新しい酸素の作り方が書かれたレシピ"], "fx_wall": ["A roll of plain wallpaper.", "無地の壁紙のロール"], "fx_floor": ["A box of parquet blocks.", "寄木の床材の箱"], "fx_ceil": ["A stack of ceiling tiles.", "天井パネルの束"], "fx_rug": ["A rolled-up rug.", "巻いたラグ"], "fx_pc": ["An old computer. It still boots.", "古いパソコン。まだ起動する"], "fx_fan": ["A ventilation fan for the wall.", "壁につける換気扇"], "fx_curtain": ["Curtains and a blind for the window.", "窓のカーテンとブラインド"], "fx_bedding": ["A clean set of bedding, still sealed.", "未開封の布団一式"], "fx_tv": ["An old television that still shows the news.", "まだニュースが映る古いテレビ"], "fx_radio": ["A radio that still picks up a station.", "まだ局が入るラジオ"], "fx_wall2": ["Sage green wallpaper.", "セージ色の壁紙"], "fx_wall3": ["A can of pale blue paint.", "薄い青のペンキ"], "fx_wall4": ["Oak panels for one wall.", "壁一面ぶんのオークの板"], "fx_wall5": ["Pale pink wallpaper.", "淡いピンクの壁紙"], "fx_wall6": ["A can of pale grey paint.", "薄いグレーのペンキ"], "fx_wall7": ["A can of mint paint.", "ミント色のペンキ"], "fx_wall8": ["White brick slips for a wall.", "壁に貼る白いレンガタイル"], "fx_rug2": ["A round rug.", "丸いラグ"], "fx_rug3": ["A zigzag rug.", "ジグザグ模様のラグ"], "fx_floor2": ["Grey floor tiles.", "グレーの床タイル"], "fx_floor3": ["A roll of oat carpet.", "ベージュの絨毯のロール"], "fx_floor4": ["Tatami mats, still smelling of straw.", "まだい草の匂いがする畳"], "giantplant": ["A real plant. Its leaves move by themselves.", "本物の植物。葉がひとりでに動く"], "ticket": ["Use it in your room to rearrange everything.", "部屋で使うと、家具をすべて入れ替えられる"], "crt": ["A little TV. It works.", "小さなテレビ。映る"], "aquarium": ["A fish tank. No fish.", "水槽。魚はいない"], "lavalamp": ["A lava lamp. The wax still rises.", "ラバランプ。ろうはまだ上がっていく"], "metronome": ["A metronome. Keeps time for no one.", "メトロノーム。誰のためでもなく拍を刻む"], "clock2": ["A wall clock. Still ticking.", "壁掛け時計。まだ動いている"], "bigcase": ["A tall bookcase, empty.", "空の大きな本棚"], "cubeshelf": ["A cube shelf, empty.", "空のキューブ棚"], "glasscase": ["A glass display cabinet, empty.", "空のガラスの飾り棚"], "crate": ["A wooden crate, empty.", "空の木箱"], "paperback": ["A paperback with a bus ticket as a bookmark.", "バスの切符がしおりの文庫本"], "hardcover": ["Three hardcovers from the same series.", "同じシリーズのハードカバー3冊"], "figure": ["A tiny robot figure. One arm moves.", "小さなロボットのフィギュア。片腕が動く"], "snowglobe": ["A snow globe of a town that is gone.", "もうない町のスノードーム"], "candle": ["Half a candle.", "使いかけのろうそく"], "jar": ["A jar full of loose buttons.", "ばらばらのボタンが詰まったビン"], "cassette": ["A cassette tape. Play it in your room.", "カセットテープ。部屋で流せる"], "trophy": ["A small trophy. The name plate is blank.", "小さなトロフィー。名札は空白"], "shell": ["A seashell. Nobody here has seen the sea.", "貝殻。ここにいる誰も海を見たことがない"], "minicactus": ["A tiny fake cactus with a price tag.", "値札つきの、ちいさなフェイクサボテン"], "pendant": ["A pendant lamp for the ceiling.", "天井から吊るすランプ"], "lantern": ["A paper lantern.", "紙のちょうちん"], "mobile": ["A hanging mobile. Turns in any draught.", "吊るすモビール。少しの風で回る"], "hplant": ["A fake hanging plant. Plastic vines.", "吊り鉢のフェイクグリーン。プラスチックのつる"], "discoball": ["A mirror ball. Throws small lights.", "ミラーボール。小さな光を散らす"], "birdcage": ["An empty birdcage.", "空の鳥かご"], "chandelier": ["A chandelier from the lighting aisle.", "照明売り場のシャンデリア"], "neon_open": ["An OPEN sign. The store is not.", "OPENの看板。店は開いていない"], "neon_heart": ["A heart in neon tube.", "ネオン管のハート"], "neon_bolt": ["A lightning bolt in neon tube.", "ネオン管のイナズマ"], "stringlights": ["A string of small bulbs.", "小さな電球のガーランド"], "gridcab": ["A cabinet with a grid front.", "格子の扉のキャビネット"], "totem": ["A stacked totem shelf.", "積み上げたトーテムの棚"], "tubechair": ["A lounge chair on a bent tube frame.", "曲げたパイプのラウンジチェア"], "zigtable": ["A zigzag side table.", "ジグザグのサイドテーブル"], "flatshelf": ["A flat-pack shelf, built once.", "一度組み立てられた組み立て棚"], "wavelamp": ["A lamp with a wavy stem.", "くねくねした支柱のランプ"], "cubechair": ["A boxy armchair.", "箱型のアームチェア"], "arclamp": ["A floor lamp on a long arc.", "長いアーチのフロアランプ"], "cubestools": ["Three cube stools.", "3つのキューブのスツール"], "plydesk": ["A flat-pack desk.", "組み立て式のデスク"], "plychairs": ["Plywood chairs, stacked.", "重ねた合板の椅子"], "terrazzo": ["A terrazzo side table.", "テラゾーのサイドテーブル"], "divider": ["A screen of colour panels.", "色面のついたて"], "squiggle": ["A bookcase that bends.", "くねくね曲がった本棚"], "tubesofa": ["A sofa on a tube frame.", "パイプフレームのソファ"], "gridcabinet": ["A cabinet of small grid doors.", "小さな格子の扉のキャビネット"], "mushlamp": ["A mushroom-shaped table lamp.", "きのこの形のテーブルランプ"], "glasstable": ["A glass coffee table.", "ガラスのローテーブル"], "beanbag": ["A bean bag. Takes your shape.", "ビーズクッション。体の形になる"], "trolley": ["A three-tier trolley.", "3段のワゴン"], "slabbench": ["A bench made of one thick slab.", "厚い一枚板のベンチ"], "stepshelf": ["A shelf built like a stair.", "階段の形の棚"]};
 const ITEMS = [
   // junk
   {id:'can', en:'Empty can', ja:'空き缶', cat:'junk', h:.32, b:()=>Z(P(0,0,.12,.12,0,.3,7,'g'),P(0,0,.1,.1,.3,.32,7,'w'))},
@@ -896,12 +978,12 @@ const ITEMS = [
   {id:'sneakers', en:'Sneakers', ja:'スニーカー', cat:'gear', h:.2, fx:['Move 30% faster in the warehouse','倉庫で30%速く動ける'], b:()=>Z(B(-.3,0,-.22,-.05,.05,.25,'o'),B(-.29,.05,-.21,-.06,.18,.15,'w'),B(.05,0,-.25,.3,.05,.22,'o'),B(.06,.05,-.24,.29,.18,.12,'w'))},
   {id:'dict', en:'Translation book', ja:'翻訳の本', cat:'gear', h:.16, fx:['+3 s on every charge','チャージの時間 +3秒'], b:()=>Z(B(-.26,0,-.2,.26,.16,.2,'o'),B(-.24,.02,-.18,.27,.14,.22,'w'))},
   // manual (unlocks the next job)
-  {id:'manual', en:'Charge manual', ja:'チャージの手順書', cat:'manual', h:.1, b:()=>Z(B(-.28,0,-.2,.28,.05,.2,'k'),B(-.12,.05,-.1,.1,.1,.1,'o'),B(.14,.05,-.16,.24,.07,.16,'w'))}
+  {id:'manual', en:'Oxygen recipe', ja:'酸素のレシピ', cat:'manual', h:.1, b:()=>Z(B(-.28,0,-.2,.28,.05,.2,'k'),B(-.12,.05,-.1,.1,.1,.1,'o'),B(.14,.05,-.16,.24,.07,.16,'w'))}
 ];
 /* room fixtures: found once each, they change the room itself instead of standing in it */
 ITEMS.push(
   {id:'fx_wall', en:'Wallpaper roll', ja:'壁紙', cat:'fix', h:.5, fx:['Covers the concrete walls','コンクリートの壁に壁紙'], b:()=>Z(P(0,0,.1,.1,0,.5,8,'d'),P(0,0,.04,.04,.5,.53,6,'w'))},
-  {id:'fx_floor', en:'Parquet blocks', ja:'寄木の床', cat:'fix', h:.24, fx:['A parquet floor','床が寄木に'], b:()=>Z(B(-.42,0,-.12,.42,.06,.12,'fpq'),B(-.4,.06,-.1,.4,.12,.1,'fpq'),B(-.38,.12,-.12,.38,.18,.08,'fpq'),B(-.36,.18,-.1,.36,.24,.1,'fpq'))},
+  {id:'fx_floor', en:'Parquet blocks', ja:'寄木の床', cat:'fix', h:.24, fx:['A parquet mat on the floor','寄木のマットを床に敷く'], b:()=>Z(B(-.42,0,-.12,.42,.06,.12,'fpq'),B(-.4,.06,-.1,.4,.12,.1,'fpq'),B(-.38,.12,-.12,.38,.18,.08,'fpq'),B(-.36,.18,-.1,.36,.24,.1,'fpq'))},
   {id:'fx_ceil', en:'Ceiling tiles', ja:'天井パネル', cat:'fix', h:.2, fx:['Tiles over the bare ceiling','天井にパネル'], b:()=>Z(B(-.3,0,-.3,.3,.05,.3,'ce'),B(-.28,.05,-.28,.28,.1,.28,'ce'),B(-.3,.1,-.3,.3,.15,.3,'ce'),B(-.29,.15,-.29,.29,.2,.29,'ce'))},
   {id:'fx_rug', en:'Rolled rug', ja:'ラグ', cat:'fix', h:.3, fx:['A rug on the floor','床にラグ'], b:()=>Z(tf(P(0,0,.14,.14,-.42,.42,8,'o'),p=>[p[1],p[0]+.15,p[2]]),tf(P(0,0,.145,.145,-.1,.1,8,'b'),p=>[p[1],p[0]+.15,p[2]]))},
   {id:'fx_pc', en:'Old computer', ja:'古いパソコン', cat:'fix', h:.55, fx:['A desk and a working terminal','机と動くパソコン'], b:()=>Z(B(-.3,0,-.25,.3,.12,.25,'w'),B(-.25,.12,-.22,.25,.55,.18,'w'),B(-.2,.18,.18,.2,.48,.2,'e'),B(-.28,.0,.28,.28,.03,.42,'w'))},
@@ -921,9 +1003,9 @@ ITEMS.push(
   {id:'fx_wall8', en:'White brick slips', ja:'白いレンガタイル', cat:'fix', h:.3, fx:['White brick walls','白いレンガの壁'], b:()=>Z(B(-.3,0,-.15,.3,.1,.15,'wbr'),B(-.28,.1,-.13,.28,.2,.13,'wbr'),B(-.3,.2,-.15,.3,.3,.15,'wbr'))},
   {id:'fx_rug2', en:'Round rug', ja:'丸いラグ', cat:'fix', h:.3, fx:['A round striped rug','丸いしま模様のラグ'], b:()=>Z(tf(P(0,0,.14,.14,-.42,.42,8,'v'),p=>[p[1],p[0]+.15,p[2]]),tf(P(0,0,.145,.145,-.1,.1,8,'w'),p=>[p[1],p[0]+.15,p[2]]))},
   {id:'fx_rug3', en:'Zigzag rug', ja:'ジグザグのラグ', cat:'fix', h:.3, fx:['A black and white zigzag rug','白黒ジグザグのラグ'], b:()=>Z(tf(P(0,0,.14,.14,-.42,.42,8,'k'),p=>[p[1],p[0]+.15,p[2]]),tf(P(0,0,.145,.145,-.1,.1,8,'w'),p=>[p[1],p[0]+.15,p[2]]))},
-  {id:'fx_floor2', en:'Grey floor tiles', ja:'グレーの床タイル', cat:'fix', h:.2, fx:['Large pale grey tiles','大きな薄いグレーのタイル'], b:()=>Z(B(-.3,0,-.3,.3,.06,.3,'fck'),B(-.28,.06,-.28,.28,.12,.28,'fck'),B(-.3,.12,-.3,.3,.18,.3,'fck'))},
-  {id:'fx_floor3', en:'Oat carpet', ja:'ベージュの絨毯', cat:'fix', h:.3, fx:['Wall-to-wall oat carpet','床一面にベージュの絨毯'], b:()=>Z(tf(P(0,0,.15,.15,-.42,.42,8,'fcp'),p=>[p[1],p[0]+.15,p[2]]))},
-  {id:'fx_floor4', en:'Tatami mats', ja:'畳', cat:'fix', h:.3, fx:['Tatami on the floor','床に畳'], b:()=>Z(B(-.45,0,-.25,.45,.08,.25,'ftt'),B(-.43,.08,-.23,.43,.16,.23,'ftt'),B(-.45,.16,-.25,.45,.24,.25,'ftt'))}
+  {id:'fx_floor2', en:'Grey floor tiles', ja:'グレーの床タイル', cat:'fix', h:.2, fx:['A square of pale grey tiles on the floor','薄いグレーのタイルを1区画敷く'], b:()=>Z(B(-.3,0,-.3,.3,.06,.3,'fck'),B(-.28,.06,-.28,.28,.12,.28,'fck'),B(-.3,.12,-.3,.3,.18,.3,'fck'))},
+  {id:'fx_floor3', en:'Oat carpet', ja:'ベージュの絨毯', cat:'fix', h:.3, fx:['An oat-coloured rug','ベージュのラグを敷く'], b:()=>Z(tf(P(0,0,.15,.15,-.42,.42,8,'fcp'),p=>[p[1],p[0]+.15,p[2]]))},
+  {id:'fx_floor4', en:'Tatami mats', ja:'畳', cat:'fix', h:.3, fx:['Two tatami mats on the floor','畳を2枚敷く'], b:()=>Z(B(-.45,0,-.25,.45,.08,.25,'ftt'),B(-.43,.08,-.23,.43,.16,.23,'ftt'),B(-.45,.16,-.25,.45,.24,.25,'ftt'))}
 );
 ITEMS.push({id:'giantplant', en:'The giant houseplant', ja:'巨大な観葉植物', cat:'goal', h:2.4, fx:['The plant from the flyer','チラシにあった観葉植物'], b:()=>{
   const f = Z(P(0,0,.5,.38,0,.6,10,'c'), P(0,0,.52,.52,.56,.64,10,'k'), P(0,0,.1,.07,.6,1.5,6,'f'));
@@ -1161,7 +1243,7 @@ const DECOR = {
   floor:[['none','fw','LIGHT WOOD','明るい板張り'],['base_f','f','DARK WOOD','濃い板張り'],['base_cn','cn','CONCRETE','コンクリート'],['fx_floor','fpq','PARQUET','寄木'],['fx_floor2','fck','GREY TILE','グレーのタイル'],['fx_floor3','fcp','OAT CARPET','ベージュの絨毯'],['fx_floor4','ftt','TATAMI','畳']]
 };
 function decoPick(kind){
-  const opts = DECOR[kind], want = S.deco && S.deco[kind], ok = o => o[0] === 'none' || o[0].startsWith('base_') || hasFix(o[0]);
+  const opts = DECOR[kind], want = null, ok = o => o[0] === 'none' || o[0].startsWith('base_') || hasFix(o[0]);
   let o = opts.find(q => q[0] === want && ok(q));
   if (!o){ const own = opts.filter(q => q[0] !== 'none' && !q[0].startsWith('base_') && hasFix(q[0])); o = own[own.length - 1] || opts[0]; }
   return o;
@@ -1576,7 +1658,7 @@ const KEY = 'co2_proto_v1';
 const fresh = () => ({ o2:0, items:[], jobs:{scrub:1}, gear:{}, fix:{}, deco:{}, deep:0, shifts:0, runs:0, cleared:false, made:0, pal:'multi' });
 let S = fresh();
 let MG = false;   // the minigame check mode: nothing is saved
-function save(){ if (MG) return; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function save(){ if (MG) return; try{ S.dex = S.dex || {}; for (const it of S.items) S.dex[it.id] = 1; for (const k in (S.fix || {})) S.dex[k] = 1; for (const k in (S.gear || {})) S.dex[k] = 1; localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function load(d){
   let src = d && d.items ? d : null;
   if (!src){ try{ const raw = localStorage.getItem(KEY); if (raw) src = JSON.parse(raw); }catch(e){} }
@@ -1602,7 +1684,7 @@ const GREY = [];
 const MAT_IX = { w:1, g:2, o:3, k:4, e:5, d:6, f:7, p:8, c:9, v:10, b:11, y:12 };
 /* red = brightness, green = which material (so the multi-colour mode knows what colour to dot with) */
 /* every material has a natural colour; a face is that colour times its light */
-const MATRGB = { w:[226,222,212], g:[138,142,148], o:[232,104,44], k:[52,52,58], e:[255,244,214], d:[226,218,204], f:[146,98,62], p:[240,236,226], c:[176,52,46], v:[88,150,70], b:[70,118,180], y:[228,178,56], ce:[214,210,200], pv:[62,196,104], cn:[120,118,114], cw:[150,148,142], cwb:[150,148,142], bl:[122,122,122], wsg:[214,224,210], wtl:[208,222,232], wwd:[222,208,186], wdm:[238,218,214], fck:[214,214,210], yl:[250,212,20], tq:[46,190,184], rd:[226,52,48], pk:[242,124,162], fcp:[214,204,186], ftt:[206,206,176], fw:[222,210,190], wpl:[238,236,230], fpq:[204,176,140], wnv:[204,208,218], wgr:[220,230,222], wbr:[236,230,218], nr:[255,72,60], nc:[90,236,230], ny:[255,214,90], np:[255,120,190], lv1:[40,104,56], lv2:[92,168,72], lv3:[156,214,96], bk:[124,86,58], bk2:[88,60,42] };
+const MATRGB = { w:[226,222,212], g:[138,142,148], o:[232,104,44], k:[52,52,58], e:[255,244,214], d:[226,218,204], f:[146,98,62], p:[240,236,226], c:[176,52,46], v:[88,150,70], b:[70,118,180], y:[228,178,56], ce:[214,210,200], pv:[62,196,104], cn:[120,118,114], cw:[150,148,142], cwb:[150,148,142], bl:[122,122,122], wsg:[214,224,210], wtl:[208,222,232], wwd:[222,208,186], wdm:[238,218,214], fck:[214,214,210], yl:[250,212,20], tq:[46,190,184], rd:[226,52,48], pk:[242,124,162], fcp:[214,204,186], ftt:[206,206,176], fw:[222,210,190], wpl:[238,236,230], fpq:[204,176,140], wnv:[204,208,218], wgr:[220,230,222], wbr:[236,230,218], nr:[255,72,60], nc:[90,236,230], ny:[255,214,90], np:[255,120,190], lv1:[40,104,56], lv2:[92,168,72], lv3:[156,214,96], bk:[124,86,58], bk2:[88,60,42], fl0:[236,229,214] };
 const COLC = new Map();
 const shadeRGB = (rgb, l) => { const f = Math.max(0, Math.min(1.3, l)); return [Math.min(255, Math.round(rgb[0]*f)), Math.min(255, Math.round(rgb[1]*f)), Math.min(255, Math.round(rgb[2]*f))]; };
 const col = (l, c) => { const q = Math.round(clamp(l, 0, 1.3)*120), key = c + q; let v = COLC.get(key); if (!v){ const r = shadeRGB(MATRGB[c] || [200,200,200], q/120); v = 'rgb(' + r[0] + ',' + r[1] + ',' + r[2] + ')'; COLC.set(key, v); } return v; };
@@ -1614,7 +1696,7 @@ const hex32 = h => (0xFF000000 | (parseInt(h.slice(5,7),16) << 16) | (parseInt(h
 const PAL_MULTI = ['#ff3d00','#ece6da','#8d9196','#f0692c','#34343a','#fff6dc','#cdbfa6','#9a6640','#f6f3ec','#b23a33','#5f9c4c','#4b7dbb','#e6b43c'].map(hex32);
 const PAL_TWO = PAL_MULTI.map(() => OR32);
 /* material: [albedo, emissive] */
-const MAT = { w:[1,0], g:[1,0], o:[1,.05], k:[1,0], e:[0,1], d:[1,0], f:[1,0], p:[1,.05], c:[1,0], v:[1,0], b:[1,0], y:[1,0], ce:[1,.22], pv:[1,.06], cn:[1,0], cw:[1,0], cwb:[1,0], bl:[1,0], wsg:[1,0], wtl:[1,0], wwd:[1,0], wdm:[1,0], yl:[1,0], tq:[1,0], rd:[1,0], pk:[1,.04], fck:[1,0], fcp:[1,0], ftt:[1,0], fw:[1,0], wpl:[1,0], fpq:[1,0], wnv:[1,0], wgr:[1,0], wbr:[1,0], nr:[0,1.05], nc:[0,1.05], ny:[0,1.05], np:[0,1.05], lv1:[1,0], lv2:[1,0], lv3:[1,.05], bk:[1,0], bk2:[1,0] };
+const MAT = { w:[1,0], g:[1,0], o:[1,.05], k:[1,0], e:[0,1], d:[1,0], f:[1,0], p:[1,.05], c:[1,0], v:[1,0], b:[1,0], y:[1,0], ce:[1,.22], pv:[1,.06], cn:[1,0], cw:[1,0], cwb:[1,0], bl:[1,0], wsg:[1,0], wtl:[1,0], wwd:[1,0], wdm:[1,0], yl:[1,0], tq:[1,0], rd:[1,0], pk:[1,.04], fck:[1,0], fcp:[1,0], ftt:[1,0], fw:[1,0], wpl:[1,0], fpq:[1,0], wnv:[1,0], wgr:[1,0], wbr:[1,0], nr:[0,1.05], nc:[0,1.05], ny:[0,1.05], np:[0,1.05], lv1:[1,0], lv2:[1,0], lv3:[1,.05], bk:[1,0], bk2:[1,0], fl0:[1,0] };
 // the narrow chamfers on edges: the same colour, catching a little more light
 for (const k of Object.keys(MAT)){ MAT[k + '^'] = [MAT[k][0]*1.42, MAT[k][1]]; if (MATRGB[k]) MATRGB[k + '^'] = MATRGB[k]; }
 const LK = norm([.35, .8, -.9]);     // sunlight comes in through the window (towards the light)
@@ -1982,7 +2064,7 @@ const motes = []; for (let i=0;i<54;i++) motes.push({ u:Math.random(), v:Math.ra
 function buildRoomBase(){ const d0 = DETAIL; DETAIL = 1; try { return buildRoomBase0(); } finally { DETAIL = d0; } }
 function buildRoomBase0(){
   const f = [], L0 = g => f.push(...fin(splitQuads(g, 1.0),0)), L1 = g => f.push(...fin(splitQuads(g, 1.0),1)), L2 = g => f.push(...fin(g,2)), LW = g => f.push(...fin(splitQuads(g, 1.0),0,lumWall));
-  const wallM = decoPick('wall')[1], floorM = decoPick('floor')[1], ceilM = hasFix('fx_ceil') || wallM !== 'cw' ? 'ce' : 'cn';
+  const wallM = decoPick('wall')[1], floorM = 'fl0', ceilM = hasFix('fx_ceil') || wallM !== 'cw' ? 'ce' : 'cn';
   L0(B(-3.62,-.25,-3.62,3.62,0,3.62,floorM));
   // back wall with a window hole
   LW(B(-3.62,0,-3.62,WIN.x0,3.2,-3.5,wallM)); LW(B(WIN.x1,0,-3.62,3.62,3.2,-3.5,wallM));
@@ -2009,17 +2091,25 @@ function buildRoomBase0(){
     L1(B(-3.5,0,-3.5,WIN.x0,.12,-3.45,'k')); L1(B(WIN.x1,0,-3.5,3.5,.12,-3.45,'k')); L1(B(WIN.x0,0,-3.5,WIN.x1,.12,-3.45,'k'));
     L1(B(-3.5,0,-3.45,-3.45,.12,3.5,'k'));
   }
-  const rug = decoPick('rug')[0];
-  if (rug === 'fx_rug'){
-    L1(B(-1.2,0,-.2,1.1,.012,1.4,'g'));
-    for (let i=0;i<5;i++) L1(B(-1.1,0,-.05+i*.3,1.0,.016,.05+i*.3,'w'));
-  } else if (rug === 'fx_rug2'){
-    // round rug: rings of green, cream and black
-    [[.82,'g'],[.7,'w'],[.6,'g'],[.47,'w'],[.32,'g'],[.17,'w']].forEach(([r, c], i) => L1(P(-.1,-.1,r,r,0,.012 + i*.002,16,c)));
-  } else if (rug === 'fx_rug3'){
-    L1(B(-1.25,0,-.25,1.15,.012,1.45,'w'));
-    for (let i=0;i<8;i++){ const z = -.15 + i*.2, sh = (i & 1) ? .15 : 0; for (let x = -1.15 + sh; x < 1.0; x += .3) L1(B(x,0,z,x+.15,.016,z+.1,'g')); }
-  }
+  // rugs: every rug and floor mat you own lies on the plain floor at once, each in its own spot (SHUFFLE moves them)
+  { const own = ['fx_rug','fx_rug2','fx_rug3','fx_floor','fx_floor2','fx_floor3','fx_floor4'].filter(hasFix);
+    let sd = (S.rugSeed || 7)*9301 + 49297; const rr = () => (sd = (sd*9301 + 49297) % 233280)/233280;
+    const SIZE = { fx_rug:[2.3,1.6], fx_rug2:[1.7,1.7], fx_rug3:[2.4,1.7], fx_floor:[1.8,1.8], fx_floor2:[1.9,1.9], fx_floor3:[2.6,1.9], fx_floor4:[1.8,1.8] };
+    const placed = [];
+    own.forEach((id, n) => {
+      let [w, d] = SIZE[id], best = null;
+      for (let k=0;k<40;k++){ const rot = rr() < .5, ww = rot ? d : w, dd = rot ? w : d, x = -3.3 + ww/2 + rr()*(6.6 - ww), z = -3.2 + dd/2 + rr()*(6.4 - dd);
+        const ov = placed.reduce((a, q) => a + Math.max(0, Math.min(x + ww/2, q.x + q.w/2) - Math.max(x - ww/2, q.x - q.w/2))*Math.max(0, Math.min(z + dd/2, q.z + q.d/2) - Math.max(z - dd/2, q.z - q.d/2)), 0);
+        if (!best || ov < best.ov){ best = { x, z, w:ww, d:dd, ov }; if (ov === 0) break; } }
+      placed.push(best);
+      const { x, z, w:ww, d:dd } = best, y = .012 + n*.004, x0 = x - ww/2, x1 = x + ww/2, z0 = z - dd/2, z1 = z + dd/2;
+      if (id === 'fx_rug'){ L1(B(x0,0,z0,x1,y,z1,'o')); const vert = ww < dd; for (let i=1;i<6;i++){ if (vert){ const xx = x0 + i*ww/6; L1(B(xx-.05,0,z0+.08,xx+.05,y+.004,z1-.08,'w')); } else { const zz = z0 + i*dd/6; L1(B(x0+.08,0,zz-.05,x1-.08,y+.004,zz+.05,'w')); } } }
+      else if (id === 'fx_rug2'){ [[.82,'v'],[.7,'w'],[.6,'yl'],[.47,'w'],[.32,'v'],[.17,'yl']].forEach(([r, c], i) => L1(P(x,z,r,r,0,y + i*.002,16,c))); }
+      else if (id === 'fx_rug3'){ L1(B(x0,0,z0,x1,y,z1,'w')); for (let zz = z0 + .1, i = 0; zz < z1 - .12; zz += .2, i++){ const sh = (i & 1) ? .15 : 0; for (let xx = x0 + .1 + sh; xx < x1 - .2; xx += .3) L1(B(xx,0,zz,xx+.15,y+.004,zz+.1,'k')); } }
+      else { const M = { fx_floor:'fpq', fx_floor2:'fck', fx_floor3:'fcp', fx_floor4:'ftt' }[id];
+        L1(B(x0,0,z0,x1,y,z1,'k')); L1(B(x0+.05,0,z0+.05,x1-.05,y+.003,z1-.05,M));
+        if (id === 'fx_floor4'){ const vert = ww < dd; if (vert) L1(B(x0+.05,0,z-.015,x1-.05,y+.005,z+.015,'k')); else L1(B(x-.015,0,z0+.05,x+.015,y+.005,z1-.05,'k')); } }
+    }); }
   // pipe along the top of the back wall, vent, outlet, switch
   L2(tf(P(0,0,.06,.06,-3.5,3.5,7,'rd'), p => [p[1], 2.95 + p[0], -3.38 + p[2]]));
   L2(B(-2.2,2.55,-3.5,-1.4,2.8,-3.46,'yl'));
@@ -2263,8 +2353,54 @@ function tickO2Disp(dt){
   drawCounter($('o2Val'), fmt(o2Disp), {unit:'S', dot:5, lead:2, accent: THEME.vivid ? '#45d65a' : null});
 }
 const tankFill = v => clamp(Math.log10(1 + v*20)/Math.log10(1 + 60), 0, 1);   // 0 s empty, about 3 s full
+/* outside the window, now and then: something passes far off in the grey air. Rare, slow and small, behind the glass.
+   A drone with a blinking dot, an airship with a row of lamps, a sheet of paper, a lost balloon, one lit window far off,
+   and very rarely a bird. Tapping the window while one is there says what you saw. */
+const WEV_TXT = {
+  drone:['SOMETHING PASSED', '何かが横切った', 'A delivery drone / 配達ドローン'],
+  blimp:['AN AIRSHIP', '飛行船', 'The lamps spell nothing / ランプは何も表していない'],
+  paper:['PAPER IN THE WIND', '紙が飛んでいる', 'Not a flyer this time / 今度はチラシではない'],
+  balloon:['A BALLOON', '風船', 'Somebody let it go / 誰かが手を放した'],
+  lights:['A LIGHT, FAR OFF', '遠くに明かり', 'Somebody else is in there / 誰かいる'],
+  bird:['A BIRD?', '鳥……？', 'It is gone / もう見えない']
+};
+let wev = null, wevNext = 20 + Math.random()*25, wevLastT = null;
+function wevStart(kind){
+  const dir = Math.random() < .5 ? 1 : -1, sp = { drone:.26, blimp:.09, paper:.3, balloon:.12, lights:0, bird:.42 }[kind];
+  wev = { kind, t:0, dir, sp, x:dir > 0 ? WIN.x0 - .4 : WIN.x1 + .4, y:{ drone:2.25, blimp:2.3, paper:2.5, balloon:WIN.y0 - .05, lights:0, bird:2.1 }[kind] + (Math.random() - .5)*.25,
+    dur:kind === 'lights' ? 9 : (WIN.x1 - WIN.x0 + .8)/sp, ph:Math.random()*6 };
+  if (kind === 'balloon'){ wev.x = WIN.x0 + .3 + Math.random()*(WIN.x1 - WIN.x0 - .6); wev.dur = (WIN.y1 - WIN.y0 + .2)/sp; }
+}
+function winEvent(t, f){
+  const dt = wevLastT == null ? 0 : clamp(t - wevLastT, 0, .1); wevLastT = t;
+  if (!S.introSeen || MG) return;
+  if (!wev){ wevNext -= dt; if (wevNext <= 0){ const r = Math.random(); wevStart(r < .06 ? 'bird' : r < .32 ? 'drone' : r < .5 ? 'blimp' : r < .68 ? 'paper' : r < .84 ? 'balloon' : 'lights'); wevNext = 35 + Math.random()*55; } return; }
+  wev.t += dt; if (wev.t > wev.dur){ wev = null; return; }
+  const zA = -3.66, zB = -3.63, X0 = WIN.x0 + .01, X1 = WIN.x1 - .01, Y0 = WIN.y0 + .01, Y1 = WIN.y1 - .01;
+  const box = (x0, y0, x1, y1, c) => { x0 = Math.max(x0, X0); x1 = Math.min(x1, X1); y0 = Math.max(y0, Y0); y1 = Math.min(y1, Y1); if (x1 > x0 && y1 > y0) f.push(...fin(B(x0, y0, zA, x1, y1, zB, c), 2)); };
+  const k = wev.kind, tt = wev.t;
+  if (k === 'balloon'){ const x = wev.x + Math.sin(tt*.8 + wev.ph)*.06, y = wev.y + tt*wev.sp;
+    box(x - .05, y, x + .05, y + .13, 'rd'); box(x - .035, y + .13, x + .035, y + .16, 'rd'); box(x - .02, y - .02, x + .02, y, 'rd'); box(x - .005, y - .18, x + .005, y - .02, 'k'); return; }
+  if (k === 'lights'){ const x = WIN.x0 + .4, y = WIN.y0 + .3; if (tt > .6 && (Math.floor(tt*2.2) % 4 !== 0)) box(x, y, x + .045, y + .045, 'ny'); if (tt > 3 && tt < 7) box(x + .12, y + .1, x + .165, y + .145, 'ny'); return; }
+  const x = wev.x + wev.dir*tt*wev.sp;
+  if (k === 'drone'){ const y = wev.y + Math.sin(tt*2.3)*.02;
+    box(x - .06, y, x + .06, y + .06, 'k'); box(x - .14, y + .04, x + .14, y + .055, 'k');
+    for (const sx of [-1, 1]){ box(x + sx*.13 - .008, y + .055, x + sx*.13 + .008, y + .08, 'k'); const sp = Math.abs(Math.sin(tt*20 + sx)); box(x + sx*.13 - .07*sp - .01, y + .08, x + sx*.13 + .07*sp + .01, y + .09, 'cn'); }
+    box(x - .03, y - .05, x - .02, y, 'k'); box(x + .02, y - .05, x + .03, y, 'k'); box(x - .04, y - .1, x + .04, y - .05, 'y');
+    if (Math.floor(tt*2) % 2 === 0) box(x - .015, y + .015, x + .015, y + .045, 'nr'); return; }
+  if (k === 'blimp'){ const y = wev.y + Math.sin(tt*.5)*.015;
+    box(x - .3, y, x + .3, y + .14, 'cw'); box(x - .26, y - .02, x + .26, y + .16, 'cw'); box(x - .07, y - .06, x + .07, y, 'k');
+    for (let i=0;i<7;i++) if ((i + Math.floor(tt*3)) % 3 !== 0) box(x - .21 + i*.06, y + .055, x - .18 + i*.06, y + .085, 'ny'); return; }
+  if (k === 'paper'){ const y = wev.y - tt*.08 + Math.sin(tt*2.1 + wev.ph)*.08, fl = Math.abs(Math.sin(tt*5));
+    box(x - .06, y - .045*fl - .006, x + .06, y + .045*fl + .006, 'cn'); return; }
+  if (k === 'bird'){ const y = wev.y + Math.sin(tt*1.6)*.05, up = Math.sin(tt*14) > 0;
+    box(x - .03, y, x + .03, y + .03, 'k'); box(x + wev.dir*.03 - .012, y + .01, x + wev.dir*.03 + .012, y + .03, 'k');
+    if (up){ box(x - .1, y + .03, x - .03, y + .05, 'k'); box(x + .03, y + .03, x + .1, y + .05, 'k'); box(x - .13, y + .05, x - .09, y + .065, 'k'); box(x + .09, y + .05, x + .13, y + .065, 'k'); }
+    else { box(x - .1, y - .02, x - .03, y + .005, 'k'); box(x + .03, y - .02, x + .1, y + .005, 'k'); } }
+}
 function liveFaces(t){
   const f = SMOKE.slice();
+  winEvent(t, f);
   if (flyerAnim) f.push(...fin(flyerFaces(t), 2));
   { // glass oxygen tank next to the maker: the level eases up to what has been made, with bubbles while it rises
     const dt = clamp(t - o2LastT, 0, .1); o2LastT = t; if (o2Shown == null) o2Shown = S.o2;
@@ -3397,6 +3533,24 @@ function drawGot(){
   list.sort((p, q) => p.d - q.d);
   for (const it of list){ g.fillStyle = it.c; g.beginPath(); it.ps.forEach((q, i) => { const X = cx + q[0]*k, Y = cy - q[1]*k; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); g.fill(); }
 }
+/* a still picture of a find for the book: the same turning model, stopped at three-quarters; the ones not found yet are a flat shadow */
+const THUMB = new Map();
+function thumbOf(def, sil){
+  const key = def.id + (sil ? '#' : ''); if (THUMB.has(key)) return THUMB.get(key);
+  const c = document.createElement('canvas'), N = 112; c.width = c.height = N; const g = c.getContext && c.getContext('2d'); if (!g){ THUMB.set(key, c); return c; }
+  const faces = facesCv(def, 0); let lo = 1e9, hi = -1e9, rr = 0;
+  for (const f of faces) for (const q of f.p){ lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); rr = Math.max(rr, Math.hypot(q[0], q[2])); }
+  const mid = (lo + hi)/2, k = N*.42/Math.max(.2, rr, (hi - lo)/2), a = .75, ca = Math.cos(a), sa = Math.sin(a), tx = .32, ct = Math.cos(tx), st = Math.sin(tx), L = norm([.4, .8, .7]), list = [];
+  for (const f of faces){
+    const ps = f.p.map(q => { const x = q[0]*ca + q[2]*sa, z = -q[0]*sa + q[2]*ca, y = q[1] - mid; return [x, y*ct - z*st, y*st + z*ct]; });
+    const n = norm(newell(ps)); if (n[2] <= 0) continue; let d = 0; for (const q of ps) d += q[2];
+    const base = f.c && String(f.c).replace('^', ''), m = MAT[base] || MAT.g;
+    list.push({ ps, d:d/ps.length, c:sil ? '#2c2923' : col(m[0]*(.35 + .75*Math.max(0, dot(n, L))) + m[1], base) });
+  }
+  list.sort((p, q) => p.d - q.d);
+  for (const it of list){ g.fillStyle = it.c; g.beginPath(); it.ps.forEach((q, i) => { const X = N/2 + q[0]*k, Y = N/2 - q[1]*k; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); g.fill(); }
+  THUMB.set(key, c); return c;
+}
 function floatText(x, y, en, ja){
   const el = document.createElement('div'); el.className = 'float';
   el.textContent = en;
@@ -3418,6 +3572,66 @@ const MIN_ENTRY = 0.5;
 let mode = 'room';
 /* the two round instruments in the status: a clock, and how full the tank is */
 let DIALT = -1;
+/* the gadget strip in the status: things that blink and move and mean nothing much (after the status screen of 9999).
+   Five ring LEDs blinking at their own speeds, a bar sweeping in a little box, a run counter padded to four digits,
+   a badge that pulses, and three flat dice that roll now and then; a triple gives a breath of oxygen. All dots, no glow. */
+const GZ = { dice:[1, 4, 6], roll:0, next:6, zoro:0, last:0 };
+function drawGizmo(){
+  const c = $('gizmo'); if (!c || !c.getContext) return;
+  const cw = Math.max(200, c.clientWidth || 340), ch = 22, px = Math.round(cw*DPR);
+  if (c.width !== px){ c.width = px; c.height = Math.round(ch*DPR); }
+  const g = c.getContext('2d'), d = Math.max(1, Math.round(DPR)), t = TNOW, now = t;
+  const dt = Math.min(.1, Math.max(0, now - (GZ.last || now))); GZ.last = now;
+  g.setTransform(1,0,0,1,0,0); g.fillStyle = THEME.vivid ? '#0e0d0b' : '#14110d'; g.fillRect(0, 0, c.width, c.height);
+  const cr = THEME.ink || '#ebe3c8', dim = '#3a362e', hi = '#45d65a', H = c.height, mid = Math.round(H/2);
+  const sq = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  let x = 6*d;
+  // 1. ring LEDs: an outline ring of dots with a dot in the middle that blinks
+  const RINGS = [['#ff5a3a', .6], ['#4aa8ff', 1.3], ['#ffd84a', .85], ['#c77dff', 1.9], [hi, .45]];
+  for (const [col, per] of RINGS){
+    const on = (t % per) < per/2, r = 4*d;
+    for (let i=0;i<12;i++){ const a = i/12*Math.PI*2; sq(x + r + Math.cos(a)*r - d/2, mid + Math.sin(a)*r - d/2, d, d, col); }
+    sq(x + r - d, mid - d, 2*d, 2*d, on ? col : dim);
+    x += r*2 + 4*d;
+  }
+  x += 2*d;
+  // 2. the sweeping bar: a 26 x 9 box, a bar of dots running through it
+  { const bw = 26*d, bh = 9*d, y0 = mid - bh/2;
+    sq(x, y0, bw, d, cr); sq(x, y0 + bh - d, bw, d, cr); sq(x, y0, d, bh, cr); sq(x + bw - d, y0, d, bh, cr);
+    const f = (t % .5)/.5, bx = x + d*2 + (bw - 4*d)*(f*1.4 - .2);
+    for (let yy = y0 + 2*d; yy < y0 + bh - 2*d; yy += d) for (let xx = Math.max(x + 2*d, bx); xx < Math.min(x + bw - 2*d, bx + 7*d); xx += 2*d) sq(xx, yy, d, d, hi);
+    x += bw + 6*d; }
+  // 3. a counter padded to four digits: how many times oxygen has been made
+  { const n = String(Math.min(9999, S.shifts || 0)).padStart(4, '0'); pxText(g, 'N' + n, x, mid - 3.5*d, d, cr); x += pxW('N' + n)*d + 3*d; pxText(g, '/9999', x, mid - 3.5*d, d, dim); x += pxW('/9999')*d + 6*d; }
+  // 4. a badge that pulses while there is enough air for the warehouse, and blinks when there is not
+  { const ok = S.o2 >= MIN_ENTRY, txt = GZ.zoro > 0 ? 'FEVER' : ok ? 'AIR OK' : 'LOW', w = pxW(txt)*d + 6*d, h = 11*d;
+    const pulse = GZ.zoro > 0 ? (Math.floor(t*10) % 2) : ok ? (Math.sin(t*6) > 0 ? 1 : 0) : (Math.floor(t*3) % 2);
+    const col = GZ.zoro > 0 ? '#ffd84a' : ok ? hi : '#ff5a3a', grow = pulse ? d : 0;
+    sq(x - grow, mid - h/2 - grow, w + 2*grow, d, col); sq(x - grow, mid + h/2 - d + grow, w + 2*grow, d, col); sq(x - grow, mid - h/2 - grow, d, h + 2*grow, col); sq(x + w - d + grow, mid - h/2 - grow, d, h + 2*grow, col);
+    if (pulse) sq(x + d, mid - h/2 + d, w - 2*d, h - 2*d, col);
+    pxText(g, txt, x + 3*d, mid - 3.5*d, d, pulse ? '#0e0d0b' : col); x += w + 6*d; }
+  // 6. a little level meter: eight columns of dots that jump about
+  { for (let i=0;i<8;i++){ const lv = Math.floor(2.5 + 2.5*Math.sin(t*(5 + i*1.7) + i*2.1) + Math.sin(t*13 + i)); for (let k=0;k<5;k++) sq(x + i*3*d, mid + 4*d - k*2*d, 2*d, d, k < lv ? (k >= 4 ? '#ff5a3a' : k >= 3 ? '#ffd84a' : hi) : dim); } x += 26*d; }
+  // 7. a ticker in a box up to the dice: a line of dot text running past
+  { const right = c.width - 6*d - 3*15*d - 2*3*d - 6*d, bw = right - x;
+    if (bw > 30*d){ const y0 = mid - 6*d, bh = 12*d; sq(x, y0, bw, d, dim); sq(x, y0 + bh - d, bw, d, dim);
+      const msg = 'OUTSIDE CO2 ' + (1840 + Math.floor(Math.sin(t*.2)*40)) + ' PPM / NO ENTRY / EVERGREEN 0.8 KM / WINDOW SEALED / ', mw = pxW(msg)*d;
+      g.save(); g.beginPath(); g.rect(x + d, y0 + d, bw - 2*d, bh - 2*d); g.clip();
+      const off = (t*22*d) % (mw + 6*d); pxText(g, msg + msg, x + bw - off - mw, y0 + 2.5*d, d, '#ffd84a'); g.restore(); } }
+  // 5. three flat dice at the right end: they roll now and then; three of a kind gives a breath of oxygen
+  { GZ.zoro = Math.max(0, GZ.zoro - dt); GZ.next -= dt;
+    if (GZ.roll > 0){ GZ.roll -= dt; if (Math.random() < .5) GZ.dice = GZ.dice.map(() => 1 + Math.floor(Math.random()*6));
+      if (GZ.roll <= 0){ GZ.dice = GZ.dice.map(() => 1 + Math.floor(Math.random()*6)); if (Math.random() < .06) GZ.dice = [GZ.dice[0], GZ.dice[0], GZ.dice[0]];
+        if (GZ.dice[0] === GZ.dice[1] && GZ.dice[1] === GZ.dice[2]){ GZ.zoro = 2.4; const add = .01*GZ.dice[0]; if (!MG){ S.o2 += add; save(); } try{ banner('FEVER', 'ゾロ目：酸素が少し増えた', '+' + fmt(add) + ' s'); }catch(e){} beep(1568, .1, 'square', .04); }
+        else beep(700, .03, 'square', .02); } }
+    else if (GZ.next <= 0){ GZ.roll = .7; GZ.next = 9 + Math.random()*8; }
+    const s6 = 15*d, PIPS = { 1:[[1,1]], 2:[[0,0],[2,2]], 3:[[0,0],[1,1],[2,2]], 4:[[0,0],[2,0],[0,2],[2,2]], 5:[[0,0],[2,0],[1,1],[0,2],[2,2]], 6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]] };
+    let dx = c.width - 6*d - 3*s6 - 2*3*d;
+    GZ.dice.forEach((v, i) => { const y0 = mid - s6/2 + (GZ.roll > 0 ? (i % 2 ? -d : d) : 0);
+      sq(dx, y0, s6, s6, GZ.zoro > 0 ? '#ffd84a' : cr); sq(dx + d, y0 + d, s6 - 2*d, s6 - 2*d, '#0e0d0b');
+      for (const [px2, py2] of PIPS[v]) sq(dx + 3*d + px2*4*d, y0 + 3*d + py2*4*d, 2*d, 2*d, v === 1 ? '#ff5a3a' : cr);
+      dx += s6 + 3*d; }); }
+}
 function drawDials(force){
   const now = Date.now(); if (!force && now - DIALT < 250) return; DIALT = now;
   const cr = THEME.ink, dim = dimHex(THEME.ink, .45), hi = '#45d65a';
@@ -3453,7 +3667,7 @@ function drawDials(force){
   }
 }
 function updateRoomHud(){
-  syncTapes();
+  syncTapes(); try{ syncMailBtn(); }catch(e){}
   { const b = $('shuffleBtn'), n = S.tickets || 0; if (b && b.classList){ b.innerHTML = 'SHUFFLE ×' + n + '<span class="ja">模様替え</span>'; b.classList.toggle('off', !n); } }
   if (o2Disp == null || o2Disp > S.o2) o2Disp = S.o2;
   drawCounter($('o2Val'), fmt(o2Disp), {unit:'S', dot:5, lead:2, accent: THEME.vivid ? '#45d65a' : null});
@@ -3468,7 +3682,7 @@ function updateRoomHud(){
   const chips = $('chips'); chips.innerHTML = '';
   { const nOn = JOBS.filter(j => S.jobs[j.id]).length, nGear = ['helmet','sneakers','dict'].filter(hasGear).length;
     const b = document.createElement('button'); b.className = 'chip binder-btn'; b.id = 'binderBtn';
-    b.innerHTML = '<span>MANUALS<span class="ja">手順書</span></span><span class="bn-n">' + nOn + '/' + JOBS.length + (nGear ? ' · GEAR ' + nGear : '') + ' ▸</span>';
+    b.innerHTML = '<span>RECIPES<span class="ja">レシピ</span></span><span class="bn-n">' + nOn + '/' + JOBS.length + (nGear ? ' · GEAR ' + nGear : '') + ' ▸</span>';
     b.addEventListener('click', openBinder); chips.appendChild(b); }
   if (W) fitRoom();   // the status box can grow; keep the same gaps below it
 }
@@ -3508,8 +3722,16 @@ const fvReach = z => [FV.W/2/FV.F*z, FV.H/2/FV.F*z];
 /* backdrop: a hard-edged pool of light in a black room, drawn at low resolution so its steps stay chunky; cached */
 /* the backdrops of the CHARGE jobs: each one a dark, quiet picture of its place, kept well under the parts you play with.
    Drawn small (a quarter size) in flat shapes from the shared colours, then stretched, so it sits with the rest of the picture. */
+const hslHex = (h, sa, l) => { sa /= 100; l /= 100; const k = n => (n + h/30) % 12, a = sa*Math.min(l, 1 - l), f = n => Math.round(255*(l - a*Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))); return '#' + [f(0), f(8), f(4)].map(v => v.toString(16).padStart(2, '0')).join(''); };
+/* on the bright backdrops the grey machine parts turn to clean white enamel, so the toys read */
+const JOB_BRIGHT = {};
+const PLACE_HUE = { maxfill:[8,70], breath:[200,60], photo:[95,60], stackt:[30,70], electro:[230,70], othello:[150,60], sokoban:[45,70], scrub:[176,58], valve:[352,62], leak:[212,62], pump:[42,72], tank:[268,46], sort:[138,48], fan:[196,64], crust:[22,70], vent:[236,48], cart:[322,56], stack:[50,74], pipes:[160,50] };
 function paintPlace(c, w, h, id){
-  const K = '#0e0d0b', D1 = '#1a1713', D2 = '#26201b', D3 = '#3a3530', D4 = '#5b5650', BR = '#2e1d12', BR2 = '#4a3828', TE = '#163a36', BL = '#172a40', GR = '#45d65a';
+  // every job has its own bright colour: the place is painted in steps of that one hue, like a toy box
+  const PH = PLACE_HUE[id] || [200, 60], hs = (l, ds, dh) => hslHex((PH[0] + (dh || 0) + 360) % 360, Math.max(0, Math.min(100, PH[1] + (ds || 0))), l);
+  // a near-black room in the recipe's hue; only its lamps and lights carry the colour
+  const dk = (l, sa) => hslHex(PH[0], sa == null ? 22 : sa, l);
+  const K = dk(6, 18), D1 = dk(9), D2 = dk(12), D3 = dk(16), D4 = dk(21), BR = dk(10, 26), BR2 = dk(14, 26), TE = dk(13, 40), BL = dk(12, 40), GR = hslHex(PH[0], 90, 60);
   const R = (x, y, ww, hh, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(ww), Math.round(hh)); };
   const dots = (x, y, ww, hh, step, col) => { c.fillStyle = col; for (let yy = y; yy < y + hh; yy += step) for (let xx = x; xx < x + ww; xx += step) c.fillRect(Math.round(xx), Math.round(yy), 1, 1); };
   const wheel = (x, y, r, col) => { c.strokeStyle = col; c.lineWidth = 1; c.beginPath(); c.arc(x, y, r, 0, Math.PI*2); c.stroke(); c.beginPath(); c.moveTo(x - r, y); c.lineTo(x + r, y); c.moveTo(x, y - r); c.lineTo(x, y + r); c.stroke(); };
@@ -3559,7 +3781,7 @@ function paintPlace(c, w, h, id){
     R(0, floorY, w, h - floorY, D2); R(0, floorY, w, 1, D3);
   }
   // keep it well under what you play with
-  c.fillStyle = 'rgba(14,13,11,.35)'; c.fillRect(0, 0, w, h);
+  c.fillStyle = 'rgba(14,13,11,.1)'; c.fillRect(0, 0, w, h);
 }
 function fvGrid(){
   if (FV.grid) return FV.grid;
@@ -3595,7 +3817,7 @@ function fvDraw(objs){
       const n = norm(newell(ps)); if (dot(n, sub(cp, ps[0])) <= 0) continue;
       const tn = f.nl || (f.nl = norm(newell(f.p)));
       const pr = ps.map(fvP); if (pr.some(q => q[2] < .05)) continue;
-      const c0 = o.c || f.c, c = (THEME.jobPal && THEME.jobPal[c0]) || c0, m = MAT[c] || MAT.g;
+      const c0 = o.c || f.c, c = (THEME.jobPal && THEME.jobPal[c0]) || (THEME.vivid && JOB_BRIGHT[c0]) || c0, m = MAT[c] || MAT.g;
       const l = m[0]*(.06 + 1.25*Math.pow(Math.max(0, dot(n, FL1)), 1.4) + .08*Math.max(0, dot(n, FL2)) + .45*Math.pow(1 - Math.abs(dot(n, FV.f)), 3)) + m[1]*1.3 + (o.l || 0);
       let d = 0; const pts = []; for (const q of pr){ pts.push(q[0], q[1]); d += q[2]; }
       list.push({ d:d/pr.length, pts, l, c, L:o.L || 0, tp:f.p, tn, ts:(o.ts || .09) });
@@ -3607,6 +3829,24 @@ function fvDraw(objs){
   }
   const c2 = FV.ctx; c2.setTransform(1,0,0,1,0,0); paintBg(c2, FV.cv.width, FV.cv.height);
   c2.drawImage(fvGrid(), 0, 0);
+  // light is always dots, never a glow: a ring of small LEDs round the field that blink and chase;
+  // the longer the combo, the more of them light, and the hotter their colour (the recipe's colour, then yellow, then white)
+  if (THEME.vivid && typeof shift !== 'undefined' && shift && shift.combo >= 3){
+    const PH = PLACE_HUE[FV.bgId] || [140, 60], n = shift.combo, k = Math.min(1, (n - 2)/14), W2 = FV.cv.width, H2 = FV.cv.height;
+    const d = Math.max(3, Math.round(3*DPR)), gap = Math.round(9*DPR), m = Math.round(4*DPR), pts = [];
+    for (let x = m; x <= W2 - m; x += gap){ pts.push([x, m + 2*DPR]); pts.push([W2 - x, H2 - m - 8*DPR]); }
+    for (let y = m + gap; y <= H2 - m - gap; y += gap){ pts.push([m, y]); pts.push([W2 - m - d, H2 - y]); }
+    const cols = [hslHex(PH[0], 90, 62), '#ffd84a', '#fffbe8'], step = Math.floor(TNOW*14);
+    pts.forEach((p, i) => {
+      const on = ((i*37) % 100)/100 < .25 + .75*k;                      // how many are in use
+      c2.fillStyle = '#0b0a08'; c2.fillRect(p[0] - DPR, p[1] - DPR, d + 2*DPR, d + 2*DPR);   // the LED's socket
+      const blink = on && (i + step) % 3 !== 0;                           // chase: two on, one off, moving
+      const tier = n >= 12 && i % 3 === 0 ? 2 : n >= 6 && i % 2 === 0 ? 1 : 0;
+      c2.fillStyle = blink ? cols[tier] : '#2a2620';
+      c2.fillRect(p[0], p[1], d, d);
+      if (blink){ c2.fillStyle = 'rgba(255,255,255,.55)'; c2.fillRect(p[0], p[1], Math.max(1, d/3), Math.max(1, d/3)); }   // a pin-point of shine
+    });
+  }
   c2.setTransform(DPR,0,0,DPR,0,0); c2.imageSmoothingEnabled = false; c2.drawImage(FV.buf, 0, 0);
 }
 /* roguelike tag over a projected point */
@@ -3631,10 +3871,37 @@ function stepBits(list, dt){ for (let i=list.length-1;i>=0;i--){ const b = list[
    each job: {id, en, ja, desc:[en,ja], time, start(api) -> {tick(dt), end()}, controls(el, api)}
    api: field, fw(), fh(), hit(x,y), miss(x,y,en)
    ========================================================= */
+const holdCtl = (en, ja) => (c, api) => {
+  c.innerHTML = '';
+  const b = document.createElement('button'); b.className = 'big-btn'; b.innerHTML = en + '<span class="ja">' + ja + '</span>';
+  b.addEventListener('pointerdown', e => { e.preventDefault(); if (api.onPress) api.onPress(); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, e => { e.preventDefault(); if (api.onRelease) api.onRelease(); });
+  c.appendChild(b);
+};
+const tapHint = (en, ja) => c => { c.innerHTML = '<div class="hint">' + en + '<span class="ja">' + ja + '</span></div>'; };
+/* every recipe is played with buttons under the picture: a row or a grid of them. api.press(i) on a tap; with hold,
+   api.down(i) / api.up(i) while held. A recipe can light a button (api.lit(i, on)) to show which one to press. */
+function padCtl(cols, labels, opt){
+  opt = opt || {};
+  return (c, api) => {
+    c.innerHTML = ''; const g = document.createElement('div'); g.className = 'pad' + (opt.small ? ' small' : ''); g.style.gridTemplateColumns = 'repeat(' + cols + ',1fr)';
+    api.padEls = [];
+    labels.forEach((l, i) => {
+      const b = document.createElement('button'); b.className = 'pad-b' + (opt.hot && opt.hot.includes(i) ? ' hot' : ''); b.innerHTML = l;
+      b.addEventListener('pointerdown', e => { e.preventDefault(); if (opt.hold){ if (api.down) api.down(i); } else if (api.press) api.press(i); b.classList.add('push'); });
+      for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, e => { e.preventDefault(); b.classList.remove('push'); if (opt.hold && api.up) api.up(i); });
+      g.appendChild(b); api.padEls.push(b);
+    });
+    api.lit = (i, on) => { const b = api.padEls && api.padEls[i]; if (b && b.classList) b.classList.toggle('lit', !!on); };
+    api.label = (i, html) => { const b = api.padEls && api.padEls[i]; if (b && b._l !== html){ b._l = html; b.innerHTML = html; } };
+    c.appendChild(g);
+  };
+}
+const L2B = (en, ja) => en + '<span class="ja">' + ja + '</span>';
 const GAS_CO2 = Ba(0,0,0,.5,'o',7,5), GAS_O2 = Ba(0,0,0,.5,'w',5,3);
 JOBS.push({
   id:'scrub', en:'CO2 scrubber', ja:'CO2の除去',
-  desc:['Pop the CO2 bubbles before they reach the filter. Leave the O2 alone.','CO2の泡をタップで割る。O2は割らない'],
+  desc:['Bubbles rise in three lanes. Press the lane to pop its top bubble when it is CO2. Leave the O2.','泡は3列でのぼる。いちばん上がCO2の列のボタンで割る。O2は割らない'],
   time:10,
   start(api){
     const f = api.field; f.innerHTML = ''; fvMount(f);
@@ -3652,32 +3919,48 @@ JOBS.push({
     };
     build();
     const gas = [], bits = []; let spawn = .2, t = 0;
-    const add = () => { const o2 = Math.random() < .22; gas.push({ f:o2 ? GAS_O2 : GAS_CO2, o2, p:[rnd(-hw+.7, hw-.7), -hh - .8, rnd(-1.2, 1.2)], v:rnd(.45, .62)*hh*(1 + t*.03), s:o2 ? .9 : 1, ry:rnd(0,6), rx:rnd(0,6), sp:rnd(-2,2), ph:rnd(0,6), dead:false }); };
+    const laneX = l => (l - 1)*Math.min(1.7, hw*.55);
+    const add = () => { const o2 = Math.random() < .22, lane = Math.floor(Math.random()*3); gas.push({ f:o2 ? GAS_O2 : GAS_CO2, o2, lane, p:[laneX(lane) + rnd(-.12, .12), -hh - .8, rnd(-1.2, 1.2)], v:rnd(.45, .62)*hh*(1 + t*.03), s:o2 ? .9 : 1, ry:rnd(0,6), rx:rnd(0,6), sp:rnd(-2,2), ph:rnd(0,6), dead:false }); };
     const onDown = e => {
       e.preventDefault(); const [x, y] = fvXY(e); let best = null, bd = 1e9;
       for (const g of gas){ if (g.dead) continue; const q = fvP(g.p), r = .55*g.s*FV.F/q[2]*1.3, dd = Math.hypot(q[0]-x, q[1]-y); if (dd < Math.max(r, 26) && q[2] < bd){ bd = q[2]; best = g; } }
       if (!best) return;
       best.dead = true; burst(bits, best.p, best.o2 ? 'w' : 'o', 10);
       const q = fvP(best.p);
-      if (best.o2) api.miss(q[0], q[1], 'O2 lost'); else api.hit(q[0], q[1]);
+      if (best.o2) api.miss(q[0], q[1], 'O2 lost');
+      else { api.hit(q[0], q[1]); chainFrom(best, 1); }
     };
+    // the lane buttons pop the bubble nearest the filter in that lane
+    const topOf = l => { let b = null; for (const g of gas) if (!g.dead && g.lane === l && g.p[1] > -hh + .3 && (!b || g.p[1] > b.p[1])) b = g; return b; };
+    api.press = l => { const g = topOf(l); if (!g) return; g.dead = true; burst(bits, g.p, g.o2 ? 'w' : 'o', 10); const q = fvP(g.p); if (g.o2) api.miss(q[0], q[1], 'O2 lost'); else { api.hit(q[0], q[1]); chainFrom(g, 1); } };
+    // a popped CO2 sets off the CO2 next to it, one after another (O2 is never caught in it)
+    const chain = [];
+    const chainFrom = (g, depth) => {
+      for (const o of gas){ if (o.dead || o.o2 || o.chained) continue;
+        const dx = o.p[0] - g.p[0], dy = o.p[1] - g.p[1]; if (dx*dx + dy*dy < 1.7*1.7){ o.chained = 1; chain.push({ g:o, t:.1*depth, n:depth }); } }
+    };
+    let chainN = 0, chainT = 0;
     FV.cv.addEventListener('pointerdown', onDown);
     return {
       tick(dt){
         if (fvSize()) build();
         t += dt; spawn -= dt;
         if (spawn <= 0){ add(); spawn = Math.max(.24, .46 - t*.012); }
-        for (const g of gas){ if (g.dead) continue; g.p[1] += g.v*dt; g.p[0] += Math.sin(t*2.6 + g.ph)*.4*dt; g.ry += g.sp*dt; g.rx += dt*.7;
+        for (let i=chain.length-1;i>=0;i--){ const c = chain[i]; c.t -= dt; if (c.t > 0) continue; chain.splice(i, 1); if (c.g.dead) continue;
+          c.g.dead = true; burst(bits, c.g.p, 'o', 12); const q = fvP(c.g.p); api.hit(q[0], q[1]); chainN++; chainT = .5; chainFrom(c.g, c.n + 1); }
+        if (chainT > 0){ chainT -= dt; if (chainT <= 0 && chainN){ const el = document.createElement('div'); el.className = 'grade g-great'; el.textContent = 'CHAIN ×' + (chainN + 1); el.style.left = '50%'; el.style.top = '40%'; api.field.appendChild(el); setTimeout(() => el.remove(), 900); beep(1568, .1, 'square', .045); chainN = 0; } }
+        for (const g of gas){ if (g.dead) continue; g.p[1] += g.v*dt; g.p[0] += Math.sin(t*2.6 + g.ph)*.12*dt; g.ry += g.sp*dt; g.rx += dt*.7;
           if (g.p[1] > hh - .3){ g.dead = true; if (!g.o2){ const q = fvP(g.p); api.miss(q[0], 30, 'Escaped'); } } }
         for (let i=gas.length-1;i>=0;i--) if (gas[i].dead) gas.splice(i,1);
         stepBits(bits, dt);
         fvDraw(deco.concat(gas, bits));
         for (const g of gas){ const q = fvP(g.p); fvTag(q[0], q[1] + 7, g.o2 ? 'O2' : 'CO2', !g.o2); }
+        for (let l=0;l<3;l++){ const g = topOf(l); api.lit && api.lit(l, g && !g.o2); }
       },
-      end(){ FV.cv.removeEventListener('pointerdown', onDown); }
+      end(){ FV.cv.removeEventListener('pointerdown', onDown); api.press = null; }
     };
   },
-  controls(c){ c.innerHTML = '<div class="hint">TAP THE CO2<span class="ja">CO2をタップ</span></div>'; }
+  controls: padCtl(3, [L2B('LEFT', '左の泡'), L2B('MIDDLE', '真ん中'), L2B('RIGHT', '右の泡')])
 });
 JOBS.push({
   id:'valve', en:'Valve seal', ja:'バルブ締め',
@@ -3733,7 +4016,7 @@ JOBS.push({
 });
 JOBS.push({
   id:'leak', en:'Leak patch', ja:'穴ふさぎ',
-  desc:['Tap the panels that start leaking. Do not tap the good ones.','もれ始めたパネルをタップ。無事なパネルは押さない'],
+  desc:['The buttons are laid out like the panels. Press the one that is leaking. Leave the good ones.','ボタンはパネルと同じ並び。もれているパネルのボタンを押す。無事なものは押さない'],
   time:10,
   start(api){
     const f = api.field; f.innerHTML = ''; fvMount(f);
@@ -3753,14 +4036,19 @@ JOBS.push({
         let inside = false; for (let i=0, k=3; i<4; k=i++){ const [xi,yi] = c[i], [xk,yk] = c[k]; if ((yi > y) !== (yk > y) && x < (xk-xi)*(y-yi)/(yk-yi) + xi) inside = !inside; }
         if (inside){ hitP = p; break; } }
       if (!hitP) return;
+      fixP(hitP);
+    };
+    const fixP = hitP => {
       const q = fvP([hitP.x, hitP.y, .2]);
       if (hitP.on > 0){ hitP.on = 0; hitP.fix = .25; burst(bits, [hitP.x, hitP.y, .3], 'e', 6); api.hit(q[0], q[1]); }
       else api.miss(q[0], q[1], 'Nothing there');
     };
     FV.cv.addEventListener('pointerdown', onDown);
+    api.press = i => fixP(ps[i]);
     return {
       tick(dt){
         fvSize(); t += dt; next -= dt;
+        ps.forEach((p, i) => api.lit && api.lit(i, p.on > 0));
         if (next <= 0){ const free = ps.filter(p => !p.on); if (free.length){ const p = pick(free); p.on = Math.max(.55, 1.05 - t*.03); } next = Math.max(.32, .62 - t*.02); }
         for (const p of ps){ if (p.fix > 0) p.fix -= dt; if (p.on > 0){ p.on -= dt; if (Math.random() < dt*30) bits.push({ f:CUBE, p:[p.x+rnd(-.2,.2), p.y+rnd(-.2,.2), .3], v:[rnd(-.6,.6), rnd(-.2,.8), rnd(2,4)], s:rnd(.05,.1), c:'w', rx:0, ry:0, life:.5 }); if (p.on <= 0){ p.on = 0; const q = fvP([p.x, p.y, .2]); api.miss(q[0], 30, 'Air lost'); } } }
         stepBits(bits, dt);
@@ -3776,7 +4064,7 @@ JOBS.push({
       end(){ FV.cv.removeEventListener('pointerdown', onDown); }
     };
   },
-  controls(c){ c.innerHTML = '<div class="hint">TAP THE LEAKS<span class="ja">もれた所をタップ</span></div>'; }
+  controls: padCtl(3, Array.from({length:9}, () => L2B('PATCH', 'ふさぐ')), { small:1 })
 });
 
 /* ---------- more CHARGE jobs ---------- */
@@ -3935,7 +4223,7 @@ JOBS.push({
 });
 JOBS.push({
   id:'fan', en:'Fan cleaning', ja:'ファンの掃除',
-  desc:['Tap the dust on the turning blades before the fan clogs.','回る羽根のホコリをタップ。詰まる前に'],
+  desc:['A wiper sits at the top. Press WIPE when a dusty blade passes under it.','上にワイパーがある。ホコリのついた羽根が真上に来たらWIPE'],
   time:10,
   start(api){
     const f = api.field; f.innerHTML = ''; fvMount(f);
@@ -3952,6 +4240,15 @@ JOBS.push({
       if (!best) return;
       const w = where(best), q = fvP(w); dust.splice(dust.indexOf(best), 1); burst(bits, w, 'f', 8); api.hit(q[0], q[1]);
     };
+    // the blade under the wiper: angle of blade k from straight up
+    const offTop = k => { let a = (rot + k*Math.PI/2) % (Math.PI*2); if (a > Math.PI) a -= Math.PI*2; return Math.abs(a); };
+    let wipeT = 0;
+    api.press = () => {
+      wipeT = .18; beep(420, .04, 'square', .03);
+      const near = dust.filter(d => offTop(d.k) < .42);
+      if (!near.length){ const q = fvP([0, 2.4, .4]); api.miss(q[0], q[1], 'Nothing to wipe'); return; }
+      for (const d of near){ const w = where(d), q = fvP(w); dust.splice(dust.indexOf(d), 1); burst(bits, w, 'f', 8); api.hit(q[0], q[1]); }
+    };
     FV.cv.addEventListener('pointerdown', onDown);
     return {
       tick(dt){
@@ -3963,13 +4260,17 @@ JOBS.push({
         for (let k=0;k<4;k++) objs.push({ f:tf(BLADE, rotZ(rot + k*Math.PI/2)), p:[0,0,0] });
         objs.push({ f:HUB, p:[0,0,0] });
         for (const d of dust) objs.push({ f:DUST, p:where(d) });
+        wipeT = Math.max(0, wipeT - dt);
+        objs.push({ f:B(-.7, 2.18, .3, .7, 2.32, .5, 'y'), p:[0, wipeT > 0 ? -.35 : 0, 0] }, { f:B(-.08, 2.32, .3, .08, 2.6, .5, 'k'), p:[0,0,0] });
         fvDraw(objs.concat(bits));
-        for (const d of dust){ const q = fvP(where(d)); fvTag(q[0], q[1] - 6, 'DUST', true); }
+        for (const d of dust){ const q = fvP(where(d)); fvTag(q[0], q[1] - 6, 'DUST', offTop(d.k) < .42); }
+        { const q = fvP([0, 2.75, .4]); fvTag(q[0], q[1], 'WIPER', false); }
+        api.lit && api.lit(0, dust.some(d => offTop(d.k) < .42));
       },
       end(){ FV.cv.removeEventListener('pointerdown', onDown); }
     };
   },
-  controls(c){ c.innerHTML = '<div class="hint">TAP THE DUST<span class="ja">ホコリをタップ</span></div>'; }
+  controls: padCtl(1, [L2B('WIPE', 'ふき取る')])
 });
 
 /* ---------- more CHARGE jobs: break, dodge, run ---------- */
@@ -4070,7 +4371,7 @@ JOBS.push({
 });
 JOBS.push({
   id:'vent', en:'Duct drone', ja:'ダクトの点検',
-  desc:['Seen from the side. Drag up and down to move the drone. Fly into the blue O2 balls, keep away from the yellow gas.','横から見たダクト。上下にドラッグしてドローンを動かす。青いO2の玉は取り、黄色いガスは避ける'],
+  desc:['Seen from the side. Pick the drone\'s lane: UP, MIDDLE or DOWN. Fly into the blue O2, keep away from the yellow gas.','横から見たダクト。ボタンでドローンの高さ（上・真ん中・下）を選ぶ。青いO2は取り、黄色いガスは避ける'],
   time:12,
   start(api){
     // seen from the side, like the other CHARGEs: the duct runs left to right, things come from the right
@@ -4085,6 +4386,7 @@ JOBS.push({
     const obs = [], bits = [];
     const onMove = e => { e.preventDefault(); const [, y] = fvXY(e); ty = Math.max(BOT + .4, Math.min(TOP - .4, -(y/FV.H - .5)*4.4)); };
     FV.cv.addEventListener('pointerdown', onMove); FV.cv.addEventListener('pointermove', onMove);
+    api.press = i => { ty = [1.05, 0, -1.05][i]; beep(600 - i*80, .03, 'triangle', .025); };
     const say = (x, y, txt, bad) => { const q = fvP([x, y, 0]); judge(q[0], q[1] - 26, txt, bad); };
     return {
       tick(dt){
@@ -4117,12 +4419,13 @@ JOBS.push({
         fvDraw(objs.concat(bits));
         // name what comes, so it is clear what to take and what to dodge
         for (const o of obs){ if (o.done || o.x > 5.6 || o.x < DX + .6) continue; const q = fvP([o.x, o.y + (o.gas ? .78 : .5), 0]); fvTag(q[0], q[1], o.gas ? 'AVOID' : 'GET O2', !o.gas); }
-        { const q = fvP([DX, dy - .55, 0]); fvTag(q[0], q[1], t < 3.5 ? 'DRAG UP DOWN' : 'YOU', true); }
+        { const q = fvP([DX, dy - .55, 0]); fvTag(q[0], q[1], 'YOU', true); }
+        [1.05, 0, -1.05].forEach((ly, i) => api.lit && api.lit(i, Math.abs(ty - ly) < .1));
       },
       end(){ FV.cv.removeEventListener('pointerdown', onMove); FV.cv.removeEventListener('pointermove', onMove); }
     };
   },
-  controls(c){ c.innerHTML = '<div class="hint">DRAG UP / DOWN<span class="ja">上下にドラッグで操縦</span></div>'; }
+  controls: padCtl(3, [L2B('▲ UP', '上'), L2B('● MIDDLE', '真ん中'), L2B('▼ DOWN', '下')])
 });
 JOBS.push({
   id:'cart', en:'Tank cart run', ja:'ボンベ運び',
@@ -4234,7 +4537,7 @@ JOBS.push({
 });
 JOBS.push({
   id:'pipes', en:'Pipe route', ja:'配管つなぎ',
-  desc:['Tap the pipe pieces to turn them. Join the O2 inlet to the tank.','配管をタップして回し、O2の入口からボンベまでつなぐ'],
+  desc:['The buttons are laid out like the pipes. Press one to turn its piece. Join the O2 inlet to the tank.','ボタンは配管と同じ並び。押すとその管が回る。O2の入口からボンベまでつなぐ'],
   time:16,
   start(api){
     const f = api.field; f.innerHTML = ''; fvMount(f);
@@ -4275,7 +4578,11 @@ JOBS.push({
     const onDown = e => {
       e.preventDefault(); if (flow) return; const [sx, sy] = fvXY(e); let best = null, bd = 1e9;
       for (let y=0;y<N;y++) for (let x=0;x<N;x++){ const q = fvP(pos(x, y)), d = Math.hypot(q[0] - sx, q[1] - sy); if (d < bd){ bd = d; best = [x, y]; } }
-      if (!best || bd > 70) return; const c = grid[best[1]][best[0]]; c.rot = (c.rot + 1) % 4; c.spin = Math.PI/2; beep(640, .03, 'square', .025);
+      if (!best || bd > 70) return; turn(best[0], best[1]);
+    };
+    const GLY = (cell) => { const o = opens(cell).slice().sort().join(''); return { '02':'│', '13':'─', '01':'└', '12':'┌', '23':'┐', '03':'┘' }[o] || '+'; };
+    api.press = i => { if (!flow) turn(i % N, Math.floor(i/N)); };
+    const turn = (bx, by) => { const best = [bx, by]; const c = grid[best[1]][best[0]]; c.rot = (c.rot + 1) % 4; c.spin = Math.PI/2; beep(640, .03, 'square', .025);
       const r = reach(); if (r.ok){ flow = 1.1; flowSet = r.got; const q = fvP([0, .3, 0]); solved++; api.hit(q[0], q[1]); beep(880, .12, 'triangle', .05); }
     };
     FV.cv.addEventListener('pointerdown', onDown);
@@ -4299,21 +4606,414 @@ JOBS.push({
         fvDraw(objs.concat(bits));
         const qi = fvP([ip[0], .7, ip[2]]), qo = fvP([op[0], 1.3, op[2]]); fvTag(qi[0], qi[1], 'O2', true); fvTag(qo[0], qo[1], 'TANK', false);
         if (flow){ const q = fvP([0, .6, 0]); fvTag(q[0], q[1], 'FLOWING', true); }
+        if (api.label) for (let y=0;y<N;y++) for (let x=0;x<N;x++){ api.label(y*N + x, GLY(grid[y][x])); api.lit(y*N + x, flowSet && flowSet.has(x + ',' + y)); }
       },
       end(){ FV.cv.removeEventListener('pointerdown', onDown); }
     };
   },
-  controls(c){ c.innerHTML = '<div class="hint">TAP TO TURN<span class="ja">タップで回す</span></div>'; }
+  controls: padCtl(4, Array(16).fill('+'), { small:1 })
 });
+/* ---------- more RECIPES (12-23): chicken races, timing, light, stacking, catching, and two puzzles; all about making oxygen ---------- */
+
+/* a round gauge seen from the front: a face, ticks, a red zone at the end, and a needle (0..1 of the sweep) */
+function gaugeObjs(x, y, z, r, v, redFrom){
+  const o = [{ f:disc(0, 0, 0, r*1.12, .16, 24, 'k'), p:[x, y, z - .02] }, { f:disc(0, 0, 0, r, .1, 24, 'p'), p:[x, y, z + .06] }];
+  const a0 = Math.PI*1.25, a1 = -Math.PI*.25;
+  for (let i=0;i<=20;i++){ const t = i/20, a = a0 + (a1 - a0)*t, red = t >= redFrom, L = i % 5 === 0 ? .22 : .12;
+    o.push({ f:tf(B(-.025, 0, -.02, .025, L, .02, red ? 'c' : 'k'), p => [p[0]*Math.cos(a - Math.PI/2) - p[1]*Math.sin(a - Math.PI/2), p[0]*Math.sin(a - Math.PI/2) + p[1]*Math.cos(a - Math.PI/2), p[2]]),
+      p:[x + Math.cos(a)*(r - .26), y + Math.sin(a)*(r - .26), z + .14] }); }
+  const an = a0 + (a1 - a0)*Math.min(1.08, v);
+  o.push({ f:tf(B(-.04, -.1, -.02, .04, r*.82, .02, 'o'), p => [p[0]*Math.cos(an - Math.PI/2) - p[1]*Math.sin(an - Math.PI/2), p[0]*Math.sin(an - Math.PI/2) + p[1]*Math.cos(an - Math.PI/2), p[2]]), p:[x, y, z + .2] });
+  o.push({ f:disc(0, 0, 0, .12, .08, 10, 'k'), p:[x, y, z + .24] });
+  return o;
+}
+
+/* 1. FULL TANK: hold, the pressure climbs faster and faster; let go as close to 100% as you dare. Over it, it bursts. */
+JOBS.push({
+  id:'maxfill', en:'Full tank', ja:'ボンベ満タン',
+  desc:['Hold to pump. Let go as close to 100% as you dare: over it, the tank bursts.','押して加圧。100%ギリギリで離す。超えると破裂'],
+  time:10,
+  start(api){
+    const f = api.field; f.innerHTML = ''; fvMount(f);
+    fvCam([0, .6, 8.4], [0, .2, 0], 50);
+    const deco = [{ f:B(-4,-2.6,-2,4,-2.35,2,'k'), p:[0,0,0], L:-1 }, { f:cylX(-3.2, -1.6, 0, 0, .12, 8, 'g'), p:[0,-1.2,0], L:-1 }];
+    const tankF = Z(P(0,0,.8,.8,-1.6,1.2,14,'g'), P(0,0,.8,.38,1.2,1.7,14,'g'), P(0,0,.16,.16,1.7,2.1,8,'y'), P(0,0,.84,.84,-1.7,-1.6,14,'k'));
+    let v = 0, hold = false, rate = 0, shake = 0, cool = 0, burstT = 0;
+    const bits = [];
+    const grade = () => {
+      const q = fvP([1.4, 1.6, .8]), pct = v*100;
+      if (pct > 100){ api.miss(q[0], q[1], 'BURST'); burst(bits, [-1.3, .2, .6], 'o', 22); burstT = .5; beep(90, .3, 'sawtooth', .06); }
+      else if (pct >= 97){ api.grade(q[0], q[1] - 30, 'PERFECT'); api.hit(q[0], q[1]); api.hit(q[0], q[1]); }
+      else if (pct >= 90){ api.grade(q[0], q[1] - 30, 'GREAT'); api.hit(q[0], q[1]); }
+      else if (pct >= 75){ api.grade(q[0], q[1] - 30, 'GOOD'); api.hit(q[0], q[1]); }
+      else api.miss(q[0], q[1], 'Too low');
+      v = 0; rate = 0; cool = .35;
+    };
+    api.onPress = () => { if (cool > 0) return; hold = true; beep(300, .05, 'square', .03); };
+    api.onRelease = () => { if (!hold) return; hold = false; grade(); };
+    return {
+      tick(dt){
+        fvSize(); cool = Math.max(0, cool - dt); burstT = Math.max(0, burstT - dt);
+        if (hold){ rate += dt*1.3; v += dt*(.08 + rate*rate*.55); shake = Math.max(0, v - .8)*.12; if (v > 1.12){ hold = false; grade(); } if (Math.random() < dt*20) beep(200 + v*700, .02, 'square', .015); }
+        else shake = 0;
+        stepBits(bits, dt);
+        const sx = (Math.random() - .5)*shake, objs = deco.slice();
+        if (burstT <= 0) objs.push({ f:tankF, p:[-1.3 + sx, 0, 0] });
+        objs.push(...gaugeObjs(1.5 + sx, .4, 0, 1.15, v, .9));
+        fvDraw(objs.concat(bits));
+        const q = fvP([1.5, -1.05, .3]); fvTag(q[0], q[1], Math.round(v*100) + '%', v >= .9 && v <= 1);
+      },
+      end(){ api.onPress = api.onRelease = null; }
+    };
+  },
+  controls: holdCtl('HOLD TO PUMP', '押して加圧')
+});
+
+/* 2. FIVE SECONDS: hold your breath for exactly 5 seconds; the clock goes dark after the first two */
+JOBS.push({
+  id:'breath', en:'Five seconds', ja:'5秒ぴったり',
+  desc:['Hold to hold your breath. Let go at exactly 5.00. The clock goes dark after two seconds.','押している間は息を止める。ちょうど5秒で離す。2秒で時計が消える'],
+  time:14,
+  start(api){
+    const f = api.field; f.innerHTML = ''; fvMount(f);
+    fvCam([0, .3, 8], [0, .1, 0], 50);
+    const deco = [{ f:B(-4,-2.6,-2,4,-2.35,2,'k'), p:[0,0,0], L:-1 }];
+    let hold = false, t = 0, cool = 0, last = null, lastT = 0;
+    const lung = (x, s) => ({ f:Ba(0, 0, 0, .9, 'c', 10, 7, 1.25), p:[x, .2, 0], s });
+    const grade = () => {
+      const d = Math.abs(t - 5), q = fvP([0, 1.8, 0]); last = t; lastT = 1.4;
+      if (d <= .08){ api.grade(q[0], q[1], 'PERFECT'); api.hit(q[0], q[1] + 40); api.hit(q[0], q[1] + 40); api.hit(q[0], q[1] + 40); }
+      else if (d <= .2){ api.grade(q[0], q[1], 'GREAT'); api.hit(q[0], q[1] + 40); api.hit(q[0], q[1] + 40); }
+      else if (d <= .45){ api.grade(q[0], q[1], 'GOOD'); api.hit(q[0], q[1] + 40); }
+      else api.miss(q[0], q[1] + 40, t < 5 ? 'Too early' : 'Too late');
+      t = 0; cool = .4;
+    };
+    api.onPress = () => { if (cool > 0 || hold) return; hold = true; t = 0; beep(440, .05, 'triangle', .03); };
+    api.onRelease = () => { if (!hold) return; hold = false; grade(); };
+    return {
+      tick(dt){
+        fvSize(); cool = Math.max(0, cool - dt); lastT = Math.max(0, lastT - dt);
+        if (hold){ t += dt; if (t > 7.5){ hold = false; grade(); } }
+        const s = hold ? 1 + Math.min(.35, t*.07) : 1 + Math.sin(TNOW*2)*.04;
+        const objs = deco.concat([lung(-1.05, s), lung(1.05, s), { f:P(0,0,.18,.18,.9,2.2,8,'w'), p:[0,0,0] }]);
+        fvDraw(objs);
+        const q = fvP([0, -1.9, .5]);
+        const txt = hold ? (t < 2 ? t.toFixed(2) : '?.??') : lastT > 0 ? last.toFixed(2) : '0.00';
+        fvTag(q[0], q[1], txt + ' S', hold ? false : lastT > 0 && Math.abs(last - 5) <= .45);
+      },
+      end(){ api.onPress = api.onRelease = null; }
+    };
+  },
+  controls: holdCtl('HOLD YOUR BREATH', '押して息を止める')
+});
+
+/* 3. PHOTOSYNTHESIS: a ball of light runs along the top; tap to drop it onto the leaf. The middle of the leaf gives the most. */
+JOBS.push({
+  id:'photo', en:'Photosynthesis', ja:'光合成',
+  desc:['Press DROP to let the light fall onto the leaf. Hit the middle for the most oxygen.','DROPで光を落とし、葉に当てる。真ん中ほど酸素が多い'],
+  time:10,
+  start(api){
+    const f = api.field; f.innerHTML = ''; fvMount(f);
+    fvCam([0, .4, 8.6], [0, 0, 0], 52);
+    let [hw, hh] = fvReach(8.6);
+    const pot = [{ f:P(0,0,.7,.55,-hh + .5,-hh + 1.5,12,'f'), p:[0,0,0] }, { f:P(0,0,.07,.07,-hh + 1.5,-hh + 2.6,6,'v'), p:[0,0,0] }];
+    const LEAF = Z(tf(Ba(0, 0, 0, 1, 'v', 12, 6, .14), p => [p[0]*1.55, p[1], p[2]*.95]), B(-1.5, .1, -.03, 1.5, .15, .03, 'lv1'));
+    let lx = 0, ld = 1, orb = { x:0, dir:1, y:hh - 1.5, falling:false, vy:0 }, t = 0, bubbles = [], bits = [];
+    const leafY = () => -hh + 2.7;
+    const onDown = e => { e.preventDefault(); if (!orb.falling){ orb.falling = true; orb.vy = 0; beep(880, .05, 'triangle', .03); } };
+    api.press = () => onDown({ preventDefault(){} });
+    FV.cv.addEventListener('pointerdown', onDown);
+    return {
+      tick(dt){
+        if (fvSize()) [hw, hh] = fvReach(8.6);
+        t += dt;
+        lx += ld*dt*(.6 + t*.06); if (Math.abs(lx) > hw - 1.6){ ld = -ld; lx = Math.sign(lx)*(hw - 1.6); }
+        if (!orb.falling){ orb.x += orb.dir*dt*(2.4 + t*.12); if (Math.abs(orb.x) > hw - .5){ orb.dir = -orb.dir; orb.x = Math.sign(orb.x)*(hw - .5); } }
+        else { orb.vy -= dt*14; orb.y += orb.vy*dt;
+          if (orb.y <= leafY() + .2){
+            const d = Math.abs(orb.x - lx), q = fvP([orb.x, leafY() + .6, 0]);
+            if (d < .3){ api.grade(q[0], q[1] - 30, 'PERFECT'); api.hit(q[0], q[1]); api.hit(q[0], q[1]); for (let i=0;i<8;i++) bubbles.push({ x:lx + rnd(-.8, .8), y:leafY(), v:rnd(.8, 1.6) }); }
+            else if (d < .75){ api.grade(q[0], q[1] - 30, 'GREAT'); api.hit(q[0], q[1]); for (let i=0;i<5;i++) bubbles.push({ x:lx + rnd(-.8, .8), y:leafY(), v:rnd(.8, 1.6) }); }
+            else if (d < 1.3){ api.hit(q[0], q[1]); for (let i=0;i<2;i++) bubbles.push({ x:lx + rnd(-.8, .8), y:leafY(), v:rnd(.8, 1.6) }); }
+            else { api.miss(q[0], q[1], 'Missed the leaf'); burst(bits, [orb.x, leafY(), 0], 'ny', 8); }
+            orb = { x:rnd(-hw + .6, hw - .6), dir:Math.random() < .5 ? -1 : 1, y:hh - 1.5, falling:false, vy:0 };
+          } }
+        for (const b of bubbles){ b.y += b.v*dt; b.x += Math.sin(t*3 + b.y)*.2*dt; }
+        bubbles = bubbles.filter(b => b.y < hh);
+        stepBits(bits, dt);
+        const objs = pot.concat([{ f:LEAF, p:[lx, leafY(), 0], ry:Math.sin(t*1.3)*.15 }, { f:Ba(0, 0, 0, .34, 'ny', 8, 6), p:[orb.x, orb.y, .2] }],
+          bubbles.map(b => ({ f:GAS_O2, p:[b.x, b.y, .3], s:.3 })), bits);
+        objs[0].p = [lx, 0, 0]; objs[1].p = [lx, 0, 0];
+        fvDraw(objs);
+        const q = fvP([orb.x, orb.y + .6, .2]); if (!orb.falling) fvTag(q[0], q[1], 'LIGHT', true);
+      },
+      end(){ FV.cv.removeEventListener('pointerdown', onDown); }
+    };
+  },
+  controls: padCtl(1, [L2B('DROP THE LIGHT', '光を落とす')])
+});
+
+/* 4. TANK STACK: the crane swings a tank; tap to let go. What hangs over the edge is cut off; stack as high as you can. */
+JOBS.push({
+  id:'stackt', en:'Tank stack', ja:'ボンベ積み',
+  desc:['The crane swings a tank. Press LET GO to drop it on the stack. Whatever hangs over is cut off.','クレーンが揺らすボンベを、LET GOで離して積む。はみ出た分は削れる'],
+  time:12,
+  start(api){
+    const f = api.field; f.innerHTML = ''; fvMount(f);
+    let camY = 0;
+    const H = .75;
+    let stack = [{ x:0, w:3 }], cur = null, t = 0, bits = [], drop = null;
+    const newCur = () => { const top = stack[stack.length - 1]; cur = { w:top.w, ph:Math.random()*6, sp:1.8 + stack.length*.12 }; };
+    newCur();
+    let swNow = 0, hookNow = 1;
+    const onDown = e => { e.preventDefault(); if (drop) return; drop = { x:swNow, y:hookNow - H, w:cur.w, vy:0 }; beep(660, .04, 'triangle', .03); };
+    api.press = () => onDown({ preventDefault(){} });
+    FV.cv.addEventListener('pointerdown', onDown);
+    const slab = (w, c) => Z(cylX(-w/2 + .08, w/2 - .08, H/2, 0, H/2, 12, c), cylX(-w/2, -w/2 + .08, H/2, 0, H/2*.8, 12, 'k'), cylX(w/2 - .08, w/2, H/2, 0, H/2*.8, 12, 'y'), B(-w/2 + .2, H*.35, -H/2 - .01, w/2 - .2, H*.5, -H/2 + .02, 'k'));   // a tank lying on its side
+    return {
+      tick(dt){
+        fvSize(); t += dt;
+        const topY = -2.2 + stack.length*H;
+        camY += ((topY - .4) - camY)*Math.min(1, dt*3);
+        fvCam([0, camY + 1.2, 7.6], [0, camY + .3, 0], 52);
+        const sw = Math.sin(t*cur.sp + cur.ph)*2.2;
+        if (drop){ drop.vy -= dt*18; drop.y += drop.vy*dt;
+          if (drop.y <= topY){
+            const top = stack[stack.length - 1], l = Math.max(drop.x - drop.w/2, top.x - top.w/2), r = Math.min(drop.x + drop.w/2, top.x + top.w/2), q = fvP([drop.x, topY + .8, 0]);
+            if (r - l <= .05){ api.miss(q[0], q[1], 'Fell off'); burst(bits, [drop.x, topY, 0], 'g', 14); }
+            else {
+              const over = drop.w - (r - l);
+              if (over < .08){ stack.push({ x:top.x, w:top.w }); api.grade(q[0], q[1] - 30, 'PERFECT'); api.hit(q[0], q[1]); api.hit(q[0], q[1]); }
+              else { stack.push({ x:(l + r)/2, w:r - l }); burst(bits, [drop.x > top.x ? r + over/2 : l - over/2, topY, 0], 'g', 8); api.hit(q[0], q[1]); if (over < .3) api.grade(q[0], q[1] - 30, 'GREAT'); }
+            }
+            if (stack[stack.length - 1].w < .45) stack = [{ x:0, w:3 }];
+            drop = null; newCur();
+          } }
+        stepBits(bits, dt);
+        const objs = [{ f:B(-4, -2.5, -1.4, 4, -2.2, 1.4, 'k'), p:[0,0,0], L:-1 }];
+        stack.forEach((s, i) => objs.push({ f:slab(s.w, i % 2 ? 'g' : 'w'), p:[s.x, -2.2 + i*H, 0] }));
+        const hookY = topY + 2.6;
+        objs.push({ f:B(-4, hookY + 1.2, -.1, 4, hookY + 1.35, .1, 'y'), p:[0,0,0] });
+        if (!drop){ objs.push({ f:B(-.03, 0, -.03, .03, 1.2, .03, 'k'), p:[sw, hookY, 0] }, { f:slab(cur.w, 'g'), p:[sw, hookY - H, 0] }); }
+        else objs.push({ f:slab(drop.w, 'g'), p:[drop.x, drop.y, 0] });
+        fvDraw(objs.concat(bits));
+        const q = fvP([2.4, topY, 0]); fvTag(q[0], q[1], 'H ' + (stack.length - 1), false);
+        swNow = sw; hookNow = hookY;
+      },
+      end(){ FV.cv.removeEventListener('pointerdown', onDown); }
+    };
+  },
+  controls: padCtl(1, [L2B('LET GO', '離す')])
+});
+
+/* 5. ELECTROLYSIS: current splits the water; O2 rises from one side, H2 from the other. Drag the jar to catch only O2. */
+JOBS.push({
+  id:'electro', en:'Electrolysis', ja:'電気分解',
+  desc:['Hold LEFT or RIGHT to move the jar. Catch the green O2 bubbles, dodge the white H2.','LEFT・RIGHTを押してビンを動かす。緑のO2の泡だけ集め、白いH2はよける'],
+  time:10,
+  start(api){
+    const f = api.field; f.innerHTML = ''; fvMount(f);
+    fvCam([0, 0, 8.4], [0, 0, 0], 52);
+    let [hw, hh] = fvReach(8.4);
+    const tankF = () => [{ f:B(-hw + .3, -hh + .2, -1.2, hw - .3, -hh + .5, 1.2, 'k'), p:[0,0,0], L:-2 }, { f:B(-hw + .4, -hh + .5, -1.1, hw - .4, -hh + 2.2, -1, 'b'), p:[0,0,0], L:-2 }];
+    const elecs = [-1.4, 1.4], O2B = Ba(0, 0, 0, .5, 'pv', 6, 4);
+    let jar = 0, bubbles = [], t = 0, spawn = 0, bits = [], target = 0;
+    const onMove = e => { const [x] = fvXY(e); target = (x/FV.W*2 - 1)*hw; };
+    FV.cv.addEventListener('pointerdown', onMove); FV.cv.addEventListener('pointermove', onMove);
+    let held = 0; api.down = i => { held = i ? 1 : -1; }; api.up = i => { if ((i ? 1 : -1) === held) held = 0; };
+    return {
+      tick(dt){
+        if (fvSize()) [hw, hh] = fvReach(8.4);
+        t += dt; spawn -= dt;
+        if (held){ target = Math.max(-hw + .7, Math.min(hw - .7, jar + held*1.2)); }
+        jar += (Math.max(-hw + .7, Math.min(hw - .7, target)) - jar)*Math.min(1, dt*14);
+        if (spawn <= 0){ spawn = Math.max(.16, .34 - t*.012);
+          const o2 = Math.random() < .55, side = o2 ? elecs[0] : elecs[1];
+          bubbles.push({ o2, x:side + rnd(-.35, .35), y:-hh + 2, vx:rnd(-.6, .6)*(1 + t*.05), v:rnd(1.4, 2)*(1 + t*.04) }); }
+        const jy = hh - 1.4;
+        for (const b of bubbles){ b.y += b.v*dt; b.x += b.vx*dt; if (Math.abs(b.x) > hw - .3) b.vx = -b.vx;
+          if (!b.dead && b.y > jy - .3 && b.y < jy + .3 && Math.abs(b.x - jar) < .7){ b.dead = true; const q = fvP([b.x, jy, 0]);
+            if (b.o2) api.hit(q[0], q[1]); else { api.miss(q[0], q[1], 'H2'); burst(bits, [b.x, jy, 0], 'w', 6); } } }
+        bubbles = bubbles.filter(b => !b.dead && b.y < hh + .5);
+        stepBits(bits, dt);
+        const objs = tankF().concat(elecs.map((x, i) => ({ f:B(-.12, -hh + .5, -.12, .12, -hh + 2.1, .12, i ? 'g' : 'o'), p:[x, 0, 0] })),
+          [{ f:Z(P(0,0,.6,.6,-.4,.3,12,'wtl'), P(0,0,.3,.3,.3,.55,10,'k')), p:[jar, jy, 0] }],
+          bubbles.map(b => ({ f:b.o2 ? O2B : Ba(0, 0, 0, .5, 'w', 6, 4), p:[b.x, b.y, 0], s:b.o2 ? .42 : .3 })), bits);
+        fvDraw(objs);
+        for (const b of bubbles) if (b.o2 && b.y > 0){ const q = fvP([b.x, b.y, 0]); fvTag(q[0], q[1] + 4, 'O2', true); }
+        const q1 = fvP([elecs[0], -hh + 2.4, 0]), q2 = fvP([elecs[1], -hh + 2.4, 0]); fvTag(q1[0], q1[1], '+', false); fvTag(q2[0], q2[1], '-', false);
+      },
+      end(){ FV.cv.removeEventListener('pointerdown', onMove); FV.cv.removeEventListener('pointermove', onMove); }
+    };
+  },
+  controls: padCtl(2, [L2B('◀ LEFT', '左へ'), L2B('RIGHT ▶', '右へ')], { hold:1 })
+});
+
+/* 6. OXYGEN REVERSI (詰めオセロ): place one green disc so it turns the most black CO2 green. One move per board. */
+JOBS.push({
+  id:'othello', en:'Oxygen reversi', ja:'詰めオセロ',
+  desc:['You are GREEN (O2). Move the cursor with the arrows and PLACE one green disc where it turns the most black CO2 green.','あなたは緑（酸素）。矢印で枠を動かし、黒いCO2をいちばん多く緑に裏返すマスにPLACEで置く'],
+  time:16,
+  start(api){
+    const f = api.field; f.innerHTML = ''; fvMount(f);
+    const N = 6, CS = .9, off = (N - 1)/2;
+    fvCam([0, 7.6, 3.6], [0, 0, -.2], 50);
+    const pos = (x, y) => [(x - off)*CS, 0, (y - off)*CS];
+    const DIRS = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+    let g, best, flip = [], bits = [], hintT = 0;
+    const flipsAt = (x, y) => { if (g[y][x]) return []; const out = [];
+      for (const [dx, dy] of DIRS){ const run = []; let cx = x + dx, cy = y + dy;
+        while (cx >= 0 && cy >= 0 && cx < N && cy < N && g[cy][cx] === 2){ run.push([cx, cy]); cx += dx; cy += dy; }
+        if (run.length && cx >= 0 && cy >= 0 && cx < N && cy < N && g[cy][cx] === 1) out.push(...run); }
+      return out; };
+    const gen = () => { for (let tries = 0; tries < 400; tries++){
+        g = Array.from({length:N}, () => Array.from({length:N}, () => { const r = Math.random(); return r < .3 ? 2 : r < .45 ? 1 : 0; }));
+        let mx = 0, cnt = 0, at = null;
+        for (let y=0;y<N;y++) for (let x=0;x<N;x++){ const n = flipsAt(x, y).length; if (n > mx){ mx = n; cnt = 1; at = [x, y]; } else if (n === mx && n > 0) cnt++; }
+        if (mx >= 3 && cnt === 1){ best = { at, n:mx }; return; } }
+      best = { at:[0, 0], n:0 }; };
+    gen();
+    const DISC = c => Z(P(0,0,.36,.36,0,.12,14,c), P(0,0,.3,.3,.12,.14,14,c === 'pv' ? 'lv3' : 'k'));
+    let cur = [2, 2];
+    const onDown = e => { e.preventDefault(); if (flip.length) return; const [x, y] = fvXY(e); let bd = 1e9, hit = null;
+      for (let gy=0;gy<N;gy++) for (let gx=0;gx<N;gx++){ const q = fvP(pos(gx, gy)), d = Math.hypot(q[0]-x, q[1]-y); if (d < bd){ bd = d; hit = [gx, gy]; } }
+      if (!hit || bd > 40) return; cur = hit; place(); };
+    api.press = i => { if (i < 4){ const d = [[-1,0],[0,-1],[0,1],[1,0]][i]; cur = [Math.max(0, Math.min(N - 1, cur[0] + d[0])), Math.max(0, Math.min(N - 1, cur[1] + d[1]))]; beep(560, .025, 'triangle', .02); } else place(); };
+    const place = () => { if (flip.length) return; const hit = cur;
+      if (g[hit[1]][hit[0]]){ const q = fvP(pos(hit[0], hit[1])); judge(q[0], q[1], 'Taken', true); return; }
+      const fl = flipsAt(hit[0], hit[1]), q = fvP(pos(hit[0], hit[1]));
+      if (!fl.length){ api.miss(q[0], q[1], 'Turns nothing'); return; }
+      g[hit[1]][hit[0]] = 1; fl.forEach(([fx, fy], i) => flip.push({ x:fx, y:fy, t:.08*i + .1 }));
+      if (fl.length >= best.n){ api.grade(q[0], q[1] - 40, 'PERFECT'); for (let i=0;i<3;i++) api.hit(q[0], q[1]); }
+      else { api.hit(q[0], q[1]); const p = fvP(pos(best.at[0], best.at[1])); judge(p[0], p[1], 'BEST: ' + best.n, true); hintT = .8; }
+    };
+    FV.cv.addEventListener('pointerdown', onDown);
+    return {
+      tick(dt){
+        fvSize(); hintT = Math.max(0, hintT - dt);
+        for (const fl of flip){ fl.t -= dt; if (fl.t <= 0 && !fl.done){ fl.done = true; g[fl.y][fl.x] = 1; burst(bits, pos(fl.x, fl.y), 'pv', 4); beep(700 + flip.indexOf(fl)*60, .04, 'square', .025); } }
+        if (flip.length && flip.every(fl => fl.done)){ flip.forEach(fl => fl.wait = (fl.wait || 0) + dt); if (flip[0].wait > .45){ flip = []; gen(); } }
+        stepBits(bits, dt);
+        const objs = [{ f:B(-N/2*CS - .15, -.3, -N/2*CS - .15, N/2*CS + .15, -.02, N/2*CS + .15, 'k'), p:[0,0,0], L:-1 }];
+        for (let y=0;y<N;y++) for (let x=0;x<N;x++){ objs.push({ f:B(-CS/2 + .04, -.04, -CS/2 + .04, CS/2 - .04, 0, CS/2 - .04, (x + y) % 2 ? 'lv1' : 'v'), p:pos(x, y), L:-1 });
+          if (g[y][x]) objs.push({ f:DISC(g[y][x] === 1 ? 'pv' : 'k'), p:pos(x, y), l:g[y][x] === 1 ? .15 : 0 }); }
+        { const [cx, cy] = pos(cur[0], cur[1]).filter((v, i) => i !== 1), h = CS/2, th = .06;   // the cursor: a yellow frame round one square
+          for (const b of [B(-h, 0, -h, h, .05, -h + th, 'yl'), B(-h, 0, h - th, h, .05, h, 'yl'), B(-h, 0, -h, -h + th, .05, h, 'yl'), B(h - th, 0, -h, h, .05, h, 'yl')]) objs.push({ f:b, p:[cx, .02, cy], l:.3 }); }
+        fvDraw(objs.concat(bits));
+        const q = fvP([N/2*CS - .4, 0, -N/2*CS - .5]); fvTag(q[0], q[1], 'BEST ' + best.n, false);
+        const qy = fvP([-N/2*CS + .6, 0, -N/2*CS - .5]); fvTag(qy[0], qy[1], 'YOU ARE GREEN', true);
+      },
+      end(){ FV.cv.removeEventListener('pointerdown', onDown); }
+    };
+  },
+  controls: padCtl(5, ['◀', '▲', '▼', '▶', L2B('PLACE', '緑を置く')], { small:1, hot:[4] })
+});
+
+/* 7. TANK PUSH (詰め倉庫番): push the oxygen tank onto the filling stand. Tap the square next to you to step; you can only push. */
+JOBS.push({
+  id:'sokoban', en:'Tank push', ja:'詰め倉庫番',
+  desc:['Push the white tank onto the green filling stand. The arrows move you one square. You can push, not pull.','白いボンベを押して緑の充填台へ。矢印で1マス動く。押すだけで引けない'],
+  time:14,
+  start(api){
+    const f = api.field; f.innerHTML = ''; fvMount(f);
+    const N = 6, CS = .9, off = (N - 1)/2;
+    fvCam([0, 7.4, 4.4], [0, 0, -.1], 50);
+    const pos = (x, y) => [(x - off)*CS, 0, (y - off)*CS];
+    let wall, me, box, goal, moves = 0, par = 0, bits = [], winT = 0;
+    const free = (x, y) => x >= 0 && y >= 0 && x < N && y < N && !wall[y][x];
+    // made backwards from a solved board, so it always has an answer: pull the tank away from the stand a few times
+    const gen = () => { for (let tries = 0; tries < 300; tries++){
+        wall = Array.from({length:N}, () => Array.from({length:N}, () => Math.random() < .16));
+        goal = [1 + Math.floor(Math.random()*(N - 2)), 1 + Math.floor(Math.random()*(N - 2))]; wall[goal[1]][goal[0]] = false;
+        box = goal.slice(); let p = null; const D = [[1,0],[-1,0],[0,1],[0,-1]];
+        for (const d of D.sort(() => Math.random() - .5)) if (free(box[0] + d[0], box[1] + d[1])){ p = [box[0] + d[0], box[1] + d[1]]; break; }
+        if (!p) continue;
+        let pulls = 0;
+        for (let k=0;k<12;k++){ const d = D[Math.floor(Math.random()*4)], nb = [p[0], p[1]], np = [p[0] + d[0], p[1] + d[1]];
+          // a pull: I step away from the tank (direction d, which must point away from it) and it follows into my old square
+          if (p[0] - box[0] === d[0] && p[1] - box[1] === d[1] && free(np[0], np[1])){ box = nb; p = np; pulls++; }
+          else { const wp = [p[0] + d[0], p[1] + d[1]]; if (free(wp[0], wp[1]) && !(wp[0] === box[0] && wp[1] === box[1])) p = wp; } }
+        if (pulls >= 2 && !(box[0] === goal[0] && box[1] === goal[1])){ me = p; par = pulls; moves = 0; return; } }
+      wall = Array.from({length:N}, () => Array(N).fill(false)); goal = [4, 2]; box = [3, 2]; me = [2, 2]; par = 1; moves = 0; };
+    gen();
+    const step = (dx, dy) => {
+      const nx = me[0] + dx, ny = me[1] + dy; if (!free(nx, ny) || winT > 0) return;
+      if (nx === box[0] && ny === box[1]){ const bx = box[0] + dx, by = box[1] + dy; if (!free(bx, by)){ beep(150, .05, 'square', .03); return; } box = [bx, by]; beep(330, .05, 'square', .03); }
+      else beep(520, .025, 'triangle', .02);
+      me = [nx, ny]; moves++;
+      if (box[0] === goal[0] && box[1] === goal[1]){ const q = fvP(pos(goal[0], goal[1])); winT = .6;
+        if (moves <= par + 4){ api.grade(q[0], q[1] - 40, 'PERFECT'); for (let i=0;i<3;i++) api.hit(q[0], q[1]); } else { api.hit(q[0], q[1]); api.hit(q[0], q[1]); }
+        burst(bits, pos(goal[0], goal[1]), 'pv', 14); }
+    };
+    const onDown = e => { e.preventDefault(); const [x, y] = fvXY(e), q = fvP(pos(me[0], me[1])), dx = x - q[0], dy = y - q[1];
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 12) return;
+      if (Math.abs(dx) > Math.abs(dy)) step(Math.sign(dx), 0); else step(0, Math.sign(dy)); };
+    FV.cv.addEventListener('pointerdown', onDown);
+    api.press = i => { const d = [[-1,0],[0,-1],[0,1],[1,0]][i]; step(d[0], d[1]); };
+    const TANK = Z(P(0,0,.3,.3,0,.62,12,'w'), P(0,0,.3,.14,.62,.78,12,'w'), P(0,0,.06,.06,.78,.9,6,'y'), P(0,0,.31,.31,.42,.5,12,'c'));
+    const ME = Z(B(-.2, 0, -.14, .2, .5, .14, 'o'), Ba(0, .7, 0, .18, 'w', 8, 5));
+    return {
+      tick(dt){
+        fvSize(); stepBits(bits, dt);
+        if (winT > 0){ winT -= dt; if (winT <= 0) gen(); }
+        const objs = [{ f:B(-N/2*CS - .15, -.3, -N/2*CS - .15, N/2*CS + .15, -.02, N/2*CS + .15, 'k'), p:[0,0,0], L:-1 }];
+        for (let y=0;y<N;y++) for (let x=0;x<N;x++){
+          if (wall[y][x]) objs.push({ f:B(-CS/2, 0, -CS/2, CS/2, .7, CS/2, 'f'), p:pos(x, y) });
+          else objs.push({ f:B(-CS/2 + .03, -.04, -CS/2 + .03, CS/2 - .03, 0, CS/2 - .03, x === goal[0] && y === goal[1] ? 'pv' : 'cn'), p:pos(x, y), L:-1 }); }
+        objs.push({ f:TANK, p:pos(box[0], box[1]), l:box[0] === goal[0] && box[1] === goal[1] ? .4 : 0 }, { f:ME, p:pos(me[0], me[1]) });
+        fvDraw(objs.concat(bits));
+        const qg = fvP(pos(goal[0], goal[1])); fvTag(qg[0], qg[1] + 18, 'FILL', true);
+        const qm = fvP([N/2*CS - .4, 0, -N/2*CS - .5]); fvTag(qm[0], qm[1], 'MOVES ' + moves, false);
+      },
+      end(){ FV.cv.removeEventListener('pointerdown', onDown); }
+    };
+  },
+  controls: padCtl(4, [L2B('◀', '左'), L2B('▲', '奥'), L2B('▼', '手前'), L2B('▶', '右')])
+});
+
 /* ---------- balance: later CHARGEs are harder and pay more ----------
    JOB_HITS: about how many successes a good 10-12 s run of each job gets; pay per success is evened out by it,
    so a slow job (valve) pays more per success than a busy one (scrub). Combos count against the same number. */
-const JOB_HITS = { scrub:24, valve:7, leak:22, pump:15, tank:6, sort:11, fan:18, crust:5, vent:8, cart:10, stack:13, pipes:2 };   // pump, stack, leak and fan tuned down and pipes up after playtest (12-22)
+const JOB_HITS = { scrub:24, valve:7, leak:22, pump:15, tank:6, sort:11, fan:18, crust:5, vent:8, cart:10, stack:13, pipes:2, maxfill:6, breath:4, photo:10, stackt:12, electro:14, othello:9, sokoban:6 };   // pump, stack, leak and fan tuned down and pipes up after playtest (12-22)
 const TIER_STEP = 1.4;
-const tierOf = j => Math.max(0, JOBS.indexOf(j));
-const tierMult = j => Math.pow(TIER_STEP, tierOf(j));
-const jobSpeed = j => 1 + .05*tierOf(j);   // later jobs also run a little faster
+const NEW_TIER = { maxfill:2, breath:3, photo:4, stackt:5, electro:6, othello:7, sokoban:8 };   // the 12-23 recipes sit in the middle of the pay scale, not past the end of it
+const tierOf = j => NEW_TIER[j.id] != null ? NEW_TIER[j.id] : Math.max(0, JOBS.indexOf(j));
+/* every recipe has its own level, earned by playing it well: reach the line of successes in one run and it goes up a level,
+   runs a little faster and pays more. The recipe's place in the book still sets its base pay. */
+const LV_MAX = 5;
+const lvOf = j => Math.min(LV_MAX, Math.max(1, (S.lv && S.lv[j.id]) || 1));
+const lvNeed = j => Math.max(2, Math.ceil((JOB_HITS[j.id] || 12)*(.6 + .12*(lvOf(j) - 1))));   // successes in one run for the next level
+const lvMult = j => 1 + .35*(lvOf(j) - 1);
+const tierMult = j => Math.pow(TIER_STEP, tierOf(j))*lvMult(j);
+const jobSpeed = j => (1 + .05*tierOf(j))*(1 + .08*(lvOf(j) - 1));   // later recipes, and higher levels, run a little faster
+function lvGauge(j){ const L = lvOf(j); if (L >= LV_MAX) return { L, f:1, txt:'MAX LEVEL / 最高レベル' }; const b = (S.lvBest && S.lvBest[j.id]) || 0, n = lvNeed(j); return { L, f:Math.min(1, b/n), txt:'NEXT LV ' + Math.min(b, n) + '/' + n + ' / 1回で' + n + '回成功' }; }
 function comboMult(job, c){ const H = JOB_HITS[job.id] || 12; return c >= Math.max(4, H*.8) ? 3 : c >= Math.max(3, H*.5) ? 2 : c >= Math.max(2, H*.25) ? 1.5 : 1; }
+/* RECIPE 00, the hand crank: no time limit, no combo, no lights. Turn it as long as you like; each turn is a tiny,
+   fixed amount, much less than any recipe. Stop when you have had enough. Deliberately dull (a trial). */
+const CRANK = {
+  id:'crank', en:'Hand crank', ja:'手回しハンドル', time:1, endless:true,
+  desc:['Turn the crank. That is all. There is no time limit.', 'ハンドルを回す。それだけ。時間制限はない'],
+  start(api){
+    const f = api.field; f.innerHTML = ''; fvMount(f);
+    fvCam([0, .5, 8], [0, .1, 0], 48);
+    const box = Z(Br(-1.6, -1.6, -1, 1.6, 1.0, 1, 'g', .08), B(-1.3, -1.3, 1, -.3, -1.0, 1.02, 'k'), B(-1.25, -1.25, 1.02, -.35, -1.05, 1.03, 'w'));
+    let ang = 0, tgt = 0, logT = 0, logN = 0;
+    api.press = () => { tgt += Math.PI/4; api.hit(0, 0); beep(392, .03, 'square', .025); if (shift && shift.hits % 500 === 0){ logT = 2.5; logN = shift.hits; } };
+    return {
+      tick(dt){
+        fvSize(); ang += (tgt - ang)*Math.min(1, dt*14); logT = Math.max(0, logT - dt);
+        const ca = Math.cos(-ang), sa = Math.sin(-ang), rot = q => [q[0]*ca - q[1]*sa, q[0]*sa + q[1]*ca + .1, q[2]];
+        const arm = tf(Z(B(-.08, -.08, 1.15, .95, .08, 1.3, 'cn'), cylZ(1.3, 1.75, .85, 0, .1, 8, 'k')), rot);
+        const objs = [{ f:box, p:[0, 0, 0] }, { f:cylZ(1, 1.2, 0, .1, .16, 10, 'k'), p:[0, 0, 0] }, { f:arm, p:[0, 0, 0] }];
+        fvDraw(objs);
+        const q = fvP([0, -2.1, 1]); fvTag(q[0], q[1], 'TURNS ' + String(shift ? shift.hits : 0).padStart(6, '0'), false);
+        if (logT > 0){ const r = fvP([0, 1.6, 1]); fvTag(r[0], r[1], 'LOG ' + logN + ' TURNS', false); }
+      },
+      end(){ api.press = null; }
+    };
+  },
+  controls: padCtl(1, [L2B('TURN', '回す')])
+};
 /* ---------- shift engine ---------- */
 let shift = null;
 /* the board always offers three jobs; with four or more unlocked, the three are drawn again after every shift */
@@ -4353,9 +5053,9 @@ function openBinder(){
     const on = !!S.jobs[j.id], row = document.createElement('div'); row.className = 'bd-row' + (on ? '' : ' lock');
     const no = document.createElement('div'); no.className = 'bd-no'; no.textContent = String(i + 1).padStart(2, '0');
     const tx = document.createElement('div'); tx.className = 'bd-txt';
-    const nm = document.createElement('div'); nm.className = 'bd-nm'; nm.textContent = on ? j.en.toUpperCase() + '  LV' + (i + 1) : '???';
+    const nm = document.createElement('div'); nm.className = 'bd-nm'; nm.textContent = on ? j.en.toUpperCase() + '  LV' + lvOf(j) : '???';
     const nj = document.createElement('span'); nj.className = 'ja'; nj.textContent = on ? j.ja : '未発見'; nm.appendChild(nj);
-    const ds = document.createElement('div'); ds.className = 'bd-ds'; ds.textContent = on ? j.desc[1] : '倉庫のどこかにある手順書';
+    const ds = document.createElement('div'); ds.className = 'bd-ds'; ds.textContent = on ? j.desc[1] : '倉庫のどこかにあるレシピ';
     tx.appendChild(nm); tx.appendChild(ds); row.appendChild(no); row.appendChild(tx); list.appendChild(row);
   });
   const g = $('binderGear'); g.innerHTML = '';
@@ -4382,14 +5082,21 @@ function openJobBoard(){
     const row = document.createElement('div'); row.className = 'job' + (on ? '' : ' lock');
     const info = document.createElement('div'); info.className = 'job-info';
     const nm = document.createElement('div'); nm.className = 'job-name'; nm.textContent = on ? j.en : '???';
-    const lv = document.createElement('div'); lv.className = 'job-lv'; lv.textContent = 'LV ' + (tierOf(j) + 1) + '  ·  O2 ×' + tierMult(j).toFixed(2);
+    const lv = document.createElement('div'); lv.className = 'job-lv'; { const G = lvGauge(j); lv.innerHTML = '<span class="lv-n">LV ' + G.L + '</span>  ·  O2 ×' + tierMult(j).toFixed(2) + '<div class="lv-bar"><i style="width:' + Math.round(G.f*100) + '%"></i></div><div class="lv-next">' + G.txt + '</div>'; }
     const nj = document.createElement('span'); nj.className = 'ja'; nj.textContent = on ? j.ja : '未解放'; nm.appendChild(nj);
     const ds = document.createElement('div'); ds.className = 'job-desc';
-    ds.textContent = on ? j.desc[1] : '倉庫で「チャージの手順書」を見つけると解放 / Find its manual in the warehouse';
+    ds.textContent = on ? j.desc[1] : '倉庫で「酸素のレシピ」を見つけると解放 / Find its recipe in the warehouse';
     info.appendChild(nm); if (on) info.appendChild(lv); info.appendChild(ds);
     const go = document.createElement('button'); go.className = 'go'; go.textContent = on ? 'START' : 'LOCKED'; go.disabled = !on;
     go.addEventListener('click', () => { show('jobBoard', false); startShift(j); });
     row.appendChild(info); row.appendChild(go); list.appendChild(row);
+  }
+  if (S.shifts >= 1){
+    const row = document.createElement('div'); row.className = 'job crank';
+    row.innerHTML = '<div class="job-info"><div class="job-name">' + CRANK.en + '<span class="ja">' + CRANK.ja + '</span></div><div class="job-desc">NO TIME LIMIT / 時間制限なし</div></div>';
+    const go = document.createElement('button'); go.className = 'go'; go.textContent = 'START';
+    go.addEventListener('click', () => { show('jobBoard', false); startShift(CRANK); });
+    row.appendChild(go); list.appendChild(row);
   }
   show('jobBoard', true);
 }
@@ -4400,24 +5107,36 @@ function startShift(job){
   if (typeof FV !== 'undefined' && FV && FV.bgId !== job.id){ FV.bgId = job.id; FV.grid = null; }
   shift = { job, total:job.time + extra, left:job.time + extra, combo:0, best:0, hits:0, miss:0, made:0, phase:'cue', cue:1.8, inst:null };
   // now and then a CHARGE is a jackpot: everything it makes counts five times (about one in twelve)
-  shift.jack = Math.random() < JACK_P ? JACK_X : 1;
+  shift.jack = !job.endless && Math.random() < JACK_P ? JACK_X : 1;
+  shift.boost = job.endless ? 1 : (S.boost || 1); if (!job.endless) S.boost = 0;   // a pressure test from the mail: this recipe makes twice the oxygen
   const api = {
     field, controls,
     fw: () => field.clientWidth || 320, fh: () => field.clientHeight || 360,
     hit(x, y){
       if (!shift || shift.phase !== 'run') return;
+      if (shift.job.endless){ shift.hits++; shift.made += BASE*.025; syncShift(); return; }   // the crank: the same small amount every time, nothing else
       shift.combo++; shift.hits++; shift.best = Math.max(shift.best, shift.combo);
       const H = JOB_HITS[shift.job.id] || 12;
       const mult = comboMult(shift.job, shift.combo) * (hasGear('helmet') ? 1.25 : 1) * tierMult(shift.job) * (12/H);
-      const amt = BASE * mult * rnd(.9, 1.1) * (shift.jack || 1);
+      const amt = BASE * mult * rnd(.9, 1.1) * (shift.jack || 1) * (shift.boost || 1);
       shift.made += amt;
       judge(x, y, '+' + amt.toFixed(DIGITS) + ' s', false);
-      beep(620 + Math.min(shift.combo, 15)*30, .05);
-      syncShift();
+      // each success in a row is a semitone higher, up to two octaves
+      beep(523*Math.pow(2, Math.min(shift.combo - 1, 24)/12), .055, shift.combo >= 12 ? 'square' : 'triangle', .045);
+      comboFx(); syncShift();
+    },
+    /* timing recipes: PERFECT / GREAT / GOOD in big letters; PERFECT flashes the screen white */
+    grade(x, y, g){
+      if (!shift || shift.phase !== 'run') return;
+      const el = document.createElement('div'); el.className = 'grade g-' + g.toLowerCase(); el.textContent = g; el.style.left = x + 'px'; el.style.top = y + 'px';
+      field.appendChild(el); setTimeout(() => el.remove(), 900);
+      if (g === 'PERFECT'){ const fl = document.createElement('div'); fl.className = 'pflash'; field.appendChild(fl); setTimeout(() => fl.remove(), 260); beep(1568, .09, 'square', .05); setTimeout(() => beep(2093, .12, 'square', .05), 70); }
+      else if (g === 'GREAT') beep(1319, .08, 'triangle', .05);
     },
     miss(x, y, en){
       if (!shift || shift.phase !== 'run') return;
-      shift.combo = 0; shift.miss++;
+      if (shift.combo >= 5){ const el = document.createElement('div'); el.className = 'cbreak'; el.textContent = 'COMBO ' + shift.combo + ' END'; field.appendChild(el); setTimeout(() => el.remove(), 700); }
+      shift.combo = 0; shift.miss++; comboFx();
       judge(x, y, en || 'Miss', true);
       field.classList.remove('shake'); void field.offsetWidth; field.classList.add('shake');
       beep(160, .12, 'sawtooth', .03);
@@ -4426,7 +5145,8 @@ function startShift(job){
   };
   shift.api = api;
   S.shifts++;
-  $('shiftNo').textContent = 'CHARGE #' + String(S.shifts).padStart(3,'0');
+  $('shiftNo').textContent = 'OXYGEN RECIPE ' + String(JOBS.indexOf(job) + 1).padStart(2,'0');
+  { const qb = $('shiftQuit'); if (qb) qb.textContent = job.endless ? 'STOP / やめる' : 'QUIT / やめる'; }
   $('shiftTitle').innerHTML = '';
   $('shiftTitle').textContent = job.en.toUpperCase();
   const tj = document.createElement('span'); tj.className = 'ja'; tj.textContent = job.ja; $('shiftTitle').appendChild(tj);
@@ -4437,10 +5157,23 @@ function startShift(job){
   const hj = document.createElement('span'); hj.className = 'ja'; hj.textContent = job.desc[1] + (extra ? '（翻訳の本で+3秒）' : ''); cue.querySelector('.how').appendChild(hj);
   field.appendChild(cue); shift.cueEl = cue;
   controls.innerHTML = '<div class="hint">GET READY<span class="ja">準備</span></div>';
-  $('shift').classList.add('show'); $('shift').classList.toggle('jack', shift.jack > 1);
+  $('shift').classList.add('show'); $('shift').classList.toggle('jack', shift.jack > 1); { const sh = $('shift'), old = sh.querySelector && sh.querySelector('.lamps'); if (old && old.remove) old.remove(); if (shift.jack > 1){ const lp = document.createElement('div'); lp.className = 'lamps'; lp.innerHTML = '<i class="lt"></i><i class="lb"></i><i class="ll"></i><i class="lr"></i>'; sh.appendChild(lp); } }
   if (shift.jack > 1){ banner('JACKPOT ×' + shift.jack, '大当たり：この回の酸素は' + shift.jack + '倍', 'Everything you make counts ' + shift.jack + ' times'); beep(1320, .12, 'square', .05); setTimeout(() => beep(1760, .2, 'square', .05), 140); }
   hide('shiftQuit', false);
   syncShift();
+}
+/* the combo counter in the corner of the field: bigger, and hotter in colour (green, yellow, white), the longer it runs */
+function comboFx(){
+  const f = $('field'); if (!f || !f.querySelector) return;
+  let el = f.querySelector('.cbig');
+  if (!shift || shift.combo < 3){ if (el && el.remove) el.remove(); return; }
+  if (!el || !el.classList){ el = document.createElement('div'); el.className = 'cbig'; f.appendChild(el); }
+  const n = shift.combo;
+  el.innerHTML = 'COMBO<b>×' + n + '</b>';
+  el.style.fontSize = Math.round(12 + Math.min(n, 30)*.7) + 'px';
+  el.classList.toggle('t2', n >= 6 && n < 12); el.classList.toggle('t3', n >= 12);
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  if (n % 10 === 0){ const fl = document.createElement('div'); fl.className = 'pflash soft'; f.appendChild(fl); setTimeout(() => fl.remove(), 220); beep(1760, .1, 'square', .04); }
 }
 function judge(x, y, text, miss){
   const el = document.createElement('div'); el.className = 'judge' + (miss ? ' miss' : '');
@@ -4449,7 +5182,7 @@ function judge(x, y, text, miss){
 }
 function syncShift(){
   if (!shift) return;
-  drawCounter($('shiftTime'), Math.max(0, shift.left).toFixed(1), {dot:4, maxW:150});
+  drawCounter($('shiftTime'), shift.job.endless ? '--.-' : Math.max(0, shift.left).toFixed(1), {dot:4, maxW:150});
   $('shiftBarFill').style.transform = 'scaleX(' + (shift.left/shift.total).toFixed(3) + ')';
   $('sCombo').textContent = shift.combo;
   drawCounter($('sPay'), fmt(shift.made), {unit:'S', dot:2, maxW:190, lead:2});
@@ -4468,8 +5201,8 @@ function tickShift0(dt){
       shift.job.controls($('controls'), shift.api);
     }
   } else if (shift.phase === 'run'){
-    shift.left -= dt;
-    shift.inst.tick(dt*jobSpeed(shift.job));
+    if (!shift.job.endless) shift.left -= dt;
+    shift.inst.tick(dt*jobSpeed(shift.job)*(1 + Math.min(.3, Math.max(0, shift.combo - 3)*.02)));   // a long combo speeds things up a little
     if (shift.left <= 0){ shift.left = 0; finishShift(false); }
     syncShift();
   }
@@ -4482,30 +5215,64 @@ function finishShift(quit){
   if (!MG && !S.runs && !S.firstBonus && made < MIN_ENTRY + .05){ first = MIN_ENTRY + .05 + Math.random()*.03 - made; made += first; shift.made = made; }
   if (!MG && !S.runs) S.firstBonus = 1;
   shift.phase = 'slip';
+  // the recipe's own level: a good enough run moves it up one
+  let lvUp = 0; const lv0 = lvOf(shift.job);
+  if (!quit && !shift.job.endless){ S.lv = S.lv || {}; S.lvBest = S.lvBest || {};
+    if (lv0 < LV_MAX && shift.hits >= lvNeed(shift.job)){ S.lv[shift.job.id] = lv0 + 1; S.lvBest[shift.job.id] = 0; lvUp = lv0 + 1; }
+    else S.lvBest[shift.job.id] = Math.max(S.lvBest[shift.job.id] || 0, shift.hits); }
   S.o2 += made; S.made += made; save();
   if (MG) mgNote(shift.job, made);
+  try{ mailCheck({ lv:lvUp, jack:shift.jack > 1 }); }catch(e){}
   hide('shiftQuit', true);
   $('controls').innerHTML = '';
   const slip = document.createElement('div'); slip.className = 'slip';
   const L = (en, ja, val) => '<div class="slip-line"><span>' + en + '<span class="ja">' + ja + '</span></span><span class="num">' + val + '</span></div>';
-  slip.innerHTML = '<div class="slip-head">OXYGEN SLIP<span class="ja">酸素明細</span><span class="stamp">' + (quit ? 'STOPPED EARLY' : 'CHARGE DONE') + '</span></div>'
+  slip.innerHTML = '<div class="slip-head">OXYGEN SLIP<span class="ja">酸素明細</span><span class="stamp">' + (shift.job.endless ? 'STOPPED' : quit ? 'STOPPED EARLY' : 'RECIPE DONE') + '</span></div>'
     + '<div class="slip-lines">'
     + L('Successes', '成功', shift.hits)
     + L('Misses', 'ミス', shift.miss)
     + L('Best combo', '最大コンボ', shift.best)
-    + L('Level ' + (tierOf(shift.job) + 1), 'レベル倍率', '×' + tierMult(shift.job).toFixed(2))
+    + L('Recipe ' + String(JOBS.indexOf(shift.job) + 1).padStart(2, '0') + ' · LV ' + lv0, 'レシピとレベルの倍率', '×' + (Math.pow(TIER_STEP, tierOf(shift.job))*(1 + .35*(lv0 - 1))).toFixed(2))
     + (shift.jack > 1 ? L('JACKPOT', '大当たり', '×' + shift.jack) : '')
+    + (shift.boost > 1 ? L('Pressure test', '圧力試験', '×' + shift.boost) : '')
     + (hasGear('helmet') ? L('Helmet bonus', 'ヘルメット', '×1.25') : '')
     + (first > 0 ? L('First charge bonus', 'はじめてのボーナス', '+' + fmt(first)) : '')
     + '</div>'
-    + '<div class="slip-total"><span>O2 MADE<span class="ja" style="display:block;font-size:10px;font-weight:400">できた酸素</span></span><span class="amt num">+' + fmt(made) + ' s</span></div>'
-    + '<div class="slip-total" style="border-top:none;margin-top:4px;padding-top:0"><span style="font-size:11px">TOTAL O2 / 酸素の合計</span><span class="num" style="font-size:15px">' + fmt(S.o2) + ' s</span></div>'
+    + (lvUp ? '<div class="lvup">LEVEL UP<span class="lvup-n">LV ' + lv0 + ' → LV ' + lvUp + '</span><span class="ja">レベルアップ　次から少し速く、酸素が多くなる</span></div>' : '')
+    + '<div class="slip-total"><span>O2 MADE<span class="ja" style="display:block;font-size:10px;font-weight:400">できた酸素</span></span><span class="amt num" id="slipAmt">+' + fmt(made) + ' s</span></div>'
+    + '<div class="slip-total" style="border-top:none;margin-top:4px;padding-top:0"><span style="font-size:11px">TOTAL O2 / 酸素の合計</span><span class="num" id="slipTot" style="font-size:15px">' + fmt(S.o2) + ' s</span></div>'
     + '<div class="row"><button class="big-btn" id="slipAgain">ONE MORE<span class="ja">もう1回</span></button><button class="big-btn ghost" id="slipHome">' + (MG ? 'LIST<span class="ja">一覧へ</span>' : 'ROOM<span class="ja">部屋へ</span>') + '</button></div>';
+  if (shift.jack > 1) slip.classList.add('jack');
   $('field').appendChild(slip);
+  slipRoll(slip, made, S.o2 - made, shift.jack > 1);
   const job = shift.job;
   $('slipAgain').addEventListener('click', () => { startShift(job); });
   $('slipHome').addEventListener('click', closeShift);
   beep(990, .12, 'triangle', .05);
+}
+/* the slip counts up like a pachinko payout: lines drop in one by one with a coin sound, then the oxygen rolls up
+   with a rattle; the more you made, the longer it rolls. A tap skips to the end. */
+function slipRoll(slip, made, before, jack){
+  const lines = slip.querySelectorAll ? [...(slip.querySelectorAll('.slip-line, .lvup') || [])] : [], amt = $('slipAmt'), tot = $('slipTot');
+  if (!slip.addEventListener || !amt) return;
+  let done = false, t0 = 0, iv = null;
+  const dur = Math.max(.8, Math.min(3.4, .7 + .55*Math.log10(1 + made*1000))) * (jack ? 1.4 : 1);
+  const finish = () => { if (done) return; done = true; if (iv) clearInterval(iv); lines.forEach(l => l.classList.remove('pend')); amt.textContent = '+' + fmt(made) + ' s'; tot.textContent = fmt(before + made) + ' s'; amt.classList.remove('rolling'); amt.classList.add('landed'); beep(1046, .08, 'triangle', .05); setTimeout(() => beep(1568, .16, 'triangle', .05), 80); };
+  slip.addEventListener('pointerdown', e => { if (!done && !(e.target && e.target.closest && e.target.closest('button'))) finish(); });
+  setTimeout(() => {
+    if (done) return;
+    lines.forEach(l => l.classList.add('pend')); amt.textContent = '+' + fmt(0) + ' s'; tot.textContent = fmt(before) + ' s';
+    lines.forEach((l, i) => setTimeout(() => { if (done) return; l.classList.remove('pend'); beep(l.classList.contains('lvup') ? 1760 : 1318, .05, 'square', .035); setTimeout(() => beep(1975, .07, 'square', .03), 45); }, 120 + i*200));
+    setTimeout(() => {
+      if (done) return; t0 = Date.now(); amt.classList.add('rolling'); let k = 0;
+      iv = setInterval(() => {
+        const f = Math.min(1, (Date.now() - t0)/1000/dur), e = 1 - Math.pow(1 - f, 2.2);
+        amt.textContent = '+' + fmt(made*e) + ' s'; tot.textContent = fmt(before + made*e) + ' s';
+        if (k++ % 2 === 0) beep(1400 + Math.random()*900, .018, 'square', .022);   // the rattle
+        if (f >= 1) finish();
+      }, 33);
+    }, 160 + lines.length*200);
+  }, 30);
 }
 function closeShift(){ shift = null; $('shift').classList.remove('show'); $('field').innerHTML = ''; setMode('room'); if (MG) openMgPick(); }
 
@@ -4813,7 +5580,7 @@ function grab(x, y){
   beep(740 + Math.random()*200, .06, 'square', .04); setTimeout(() => beep(1180, .08, 'triangle', .04), 90); setTimeout(() => beep(1560, .12, 'triangle', .035), 190);
   if (def.id === 'manual'){
     const lj = lockedJobs();
-    if (lj.length){ S.jobs[lj[0].id] = 1; banner('NEW CHARGE UNLOCKED', '新しいチャージ：' + lj[0].ja, lj[0].en.toUpperCase()); beep(1320, .25, 'triangle', .06); }
+    if (lj.length){ S.jobs[lj[0].id] = 1; banner('NEW RECIPE', '新しいレシピ：' + lj[0].ja, lj[0].en.toUpperCase()); beep(1320, .25, 'triangle', .06); }
   } else if (def.id === 'cassette' && tapesOwned() < TRACKS.length - 1){
     S.tapes = tapesOwned() + 1; const tr = TRACKS[S.tapes]; banner('NEW TAPE: ' + tr.en, '新しい曲：' + tr.ja, 'Play it in your room / 部屋で流せる'); beep(1240, .25, 'triangle', .06);
   } else if (def.cat === 'goal'){
@@ -4829,13 +5596,13 @@ function grab(x, y){
 }
 /* check mode: look at every find in turn on its pick-up card, art and design first */
 const IV = { i:0, list:null };
-function openItemView(){
-  IV.list = AX_IDS.concat(['balloondog'], ITEMS.filter(it => !it.ax && it.id !== 'balloondog' && it.cat !== 'fix' && it.cat !== 'goal').map(it => it.id)); IV.i = 0;
+function openItemView(list, start, back){
+  IV.list = list || AX_IDS.concat(['balloondog'], ITEMS.filter(it => !it.ax && it.id !== 'balloondog' && it.cat !== 'fix' && it.cat !== 'goal').map(it => it.id)); IV.i = start || 0; IV.back = back || openMgPick;
   let bar = $('ivBar');
   if (!bar || !bar.classList){ bar = document.createElement('div'); bar.className = 'iv-bar'; bar.id = 'ivBar'; document.body.appendChild(bar);
     bar.innerHTML = '<button id="ivPrev">PREV<span class="ja">前へ</span></button><span class="iv-n" id="ivN"></span><button id="ivNext" class="hot">NEXT<span class="ja">次へ</span></button><button id="ivClose">CLOSE<span class="ja">閉じる</span></button>';
     $('ivPrev').addEventListener('click', () => ivGo(-1)); $('ivNext').addEventListener('click', () => ivGo(1));
-    $('ivClose').addEventListener('click', () => { bar.classList.remove('on'); const el = $('gotCard'); if (el && el.classList) el.classList.remove('show'); GOT = null; openMgPick(); }); }
+    $('ivClose').addEventListener('click', () => { bar.classList.remove('on'); const el = $('gotCard'); if (el && el.classList) el.classList.remove('show'); GOT = null; (IV.back || openMgPick)(); }); }
   bar.classList.add('on'); ivGo(0);
 }
 function ivGo(d){
@@ -4880,6 +5647,7 @@ function endRun(outOfAir){
   running = false; if ($('runBtn')) $('runBtn').classList.remove('held');
   ware.phase = 'end'; ware.endT = .3; ware.out = outOfAir; wSay(null);
   if (!outOfAir){ S.o2 += ware.left; }
+  try{ mailCheck({}); }catch(e){}
   const depth = Math.max(0, 1.4 - cam.z);
   ware.depth = depth;
   if (depth > S.deep) S.deep = depth;
@@ -4907,7 +5675,7 @@ function showResult(){
     const l = document.createElement('span'); l.textContent = def.en + (counts[id] > 1 ? ' ×' + counts[id] : '');
     const j = document.createElement('span'); j.className = 'ja'; j.textContent = def.ja; l.appendChild(j);
     const r = document.createElement('span'); r.className = 'tag';
-    r.textContent = def.ax ? 'ART & DESIGN / 作家もの' : def.cat === 'ticket' ? 'TICKET / チケット' : def.cat === 'fix' ? 'ROOM / 部屋に追加' : def.cat === 'manual' ? 'NEW CHARGE / チャージ解放' : def.cat === 'gear' ? 'GEAR / 装備' : def.cat === 'armor' ? 'RARE / レア' : def.cat === 'junk' ? 'JUNK / ゴミ' : def.cat.toUpperCase();
+    r.textContent = def.ax ? 'ART & DESIGN / 作家もの' : def.cat === 'ticket' ? 'TICKET / チケット' : def.cat === 'fix' ? 'ROOM / 部屋に追加' : def.cat === 'manual' ? 'NEW RECIPE / レシピ解放' : def.cat === 'gear' ? 'GEAR / 装備' : def.cat === 'armor' ? 'RARE / レア' : def.cat === 'junk' ? 'JUNK / ゴミ' : def.cat.toUpperCase();
     row.appendChild(l); row.appendChild(r); list.appendChild(row);
   }
   $('resCount').textContent = ware.bag.length;
@@ -4964,6 +5732,7 @@ cv.addEventListener('pointerdown', e => {
           return;
         }
         if (S.flyerOn && !S.introSeen){ openFlyer(); return; }
+        if (wev && wev.t > .5){ const w = WEV_TXT[wev.kind]; banner(w[0], w[1], w[2]); beep(wev.kind === 'bird' ? 1568 : 660, .12, 'triangle', .04); if (wev.kind === 'bird'){ S.sawBird = (S.sawBird || 0) + 1; save(); } return; }
         banner('THE WINDOW WILL NOT OPEN', '窓は開かない', 'You cannot go outside any more / 外には出られない'); beep(180, .2, 'square', .04);
       }
       return;
@@ -5022,6 +5791,105 @@ function toggleItem(i){
   save(); updateRoomHud();
 }
 $('invBtn').addEventListener('click', openInv);
+/* the book: everything there is to find, in its groups; what you have brought home shows its name, the rest is ???.
+   A found one opens its turning card, and PREV / NEXT step through what you have found. */
+function openBook(){
+  let ov = $('bookPick');
+  if (!ov){ ov = document.createElement('div'); ov.className = 'ov mg-pick'; ov.id = 'bookPick'; document.body.appendChild(ov); ov.addEventListener('pointerdown', e => { if (e.target === ov) show('bookPick', false); }); }
+  save();
+  const dex = S.dex || {}, order = Object.keys(CAT_NAME), grp = d => d.ax ? 'design' : d.cat;
+  const all = ITEMS.filter(d => d.cat !== 'goal').sort((a, b) => (order.indexOf(grp(a)) - order.indexOf(grp(b))) || a.en.localeCompare(b.en));
+  const found = all.filter(d => dex[d.id]), foundIds = found.map(d => d.id);
+  ov.innerHTML = '<div class="mg-box"><div class="mg-head">BOOK ' + String(found.length).padStart(3, '0') + ' / ' + String(all.length).padStart(3, '0') + '<span class="ja">図鑑</span></div><div class="mg-list dex-list"></div><div class="mg-foot"><button class="mg-copy ghost" id="bookClose" style="flex:1">CLOSE<span class="ja">閉じる</span></button></div></div>';
+  const list = ov.querySelector('.dex-list'); let lastCat = null, grid = null, n = 0;
+  for (const d of all){
+    if (grp(d) !== lastCat){ lastCat = grp(d); const cn = CAT_NAME[lastCat] || [lastCat.toUpperCase(), ''], got = all.filter(q => grp(q) === lastCat && dex[q.id]).length, tot = all.filter(q => grp(q) === lastCat).length;
+      const h = document.createElement('div'); h.className = 'inv-cat'; h.innerHTML = cn[0] + ' ' + got + '/' + tot + '<span class="ja">' + cn[1] + '</span>'; list.appendChild(h);
+      grid = document.createElement('div'); grid.className = 'dex-grid'; list.appendChild(grid); }
+    n++; const on = !!dex[d.id], b = document.createElement('button'); b.className = 'dex-c' + (on ? '' : ' no') + (d.ax && on ? ' ax' : '');
+    b.innerHTML = '<span class="dex-n">' + String(n).padStart(3, '0') + '</span><span class="dex-img"></span><span class="dex-t">' + (on ? d.en : '???') + '</span>';
+    try{ const im = b.querySelector('.dex-img'), tc = thumbOf(d, !on); if (im && im.appendChild) im.appendChild(tc); }catch(e){}
+    if (on) b.addEventListener('click', () => { show('bookPick', false); openItemView(foundIds, foundIds.indexOf(d.id), openBook); });
+    grid.appendChild(b);
+  }
+  $('bookClose').addEventListener('click', () => show('bookPick', false));
+  show('bookPick', true);
+}
+if ($('bookBtn') && $('bookBtn').addEventListener) $('bookBtn').addEventListener('click', openBook);
+/* mail: notes that arrive now and then: the staffing desk, air notices, small incidents, and spam that costs a little air
+   when opened. Written flat, like records. kind: desk / news / event / spam. fx runs once, when the mail is opened. */
+const MAILS = [
+  { id:'m_hello', kind:'desk', from:'.co2 OXYGEN STAFFING', s:['Your recipes are on file', 'レシピを登録しました'], b:['Each recipe you finish is logged here. Make oxygen, then use it.', 'あなたが行ったレシピはすべて記録されます。酸素を作り、使ってください。'] },
+  { id:'m_air1', kind:'news', from:'AIR AUTHORITY', s:['Outdoor CO2: 1,840 ppm', '屋外CO2濃度 1,840ppm'], b:['Stay sealed. Do not open windows. This notice repeats daily.', '屋内で待機し、窓を開けないでください。本通知は毎日配信されます。'] },
+  { id:'m_ever', kind:'news', from:'DISTRICT RECORDS', s:['EVERGREEN: power still on', 'エバーグリーン：通電を確認'], b:['The closed home centre still draws power. The source is not on record.', '閉店したホームセンターに通電が続いています。供給元は記録にありません。'] },
+  { id:'m_day', kind:'news', from:'AIR AUTHORITY', s:['Day 212: no movement outside', '212日目：屋外に動きなし'], b:['No one was seen outside today. Rain is not forecast.', '本日、屋外で人の姿は確認されませんでした。降雨の予報はありません。'] },
+  { id:'m_plant', kind:'desk', from:'.co2 OXYGEN STAFFING', s:['On plants', '植物について'], b:['We are asked about plants every day. None are stocked anywhere we know of.', '植物の問い合わせが毎日届きます。当社の知る限り、どこにも在庫はありません。'] },
+  { id:'m_lv', kind:'desk', from:'.co2 OXYGEN STAFFING', s:['Level noted', 'レベル上昇を記録'], b:['One of your recipes went up a level. It now runs faster and pays more.', 'レシピのひとつがレベルアップしました。速くなり、酸素も多くなります。'], when:'lv' },
+  { id:'m_jack', kind:'desk', from:'.co2 OXYGEN STAFFING', s:['A jackpot, recorded', '大当たりを記録'], b:['Your last recipe counted five times. These are rare. The record is kept.', '前回のレシピは5倍で計上されました。めったにありません。記録しました。'], when:'jack' },
+  { id:'m_boost', kind:'event', from:'PRESSURE OFFICE', s:['Pressure test today', '本日、圧力試験'], b:['The lines are under test. Your next recipe makes twice the oxygen.', '配管を試験中です。次のレシピは酸素が2倍になります。'], fx:() => { S.boost = 2; return ['NEXT RECIPE ×2', '次のレシピ ×2']; } },
+  { id:'m_lost', kind:'event', from:'BUILDING OFFICE', s:['Found in the duct', 'ダクトで見つかった物'], b:['A ticket was found in the duct by your door. It has been passed to you.', 'あなたの部屋の前のダクトでチケットが見つかりました。お渡しします。'], fx:() => { S.tickets = (S.tickets || 0) + 1; return ['+1 SHUFFLE TICKET', '模様替えチケット +1']; } },
+  { id:'m_recall', kind:'event', from:'FILTER MAKER', s:['Recall notice', 'リコールのお知らせ'], b:['One batch of filters was faulty. Yours was not in it. No action is needed.', '一部のフィルターに不良がありました。お使いの物は対象外です。対応は不要です。'] },
+  { id:'m_sp1', kind:'spam', from:'WINNER CENTRAL', s:['YOU WON 30 S OF OXYGEN!!!', '酸素30秒が当選しました！！！'], b:['Open now to claim!!! One tap. No forms. No waiting.', '今すぐ受け取って！！！ワンタップ。手続き不要。待ち時間なし。'], fx:() => { const c = Math.min(S.o2, .03); S.o2 -= c; return ['-' + fmt(c) + ' S', '酸素 -' + fmt(c) + '秒']; } },
+  { id:'m_sp2', kind:'spam', from:'FRESH AIR CLUB', s:['Breathe free forever', 'いつまでも自由に呼吸を'], b:['Members breathe free. Subscribe today. Your first week is on us.', '会員は自由に呼吸できます。今すぐ登録を。最初の1週間は無料です。'], fx:() => { const c = Math.min(S.o2, .02); S.o2 -= c; return ['-' + fmt(c) + ' S', '酸素 -' + fmt(c) + '秒']; } },
+  { id:'m_sp3', kind:'spam', from:'FILTER OUTLET', s:['Used filters, 90% off', '中古フィルター90%オフ'], b:['Last chance. Last chance. Last chance.', 'ラストチャンス。ラストチャンス。ラストチャンス。'], fx:() => { const c = Math.min(S.o2, .01); S.o2 -= c; return ['-' + fmt(c) + ' S', '酸素 -' + fmt(c) + '秒']; } },
+  { id:'m_rc1', kind:'event', from:'.co2 OXYGEN STAFFING', s:['A recipe from another district', '別の地区のレシピ'], b:['A resident in District 9 sent this in. It works. We pass it on to you.', '第9地区の住人から届いたレシピです。使えます。あなたにも送ります。'], fx:mailRecipe },
+  { id:'m_rc2', kind:'event', from:'RECIPE HUB', s:['FREE RECIPE INSIDE!!!', '無料レシピ入ってます！！！'], b:['No catch. Just open it. You deserve more air.', '裏はありません。開くだけ。あなたはもっと空気を吸っていい。'], fx:mailRecipe },
+  { id:'m_rc3', kind:'event', from:'UNKNOWN', s:['re: re: re: the thing we talked about', 're: re: re: 例の件'], b:['As promised. Do not share it.', '約束どおり。誰にも言わないで。'], fx:mailRecipe },
+  { id:'m_radio', kind:'news', from:'BROADCAST RELAY', s:['Signal from the colony', 'コロニーからの信号'], b:['A faint signal from orbit was logged again. It repeats one word: DOT.', '軌道上からの弱い信号を再び記録。同じ単語を繰り返しています：ドット。'] }
+];
+const MAIL_BY = Object.fromEntries(MAILS.map(m => [m.id, m]));
+/* some mails carry a recipe: opening one adds the next recipe you do not have yet, as a found one in the warehouse would */
+function mailRecipe(){ const lj = lockedJobs(); if (!lj.length) return null; S.jobs[lj[0].id] = 1; beep(1320, .25, 'triangle', .06); return ['NEW RECIPE: ' + lj[0].en.toUpperCase(), '新しいレシピ：' + lj[0].ja]; }
+function mailDeliver(id){ S.mail = S.mail || []; if (S.mail.some(m => m.id === id)) return false; S.mail.unshift({ id, read:0, n:S.shifts || 0 }); save(); syncMailBtn(); MAILQ.push(id); return true; }
+/* a new mail pops in at the top with a "pi-kon", once the slip or the result is out of the way; tapping it opens the mail */
+const MAILQ = [];
+function mailToastTick(){
+  if (!MAILQ.length || shift || MG || mode !== 'room') return; const r = $('result'); if (r && r.classList && r.classList.contains('show')) return;
+  const id = MAILQ.shift(), m = MAIL_BY[id]; if (!m) return;
+  beep(1976, .05, 'sine', .07); setTimeout(() => beep(2637, .16, 'sine', .07), 70);
+  const el = document.createElement('button'); el.className = 'mail-toast';
+  el.innerHTML = '<span class="mt-dot"></span><span class="mt-k">NEW MAIL<span class="ja">新着メール</span></span><span class="mt-s">' + m.s[0] + '<span class="ja">' + m.s[1] + '</span></span>';
+  el.addEventListener('click', () => { el.remove(); const i = (S.mail || []).findIndex(q => q.id === id); openMail(i >= 0 ? i : null); });
+  document.body.appendChild(el); setTimeout(() => { if (el.classList) el.classList.add('out'); setTimeout(() => el.remove(), 400); }, 3600);
+}
+/* after a recipe or a trip: a level or a jackpot always brings its note; otherwise now and then one of the rest */
+function mailCheck(ev){
+  if (MG) return; S.mail = S.mail || [];
+  if (!S.mail.length){ mailDeliver('m_hello'); return; }
+  if (ev && ev.lv && mailDeliver('m_lv')) return; if (ev && ev.jack && mailDeliver('m_jack')) return;
+  if (Math.random() > .4) return;
+  const have = new Set(S.mail.map(m => m.id)), pool = MAILS.filter(m => !m.when && !have.has(m.id));
+  const spam = MAILS.filter(m => m.kind === 'spam');
+  const m = pool.length ? pick(pool) : pick(spam.concat(MAILS.filter(q => q.id === 'm_boost' || q.id === 'm_air1' || (lockedJobs().length && /^m_rc/.test(q.id)))));
+  if (have.has(m.id)){ S.mail = S.mail.filter(q => q.id !== m.id); }
+  mailDeliver(m.id);
+}
+function syncMailBtn(){ const b = $('mailBtn'); if (!b || !b.classList) return; const n = (S.mail || []).filter(m => !m.read).length; b.innerHTML = 'MAIL' + (n ? ' <b class="mail-n">' + n + '</b>' : '') + '<span class="ja">受信</span>'; b.classList.toggle('unread', n > 0); }
+function openMail(view){
+  let ov = $('mailPick');
+  if (!ov){ ov = document.createElement('div'); ov.className = 'ov mg-pick'; ov.id = 'mailPick'; document.body.appendChild(ov); ov.addEventListener('pointerdown', e => { if (e.target === ov) show('mailPick', false); }); }
+  const list = S.mail || [];
+  if (view != null){
+    const r = list[view], m = MAIL_BY[r.id]; let fx = null;
+    if (!r.read){ r.read = 1; if (m.fx) fx = m.fx(); save(); syncMailBtn(); updateRoomHud(); }
+    ov.innerHTML = '<div class="mg-box' + (fx && fx[0][0] === '-' ? ' mail-minus' : '') + '"><div class="mg-head">FROM ' + m.from + '<span class="ja">差出人</span></div>'
+      + '<div class="mail-s">' + m.s[0] + '<span class="ja">' + m.s[1] + '</span></div><div class="mail-b">' + m.b[0] + '<span class="ja">' + m.b[1] + '</span></div>'
+      + (fx ? '<div class="mail-fx">' + fx[0] + '<span class="ja">' + fx[1] + '</span></div>' : '')
+      + '<div class="mg-foot"><button class="mg-copy ghost" id="mailBack" style="flex:1">BACK<span class="ja">一覧へ</span></button></div></div>';
+    if (fx){ const minus = fx[0][0] === '-'; beep(minus ? 140 : 1568, .12, minus ? 'sawtooth' : 'square', .04); }
+    $('mailBack').addEventListener('click', () => openMail());
+    show('mailPick', true); return;
+  }
+  ov.innerHTML = '<div class="mg-box"><div class="mg-head">MAIL ' + String(list.filter(m => !m.read).length).padStart(2, '0') + ' NEW / ' + String(list.length).padStart(2, '0') + '<span class="ja">受信</span></div><div class="mg-list mail-list"></div><div class="mg-foot"><button class="mg-copy ghost" id="mailClose" style="flex:1">CLOSE<span class="ja">閉じる</span></button></div></div>';
+  const el = ov.querySelector('.mail-list');
+  if (!list.length) el.innerHTML = '<div class="inv-empty">NO MAIL<span class="ja">まだ何も届いていない</span></div>';
+  list.forEach((r, i) => { const m = MAIL_BY[r.id]; if (!m) return; const b = document.createElement('button'); b.className = 'mg-item mail-row' + (r.read ? ' read' : '');
+    b.innerHTML = '<span class="mail-dot"></span><span class="mg-en">' + m.s[0] + '<span class="ja">' + m.s[1] + '</span><span class="mail-from">' + m.from + '</span></span>';
+    b.addEventListener('click', () => openMail(i)); el.appendChild(b); });
+  $('mailClose').addEventListener('click', () => show('mailPick', false));
+  show('mailPick', true);
+}
+if ($('mailBtn') && $('mailBtn').addEventListener) $('mailBtn').addEventListener('click', () => openMail());
 $('shiftQuit').addEventListener('click', () => finishShift(true));
 $('resOk').addEventListener('click', closeResult);
 $('clearOk').addEventListener('click', () => { show('clear', false); if (mode === 'goal' && ware && ware.check){ const g = $('gSay'); if (g && g.classList) g.classList.remove('on'); ware = null; setMode('room'); openMgPick(); return; } if (mode === 'goal' && ware){ const g = $('gSay'); if (g && g.classList) g.classList.remove('on'); ware.phase = 'end'; showResult(); } });
@@ -5044,12 +5912,12 @@ function openDecor(){
   }
   show('decorBoard', true);
 }
-$('decorBtn').addEventListener('click', openDecor);
+if ($('decorBtn') && $('decorBtn').addEventListener) $('decorBtn').addEventListener('click', openDecor);
 $('introOk') && $('introOk').addEventListener('click', () => { S.introSeen = 1; S.flyerOn = 1; save(); show('intro', false); buildRoomBase(); roomDirty = true; opSeq(['plant1', 'plant2', 'gogo'], () => { if (!S.tutDone) howTour(); else void 0; }); });
 /* move everything to new random places: shelves go first, then the rest in a random order */
 function shuffleRoom(){
   if (!(S.tickets > 0)){ banner('NO TICKET', 'チケットなし', 'Rarely found in the warehouse / 倉庫でまれに見つかる'); return; }
-  S.tickets--;
+  S.tickets--; S.rugSeed = 1 + Math.floor(Math.random()*9999); buildRoomBase();
   cellH = CELLS.map(()=>0); wallUsed = new Set(); wallExtra = 0; shelfSlots = new Map([['w', wallShelfSlots()]]); ceilUsed = new Set(); ceilExtra = 0;
   const idx = S.items.map((it, i) => i).filter(i => BYID[S.items[i].id]);
   for (let i = idx.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
@@ -5217,7 +6085,7 @@ function frame(ts){
     renderRoom(t); roomDirty = false;
   }
   if (mode === 'room' || mode === 'ware' || mode === 'goal') crtPost(t, dt);
-  if (mode === 'room'){ try{ drawDials(); }catch(e){} }
+  if (mode === 'room'){ try{ drawDials(); }catch(e){} try{ drawGizmo(); }catch(e){} try{ mailToastTick(); }catch(e){} }
   try{ drawGot(); }catch(e){}
   syncCrt();
   if (p0){ const ms = performance.now() - p0; perfMs = perfMs*.9 + ms*.1; perfN++; if (perfN > 90 && perfMs > 26 && PXQ > 1){ PXQ = 1; perfN = 0; resize(); } }
@@ -5468,7 +6336,7 @@ function start(d){
 try{ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => CRISP.clear()); }catch(e){}
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data || null);
-if (window.__CO2_TEST) window.__CO2 = { openMgPick, mgText, drawCounter, toggleItem, openInv, applyThemeO: () => applyTheme("O"), get MG(){ return MG; }, get roomBase(){ return roomBase; }, facesOf, col, lumRoom, newell, norm, applyTheme, setFrame, FV, get S(){ return S; }, shuffleRoom, opTest:{ dark(v){ roomDark = v; }, sayk(k){ opSay(k); }, tv(z, pw, i, pt, lt){ camZoom = z; tvPow = pw; newsIdx = i; tvPT = pt; tvLT = lt == null ? 1 : lt; }, fly(t){ flyerAnim = t == null ? null : {t}; }, say(k, age){ opMsg = { l:OP_LINES[k], t0:TNOW - (age || 0) }; } }, JOBS, ITEMS, genSeg, startShift, tickShift, finishShift, closeShift, enterWarehouse, tickWare, grab, endRun, showResult, closeResult, renderRoom, renderWare, renderGoal, GOAL, openGoal, tickGoal, openItemView, ivGo, goalCheck, IV, rebuildRoom, cam, get ware(){ return ware; }, get mode(){ return mode; }, set mode(v){ mode = v; }, get shift(){ return shift; }, setRun, frame };
+if (window.__CO2_TEST) window.__CO2 = { openMgPick, mgText, drawCounter, toggleItem, openInv, applyThemeO: () => applyTheme("O"), get MG(){ return MG; }, get roomBase(){ return roomBase; }, facesOf, col, lumRoom, newell, norm, applyTheme, setFrame, FV, get S(){ return S; }, shuffleRoom, opTest:{ dark(v){ roomDark = v; }, sayk(k){ opSay(k); }, tv(z, pw, i, pt, lt){ camZoom = z; tvPow = pw; newsIdx = i; tvPT = pt; tvLT = lt == null ? 1 : lt; }, fly(t){ flyerAnim = t == null ? null : {t}; }, say(k, age){ opMsg = { l:OP_LINES[k], t0:TNOW - (age || 0) }; } }, JOBS, ITEMS, genSeg, startShift, tickShift, finishShift, closeShift, enterWarehouse, tickWare, grab, endRun, showResult, closeResult, renderRoom, renderWare, renderGoal, GOAL, openGoal, tickGoal, openItemView, ivGo, goalCheck, IV, openBook, thumbOf, CRANK, wevStart, get wev(){ return wev; }, rebuildRoom, drawGizmo, GZ, CAT_NAME, cam, get ware(){ return ware; }, get mode(){ return mode; }, set mode(v){ mode = v; }, get shift(){ return shift; }, setRun, frame };
 }
 </script>
 <div id="crt" aria-hidden="true"><div class="crt-roll"></div></div>
