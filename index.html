@@ -759,7 +759,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="tapgo">TAP TO START / タップで開始</div>
   <div class="sndnote">SOUND ON<span class="ja">音が出ます。鳴らないときはマナーモードを確認</span></div>
   <div class="proto">PROTOTYPE — 試作版</div>
-  <div class="ver" id="verTag"><i></i>BUILD <b>v87</b><span class="ja">版</span></div>
+  <div class="ver" id="verTag"><i></i>BUILD <b>v88</b><span class="ja">版</span></div>
 </div>
 
 <!-- JOB BOARD -->
@@ -3009,7 +3009,7 @@ function tickRoomZoom(dt){
    the CRT look and the dials on top are drawn every frame as before. */
 let RCACHE = null, rcT = -9, rcKey = '', rcMs = 0;
 const ROOM_STEP = 1/12;   // on a phone that takes long over a full picture, the picture is redrawn less often (down to 4 a second)
-const roomStep = () => rcMs > 60 ? 1/4 : rcMs > 30 ? 1/6 : ROOM_STEP;
+const roomStep = () => rcMs > 60 ? 1/4 : rcMs > 30 ? 1/6 : rcMs > 12 ? ROOM_STEP : 0;   // a quick phone draws every frame, as before v86
 function renderRoom(time){
   sunTick(time);
   applyCam();
@@ -3048,7 +3048,8 @@ function renderRoom(time){
   list.sort((a,b) => a.L - b.L || b.d - a.d);
   const boxes = new Map();
   let patchDone = false;
-  const flick = .92 + .08*Math.sin(time*1.7) + .03*Math.sin(time*7.3);
+  // the daylight drifts very slowly: the room picture may be redrawn only a few times a second, and a quicker wobble showed as flicker (v86, v87)
+  const flick = roomStep() === 0 ? .92 + .08*Math.sin(time*1.7) + .03*Math.sin(time*7.3) : .95 + .03*Math.sin(time*.5);   // drawn every frame: the light keeps its old shimmer
   for (const it of list){
     if (it.L === 2 && !patchDone){
       patchDone = true;
@@ -3344,7 +3345,7 @@ function drawSupply(t, x0, x1, y, h){
   const w = (x1 - x0 - GAP)/2, d2 = Math.max(1, Math.round(2*DPR)), now = Date.now(), flash = now < supFlashUntil, ty = y + (h - 14)/2;
   [['food', 'FOOD', '食料'], ['water', 'H2O', '水']].forEach(([k, en, ja], i) => {
     const x = x0 + i*(w + GAP), v = Math.round(S[k] == null ? SUP.start : S[k]), low = v < SUP.low, col = SUP_COL[k];
-    const blink = (low || flash) && (Math.floor(t*(flash ? 6 : 3)) % 2), lc = low ? '#ff5a3a' : col;
+    const blink = (low || flash) && (Math.floor(t*(flash ? 3 : 1.5)) % 2), lc = low ? '#ff5a3a' : col;
     frameBox(ctx, x, y, w, h, flash && blink ? '#ffffff' : dimHex(lc, .6), DARK);
     pxText(ctx, en, (x + 5)*DPR, ty*DPR, d2, low ? lc : TC.white);
     const lw = pxW(en)*d2/DPR, jf = '500 8px "Space Grotesk", sans-serif', jw = crispText(ja, jf, '#fff').w;
@@ -3353,7 +3354,7 @@ function drawSupply(t, x0, x1, y, h){
     const lx0 = x + 5 + lw + 3 + jw + 5, lx1 = x + w - 5 - Math.max(vw, 22) - 5, n = 10, gap = 2, bw = Math.max(1.5, (lx1 - lx0 - gap*(n - 1))/n);
     ctx.save(); ctx.setTransform(1,0,0,1,0,0);
     for (let q=0;q<n;q++){ const on = v > q*10 + .5;
-      ctx.fillStyle = on ? (low ? (blink ? lc : dimHex(lc, .35)) : (flash && blink ? '#ffffff' : col)) : dimHex(TC.white, .14);
+      ctx.fillStyle = on ? (low ? (blink ? lc : dimHex(lc, .7)) : (flash && blink ? '#ffffff' : col)) : dimHex(TC.white, .14);
       ctx.fillRect(Math.round((lx0 + q*(bw + gap))*DPR), Math.round((y + 5)*DPR), Math.max(1, Math.round(bw*DPR)), Math.round((h - 10)*DPR)); }
     ctx.restore();
   });
@@ -5906,7 +5907,7 @@ function enterWarehouse(){
   if (S.o2 < MIN_ENTRY) return;
   ware = { left:S.o2, start:S.o2, segs:[], next:0, bag:[], bagCv:[], phase:'count', cd:3, goT:0, dist:0, endT:0, food:0, water:0 };
   // what a trip can hold: one or two things for the room for every 3 s of oxygen, a recipe on about one trip in five, and food and water by the handful
-  { let n = 0; for (let i=0;i<Math.max(1, Math.floor(S.o2/3));i++) n += Math.random() < .5 ? 1 : 2; ware.furnLeft = n; ware.furnAll = n; ware.manualDue = !MG && lockedJobs().length > 0 && Math.random() < .2; }
+  { let n = 0; for (let i=0;i<Math.max(1, Math.floor(S.o2/3));i++) n += Math.random() < .5 ? 2 : 3; ware.furnLeft = n; ware.furnAll = n; ware.manualDue = !MG && lockedJobs().length > 0 && Math.random() < .33; }
   S.o2 = 0; S.runs++; S.offer = null; save();   // a new three of the recipes after each trip too
   cam.z = 1.4 + 3*2.3; cam.y = 1.5;
   ware.segs.push(genSeg(-1));   // the store front
@@ -6652,7 +6653,7 @@ if (document.addEventListener){ let lastEnd = 0;
 $('titleBtn') && $('titleBtn').addEventListener('click', () => { save(); try{ location.reload(); }catch(e){} });
 /* moving a save to another browser: everything (the game and the minigame records) as one line of text.
    CO2SAVE1: then base64 of {app, v, s, mg}. A save from any earlier version loads, and load() brings it up to date */
-const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 87;
+const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 88;
 function saveCode(){ save(); let mg = {}; try{ mg = JSON.parse(localStorage.getItem(KEY + '_mg') || '{}') || {}; }catch(e){}
   const json = JSON.stringify({ app:'co2', v:SAVE_V, s:S, mg }); return SAVE_TAG + btoa(unescape(encodeURIComponent(json))); }
 function readSaveCode(t){
