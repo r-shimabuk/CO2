@@ -71,7 +71,7 @@ button{font-family:inherit}
 .op-pick button .ja{display:block;font-size:8px;font-weight:500}
 .op-pick button.on{background:var(--orange);color:var(--bg)}
 .ov.flyer-ov{background:rgba(6,8,10,.78)}
-.flyer-ov .fl-wrap{width:min(92vw,430px,54vh);max-height:96vh;display:flex;flex-direction:column;align-items:center;gap:10px}
+.flyer-ov .fl-wrap{width:min(92vw,430px,54vh);max-height:96vh;max-height:96dvh;display:flex;flex-direction:column;align-items:center;gap:10px}
 .flyer-ov .fl-pic{position:relative;width:100%;transform:rotate(-2.2deg);opacity:0}
 .flyer-ov.show .fl-pic{animation:flIn .9s cubic-bezier(.2,.9,.25,1.1) forwards}
 .flyer-ov .fl-ja{position:absolute;z-index:2;background:rgba(18,14,10,.82);color:#fff;font-size:10px;font-weight:700;line-height:1.2;padding:2px 5px;white-space:nowrap;pointer-events:none;opacity:0}
@@ -208,6 +208,10 @@ body.fr3 #roomBar .big-btn:active{transform:translate(3px,3px);box-shadow:1px 1p
 .how-steps .ja{display:block;margin-left:96px;font-size:10px;color:var(--ink-dim)}
 .ja{overflow-wrap:anywhere}
 .ov{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.66)}
+/* the visible screen, not the one behind Safari's bars: every window fits between them and keeps its bottom buttons in view */
+.ov,.shift{top:0;bottom:auto;height:100vh;height:100dvh}
+.ov{padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+.shift{padding-bottom:max(18px,env(safe-area-inset-bottom))}
 .ov.show{display:flex}
 .card{background:var(--bg);border:1.5px solid var(--orange);width:100%;max-width:360px;max-height:100%;overflow-y:auto;padding:24px 20px 20px;touch-action:pan-y}
 .card.solid{background:var(--orange);color:var(--bg);border:none}
@@ -586,10 +590,12 @@ body.thO .th-keys .binder-btn .bn-n::before{content:'';display:inline-block;widt
 @keyframes gotOut{to{opacity:0;transform:translateX(-50%) translateY(-10px)}}
 @media (prefers-reduced-motion:reduce){.got.show,.got.out{animation:none}}
 .mg-pick{z-index:60;background:rgba(10,10,8,.92)}
-.mg-box{width:min(92vw,420px);max-height:88vh;display:flex;flex-direction:column;gap:8px;border:1px solid #6f6a5c;background:#14130f;padding:10px}
+.mg-box{width:min(92vw,420px);max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:0;display:flex;flex-direction:column;gap:8px;border:1px solid #6f6a5c;background:#14130f;padding:10px}
 .mg-head{color:#ebe3c8;font-size:12px;letter-spacing:.08em}
 .mg-head .ja{display:block;font-size:10px;color:#8f8a78;margin-top:2px}
-.mg-list{display:grid;grid-template-columns:1fr;gap:4px;overflow:auto}
+.mg-list{display:grid;grid-template-columns:1fr;gap:4px;overflow:auto;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch}
+.mg-head,.mg-foot{flex:none}
+.mg-box > .mail-b{flex:0 1 auto;min-height:0;overflow:auto}
 .mg-item{flex-wrap:wrap}
 .mg-item .mg-en{flex:1;min-width:0}
 .mg-nums{flex-basis:100%;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr .6fr;gap:4px;margin-top:4px;padding-top:4px;border-top:1px solid #2f2d26}
@@ -5741,7 +5747,7 @@ cv.addEventListener('pointerdown', e => {
           return;
         }
         if (S.flyerOn && !S.introSeen){ openFlyer(); return; }
-        if (wev && wev.t > .5){ const w = WEV_TXT[wev.kind]; banner(w[0], w[1], w[2]); beep(wev.kind === 'bird' ? 1568 : 660, .12, 'triangle', .04); if (wev.kind === 'bird'){ S.sawBird = (S.sawBird || 0) + 1; save(); } return; }
+        if (wev && wev.t > .5){ opSay('w_' + wev.kind); beep(wev.kind === 'bird' ? 1568 : 660, .12, 'triangle', .04); if (wev.kind === 'bird'){ S.sawBird = (S.sawBird || 0) + 1; save(); } return; }
         banner('THE WINDOW WILL NOT OPEN', '窓は開かない', 'You cannot go outside any more / 外には出られない'); beep(180, .2, 'square', .04);
       }
       return;
@@ -6129,6 +6135,12 @@ const OP_LINES = {
   what:['ME> WHAT JUST FLEW IN?', '何が飛んできたんだ？', 1],
   plant1:['ME> THIS... THE HOME CENTER THAT CLOSED YEARS AGO...', 'これ…昔潰れたホームセンターか…', 1],
   plant2:['ME> MAYBE SOMETHING IS STILL LEFT IN THERE...', 'もしかしたら、まだ何か残ってるかもな…', 1],
+  w_drone:['ME> A DRONE... DELIVERING TO SOMEBODY?', 'ドローンか…誰かに届けてるのかな', 1],
+  w_blimp:['ME> AN AIRSHIP. THE LAMPS DO NOT SPELL ANYTHING.', '飛行船だ…何の文字でもないな', 1],
+  w_paper:['ME> PAPER IN THE WIND... NOT A FLYER THIS TIME.', '紙が飛んでる…今度はチラシじゃないか', 1],
+  w_balloon:['ME> A BALLOON. SOMEBODY LET GO OF IT.', '風船…誰か手を放したんだな', 1],
+  w_lights:['ME> A LIGHT OVER THERE... IS SOMEBODY IN THERE?', 'あそこ、明かりが…誰かいるのか', 1],
+  w_bird:['ME> A BIRD...? ...IT IS GONE.', '鳥……？　……もう見えない', 1],
   gogo:['ME> THE HOME CENTER... MAYBE I WILL GO...', 'ホームセンター…行ってみるか……。', 1],
   go:['ME> FOR NOW, OXYGEN FIRST.', 'とりあえずは、酸素の準備だ', 1]
 };
