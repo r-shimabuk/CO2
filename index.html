@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" id="vpMeta" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#16110d">
 <title>.CO2 (prototype)</title>
@@ -31,7 +31,7 @@
 @keyframes crtRoll{to{transform:translateY(560%)}}
 @keyframes crtFlick{0%{opacity:.94}7%{opacity:1}11%{opacity:.96}40%{opacity:1}43%{opacity:.93}70%{opacity:.99}100%{opacity:.95}}
 @media (prefers-reduced-motion:reduce){#crt,#crt .crt-roll{animation:none}}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;overflow:hidden}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;overflow:hidden}
 button{font-family:inherit}
 #cv{position:fixed;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
 .ja{font-weight:500;letter-spacing:.02em;text-transform:none}
@@ -346,6 +346,9 @@ body.fr3 #roomBar .big-btn:active{transform:translate(3px,3px);box-shadow:1px 1p
 .job-in{display:inline-block;margin-left:6px;font-size:8px;font-weight:700;letter-spacing:.1em;padding:1px 4px;vertical-align:2px}
 .job-in.in-tap{border:1px dotted #45d65a;color:#45d65a}
 .job-in.in-btn{background:#45d65a;color:#14130f}
+.small-reset{display:block;margin:6px auto 0;background:none;border:none;border-bottom:1px dotted #6f6a5c;color:#8f8a78;font:inherit;font-size:10px;letter-spacing:.08em;padding:4px 2px;cursor:pointer}
+.small-reset .ja{margin-left:6px;font-size:9px}
+button,.ov,.mg-box,.field{touch-action:manipulation}
 .job.crank{opacity:.75;border-style:dashed}
 .job.crank .job-name{font-size:12px}
 .dex-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px}
@@ -796,10 +799,11 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="card">
     <h2>MENU<span class="ja">メニュー</span></h2>
     <p>Prototype of .CO2. Progress is saved in this browser.<br>.CO2の試作版です。進み具合はこのブラウザに保存されます。</p>
-    <div class="vol-row"><label for="bgmVol">MUSIC VOLUME<span class="ja">曲の音量</span></label><input type="range" id="bgmVol" min="0" max="100" step="1" value="65"><span class="vol-n num" id="bgmVolN">65</span></div>
+    <div class="vol-row"><label for="bgmVol">MUSIC VOLUME<span class="ja">曲の音量</span></label><input type="range" id="bgmVol" min="0" max="100" step="1" value="50"><span class="vol-n num" id="bgmVolN">50</span></div>
     <div class="vol-row"><label for="sfxVol">SOUND VOLUME<span class="ja">効果音の音量</span></label><input type="range" id="sfxVol" min="0" max="100" step="1" value="70"><span class="vol-n num" id="sfxVolN">70</span></div>
+    <div class="row"><button class="big-btn ghost" id="titleBtn">BACK TO TITLE<span class="ja">タイトルに戻る</span></button></div>
     <div class="row"><button class="big-btn ghost" id="menuClose">CLOSE<span class="ja">閉じる</span></button></div>
-    <div class="row"><button class="big-btn ghost" id="resetBtn" style="min-height:44px;font-size:11px">START OVER<span class="ja">最初からやり直す</span></button></div>
+    <div class="row"><button class="small-reset" id="resetBtn">START OVER<span class="ja">最初からやり直す</span></button></div>
     <div class="row hidden" id="resetConfirm"><button class="big-btn" id="resetYes" style="min-height:44px;font-size:11px">ERASE ALL<span class="ja">全部消す</span></button><button class="big-btn ghost" id="resetNo" style="min-height:44px;font-size:11px">CANCEL<span class="ja">やめる</span></button></div>
   </div>
 </div>
@@ -3417,7 +3421,7 @@ const curTrack = () => TRACKS[Math.min(S.track != null ? S.track : (S.introSeen 
    A track with loop (seconds) loops on exactly that length, starting after the encoder's silent lead-in. A file with no loop length loops whole. */
 /* all music goes through one bus, so the volume in the menu sets it in one place.
    The menu's 0-100 maps on a curve that feels even; 65 (the start) is about 5 dB under the first version */
-const MUSIC_DEF = 65;
+const MUSIC_DEF = 50;
 let MUSIC_BUS = null;
 const musicGain = v => Math.pow(clamp(v, 0, 100)/100, 2)*1.25;
 function musicBus(){
@@ -5950,6 +5954,19 @@ $('sfxVol').addEventListener('input', e => { const v = Math.round(+e.target.valu
 $('sfxVol').addEventListener('change', () => beep(880, .08, 'triangle', .05));   // a sample beep at the new level
 $('menuClose').addEventListener('click', () => show('menu', false));
 $('resetBtn').addEventListener('click', () => hide('resetConfirm', false));
+/* back to the title: progress is already kept in this browser, so the page simply starts again from its title */
+/* no zoom on a quick double tap or a pinch (iPhone Safari ignores user-scalable=no); and if the page still ends up zoomed in,
+   it snaps back to its normal size a moment later */
+if (document.addEventListener){ let lastEnd = 0;
+  document.addEventListener('touchend', e => { const now = Date.now(), t = e.target; if (now - lastEnd < 350 && !(t && t.tagName === 'INPUT')) e.preventDefault(); lastEnd = now; }, { passive:false });
+  for (const ev of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(ev, e => e.preventDefault(), { passive:false });
+  document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive:false });
+  const vv = window.visualViewport, meta = $('vpMeta'); let fixT = 0;
+  const unzoom = () => { if (!vv || vv.scale <= 1.01 || !meta || !meta.setAttribute) return; clearTimeout(fixT);
+    fixT = setTimeout(() => { const base = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
+      meta.setAttribute('content', base + ', minimum-scale=1.0'); setTimeout(() => { meta.setAttribute('content', base); try{ window.scrollTo(0, 0); }catch(e){} }, 60); }, 500); };
+  if (vv && vv.addEventListener){ vv.addEventListener('resize', unzoom); vv.addEventListener('scroll', unzoom); } }
+$('titleBtn') && $('titleBtn').addEventListener('click', () => { save(); try{ location.reload(); }catch(e){} });
 $('resetNo').addEventListener('click', () => hide('resetConfirm', true));
 $('resetYes').addEventListener('click', () => { const bv = S.bgmVol, sv = S.sfxVol; S = fresh(); if (bv != null) S.bgmVol = bv; if (sv != null) S.sfxVol = sv; save(); rebuildRoom(); show('menu', false); setMode('room'); });
 { const TAGS = [
