@@ -154,6 +154,20 @@ body.fr3 #roomBar .big-btn:active{transform:translate(3px,3px);box-shadow:1px 1p
 .big-btn.held{transform:scale(.97);background:var(--bg);color:var(--orange);outline:1.5px solid var(--orange)}
 .hidden{display:none !important}
 
+.sup-pop{position:fixed;z-index:40;pointer-events:none;transform:translate(-50%,-100%);font-size:13px;font-weight:700;letter-spacing:.04em;color:#ffd84a;text-shadow:0 0 0 #000,1px 1px 0 #14130f;animation:supUp .75s steps(6) forwards}
+.sup-pop.water{color:#4fd1e8}
+.sup-pop .ja{display:block;font-size:9px;font-weight:500;text-align:center}
+@keyframes supUp{0%{margin-top:0;opacity:1}100%{margin-top:-34px;opacity:0}}
+.save-box{margin-top:8px}
+.save-box textarea{width:100%;box-sizing:border-box;height:84px;background:#14130f;color:#ebe3c8;border:1px solid #45d65a;font:10px/1.3 var(--mono,monospace);padding:6px;resize:none;word-break:break-all;font-size:16px;transform:scale(.625);transform-origin:0 0;width:160%;height:134px;margin-bottom:-50px}
+.save-msg{font-size:11px;margin-bottom:5px;line-height:1.4}
+.save-msg .ja{display:block;font-size:10px;opacity:.85}
+.save-msg.bad{color:#ff5a3a}
+.ztip{position:fixed;z-index:12;pointer-events:none;left:50%;transform:translateX(-50%);width:min(330px,84vw);background:rgba(20,19,15,.9);border:1px solid #45d65a;color:#e8e2d4;font-size:11px;line-height:1.45;padding:7px 10px;white-space:normal}
+.ztip b{display:block;color:#45d65a;font-size:12px;letter-spacing:.04em}
+.ztip .ja{display:block;font-size:10px;opacity:.85}
+.ztip .zn{display:block;margin-top:4px}
+.ztip .zh{display:block;margin-top:4px;font-size:9px;opacity:.6}
 .tip{position:fixed;z-index:12;pointer-events:none;background:var(--ink);color:var(--bg);font-size:11px;font-weight:700;padding:6px 9px;white-space:nowrap;transform:translate(-50%,-120%)}
 .tip .ja{display:block;font-size:10px;font-weight:500;opacity:.85}
 .tip i{display:block;font-style:normal;color:var(--orange);font-size:9.5px;margin-top:2px}
@@ -505,6 +519,9 @@ body.thO .card h2{background:var(--cr);color:var(--k);margin:-21px -17px 14px;pa
 body.thO .card h2 .ja{font-size:11px;opacity:1;color:var(--k)}
 body.thO .card p{font-size:12px}
 body.thO .card.solid,body.thO .slip{background:var(--cr);color:var(--k);border-color:var(--cr)}
+body.thO .slip{background:#c9c1a6;border-color:#c9c1a6}   /* 12-23: the receipt a little dimmer than the cream (本人「眩しすぎる」) */
+.slip{animation:slipIn .7s ease-out both}   /* and it comes up out of the dark instead of all at once (「急に眩しいから」) */
+@keyframes slipIn{0%{filter:brightness(.25)}100%{filter:brightness(1)}}
 body.thO .card.solid h2{background:var(--k);color:var(--cr)}
 body.thO .card.solid h2 .ja{color:var(--cr)}
 body.thO .card.solid .big-btn,body.thO .slip .big-btn{background:var(--k);color:var(--cr);box-shadow:none;border:1px solid var(--k)}
@@ -622,6 +639,9 @@ body.thO .th-keys .binder-btn .bn-n::before{content:'';display:inline-block;widt
 .mg-nums b{font-weight:400;font-size:11px;color:#ebe3c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mg-nums b.hi{color:#45d65a}
 .mg-foot{display:flex;gap:4px}
+.mg-back{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:9999;background:#14130f;color:#45d65a;border:1px solid #45d65a;padding:6px 10px;font:inherit;font-size:11px;line-height:1.15;cursor:pointer;display:none;text-align:left}
+.mg-back .ja{display:block;font-size:9px;opacity:.8}
+.mg-back.on{display:block}
 .mg-copy{flex:1;background:#45d65a;color:#14130f;border:1px solid #45d65a;padding:7px;font:inherit;font-size:11px;cursor:pointer}
 .mg-copy.ghost{flex:none;background:#14130f;color:#ebe3c8;border-color:#6f6a5c}
 .mg-copy .ja{display:block;font-size:9px}
@@ -815,6 +835,9 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
     <p>Prototype of .CO2. Progress is saved in this browser.<br>.CO2の試作版です。進み具合はこのブラウザに保存されます。</p>
     <div class="vol-row"><label for="bgmVol">MUSIC VOLUME<span class="ja">曲の音量</span></label><input type="range" id="bgmVol" min="0" max="100" step="1" value="50"><span class="vol-n num" id="bgmVolN">50</span></div>
     <div class="vol-row"><label for="sfxVol">SOUND VOLUME<span class="ja">効果音の音量</span></label><input type="range" id="sfxVol" min="0" max="100" step="1" value="70"><span class="vol-n num" id="sfxVolN">70</span></div>
+    <div class="row"><button class="big-btn ghost" id="saveOutBtn" style="min-height:44px;font-size:11px">EXPORT SAVE<span class="ja">セーブを書き出す</span></button><button class="big-btn ghost" id="saveInBtn" style="min-height:44px;font-size:11px">IMPORT SAVE<span class="ja">セーブを読み込む</span></button></div>
+    <div class="save-box hidden" id="saveBox"><div class="save-msg" id="saveMsg"></div><textarea id="saveTxt" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+      <div class="row"><button class="big-btn" id="saveAct" style="min-height:40px;font-size:11px">COPY<span class="ja">コピー</span></button><button class="big-btn ghost" id="saveCancel" style="min-height:40px;font-size:11px">CLOSE<span class="ja">閉じる</span></button></div></div>
     <div class="row"><button class="big-btn ghost" id="titleBtn">BACK TO TITLE<span class="ja">タイトルに戻る</span></button></div>
     <div class="row"><button class="big-btn ghost" id="menuClose">CLOSE<span class="ja">閉じる</span></button></div>
     <div class="row"><button class="small-reset" id="resetBtn">START OVER<span class="ja">最初からやり直す</span></button></div>
@@ -1449,6 +1472,15 @@ ITEMS.push(
     return Z(...f);
   }}
 );
+/* food and water: picked up by the handful in the warehouse, kept only as two numbers, never put in the room.
+   A tin with a plain paper band and a ring pull, and a clear bottle with a blue cap (no real brands) */
+ITEMS.push(
+  {id:'sup_food', en:'Tinned food', ja:'缶詰', cat:'supply', h:.22, b:() => Z(P(0,0,.15,.15,0,.02,12,'g'), P(0,0,.16,.16,.02,.2,12,'g'), P(0,0,.165,.165,.05,.17,12,'o'), P(0,0,.166,.166,.09,.13,12,'w'),
+    P(0,0,.15,.15,.2,.22,12,'g'), P(0,0,.12,.12,.22,.225,12,'w'), B(-.05,.224,-.02,.06,.232,.02,'g'), P(-.06,0,.035,.035,.224,.23,6,'g'))},
+  {id:'sup_water', en:'Bottled water', ja:'水のボトル', cat:'supply', h:.5, b:() => Z(P(0,0,.1,.11,0,.03,10,'wtl'), P(0,0,.11,.11,.03,.3,10,'wtl'), P(0,0,.112,.112,.14,.22,10,'b'), P(0,0,.113,.113,.165,.195,10,'w'),
+    P(0,0,.11,.06,.3,.4,10,'wtl'), P(0,0,.05,.045,.4,.44,10,'wtl'), P(0,0,.05,.05,.44,.5,8,'b'), P(0,0,.035,.035,.08,.27,8,'tq'))}
+);
+const SUP = { food:{ pick:4, use:6 }, water:{ pick:5, use:8 }, low:25, pen:.85, start:60 };   // per pick-up, per CHARGE, below this it is short, and the oxygen made while short
 const BYID = {}; for (const it of ITEMS){ BYID[it.id] = it; }
 /* ---------- finer models (about PS2): bevelled parts, cushions, tapered legs, inset fronts, knobs ---------- */
 const plain = fn => (...a) => { const d = DETAIL; DETAIL = 0; try { return fn(...a); } finally { DETAIL = d; } };   // small parts stay simple
@@ -1965,9 +1997,12 @@ function load(d){
   if (!src){ try{ const raw = localStorage.getItem(KEY); if (raw) src = JSON.parse(raw); }catch(e){} }
   S = Object.assign(fresh(), src || {});
   for (const it of S.items || []) delete it.off;
+  if (S.food == null) S.food = SUP.start; if (S.water == null) S.water = SUP.start;
+  if (S.jobs) delete S.jobs.crank; if (S.offer) S.offer = S.offer.filter(id => id !== 'crank'); if (S.lv) delete S.lv.crank;   // the hand crank is gone, also from old saves
+  if (!S.vol85){ if (S.bgmVol != null && S.bgmVol > 50) S.bgmVol = 50; S.vol85 = 1; }   // once: a saved music volume above the start comes back to it (the scale itself is now 0.3 of before)
   { const seen = new Set(); S.items = (S.items || []).filter(it => seen.has(it.id) ? false : (seen.add(it.id), true)); }   // one of each thing in the room   // there is no list to switch things off any more: all of it is in the room
 }
-const lockedJobs = () => { const l = JOBS.filter(j => !S.jobs[j.id]); if (!S.jobs.crank && JOBS.filter(j => S.jobs[j.id]).length >= 3) l.unshift(CRANK); return l; };   // the hand crank's recipe turns up once three are known
+const lockedJobs = () => JOBS.filter(j => !S.jobs[j.id]);   // the hand crank was taken out (12-23, 本人「外そう」)   // the hand crank's recipe turns up once three are known
 const hasGear = id => !!S.gear[id];
 
 /* =========================================================
@@ -2477,12 +2512,19 @@ function buildRoomBase0(){
     cylZ(.4,.44,.18,.67,.055,12,'w'), B(.175,.66,.44,.185,.71,.445,'k'),
     ...[0,1,2,3,4,5].map(i => quadZ(-.3,.12 + i*.045,.3,.14 + i*.045,.401,'k')),
     P(0,0,.19,.19,.92,1.32,16,'w'), P(0,0,.195,.195,1.0,1.03,16,'yl'), P(0,0,.195,.195,1.2,1.23,16,'yl'), P(0,0,.19,.07,1.32,1.42,16,'w'), P(0,0,.05,.05,1.42,1.47,10,'k'),
-    cylZ(-.55,-.15,0,1.16,.05,10,'rd'), Br(-.08,1.08,-.2,.08,1.24,-.1,'rd',.02)),ROOM_SC,0,-3,0,-3));
+    cylZ(-.55,-.15,0,1.16,.05,10,'rd'), Br(-.08,1.08,-.2,.08,1.24,-.1,'rd',.02),
+    // finer: vent ribs down the side that faces the room, a round pressure gauge, a row of status lights, feet, and a band round the tank's waist
+    ...[0,1,2,3,4].map(i => B(.4,.2 + i*.12,-.3,.418,.245 + i*.12,.3,'k')), cylZ(.4,.43,.18,.42,.06,12,'yl'), cylZ(.43,.44,.18,.42,.045,12,'w'), B(.176,.42,.44,.184,.465,.447,'rd'),
+    ...[0,1,2,3].map(i => quadZ(-.27 + i*.07,.455,-.23 + i*.07,.475,.432,['nc','nc','ny','nr'][i])),
+    ...[[-.34,-.34],[.34,-.34],[-.34,.34],[.34,.34]].map(([x, z]) => Br(x - .04,0,z - .04,x + .04,.04,z + .04,'k',.01)), P(0,0,.198,.198,1.1,1.13,16,'k')),ROOM_SC,0,-3,0,-3));
   // bed (cells 1-2): grey and white until bedding is found
   const blanket = hasFix('fx_bedding') ? 'o' : 'pk';
   L2(place(Z(Br(-.45,.08,-.93,.45,.28,.93,'b',.02), tleg(-.4,-.88,0,.08,.03,.03,'k'), tleg(.4,-.88,0,.08,.03,.03,'k'), tleg(-.4,.88,0,.08,.03,.03,'k'), tleg(.4,.88,0,.08,.03,.03,'k'),
     Br(-.42,.28,-.9,.42,.45,.9,'w',.05), Br(-.46,.29,-.22,.46,.5,.93,blanket,.06), Br(-.45,.44,-.2,.45,.52,.05,blanket,.04),
     Br(-.32,.44,-.88,.3,.58,-.56,'w',.06), Br(-.45,0,-.99,.45,.82,-.92,'b',.03), Br(-.43,.82,-.99,.43,.86,-.93,'yl',.015),
+    // finer: a turned-down sheet, three soft folds across the blanket, a second flat pillow, piping round the mattress, a drawer under the bed
+    Br(-.465,.495,-.24,.465,.53,-.12,'w',.02), ...[.12,.36,.6].map(z => Br(-.47,.5,z - .05,.47,.535,z + .05,blanket,.03)), Br(-.3,.52,-.9,.28,.6,-.68,'wpl',.05),
+    B(-.425,.27,-.905,-.415,.29,.905,'yl'), B(.415,.27,-.905,.425,.29,.905,'yl'), Br(.45,.1,-.5,.462,.24,.5,'yl',.005), B(.462,.15,-.07,.474,.18,.07,'k'),
     ...[-.3,-.1,.1,.3].map(x => B(x - .015,.45,-.98,x + .015,.8,-.94,'yl')), Br(-.45,0,.92,.45,.48,.99,'b',.03)),ROOM_SC,0,-3,0,-1.5));
   const sh = [[-3.45,-3.45,-2.6,-2.6],[-3.45,-2.45,-2.55,-.55]];
   if (hasFix('fx_pc')){
@@ -2719,6 +2761,7 @@ function fitRoom(){
   RC.K0 = RC.K; RC.cx0 = RC.cx; RC.cy0 = RC.cy;
 }
 let roomHits = [], winBox = null;
+const ROOM_STATS = { full:0, reused:0 };
 function clockText(){
   const d = new Date(); let h = d.getHours(); const m = d.getMinutes(), ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
   return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ap;
@@ -2861,14 +2904,55 @@ function applyCam(){
   if (k > 0){
     const q = camRoom(tc), px = RC.cx0 + q[0]/q[2]*RC.K, py = RC.cy0 - q[1]/q[2]*RC.K;
     const mx = (RC.vx0 + RC.vx1)/2, my = (RC.vy0 + RC.vy1)/2 - 6;
-    RC.cx = RC.cx0 + (mx - px)*k; RC.cy = RC.cy0 + (my - py)*k;
+    const cf = roomZ && roomZ.peak > 0 ? clamp(k/roomZ.peak, 0, 1) : k;   // a close-up on a thing ends with it in the middle
+    RC.cx = RC.cx0 + (mx - px)*cf; RC.cy = RC.cy0 + (my - py)*cf;
   }
 }
 function wallAnchor(o){ const it = S.items[o.idx], tr = it && it.pl && it.pl.k === 'w' ? placeXf(o.def, it.pl) : null; if (!tr) return null;
   const p = [tr.x, tr.y, tr.z], n = tr.rot === 0 ? [0,0,1] : tr.rot < 0 ? [-1,0,0] : [1,0,0]; return { p, n, d:Math.hypot(p[0]-RC.pos[0], p[1]-RC.pos[1], p[2]-RC.pos[2]) }; }
+/* tap a thing in the room and the camera moves in on it, with its name and note; tap again and it pulls back */
+let roomZ = null, zTipEl = null;
+const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function zoomReset(){ roomZ = null; camZoom = 0; camFocus = null; if (zTipEl){ zTipEl.remove(); zTipEl = null; } }
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', e => { if (roomZ && e.target && e.target.closest && e.target.closest('button')) zoomReset(); }, true);   // any button (recipes, warehouse, menu) leaves the close-up
+function zoomTo(o){
+  let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
+  for (const f of o.faces) for (const q of f.p){ x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); z0 = Math.min(z0, q[2]); z1 = Math.max(z1, q[2]); }
+  const size = Math.max(.15, x1 - x0, y1 - y0, z1 - z0), c = [(x0 + x1)/2, (y0 + y1)/2, (z0 + z1)/2];
+  const dist = Math.hypot(c[0] - RC.pos[0], c[1] - RC.pos[1], c[2] - RC.pos[2]);
+  const to = clamp(Math.log(Math.max(1.05, dist/(size*2.2)))/Math.log(ZOOM_MAX), .3, .92);
+  roomZ = { k:roomZ ? roomZ.k : 0, to, focus:c };
+  beep(880, .04, 'square', .03); setTimeout(() => beep(1320, .05, 'square', .025), 60);
+  if (zTipEl) zTipEl.remove();
+  const def = o.def, note = ITEM_NOTE[def.id];
+  zTipEl = document.createElement('div'); zTipEl.className = 'ztip';
+  zTipEl.innerHTML = '<b>' + esc(def.en.toUpperCase()) + '</b><span class="ja">' + esc(def.ja) + '</span>' + (def.by ? '<span class="ja">' + esc(def.by) + '</span>' : '')
+    + (note ? '<span class="zn">' + esc(note[0]) + '<span class="ja">' + esc(note[1]) + '</span></span>' : '') + '<span class="zh">TAP TO GO BACK / タップで戻る</span>';
+  zTipEl.style.top = Math.round((RC.vy1 || H*.6) - 8) + 'px'; zTipEl.style.transform = 'translate(-50%, -100%)';
+  document.body.appendChild(zTipEl);
+}
+function zoomOut(){ if (roomZ) roomZ.to = 0; if (zTipEl){ zTipEl.remove(); zTipEl = null; } }
+function tickRoomZoom(dt){
+  if (!roomZ) return;
+  if (mode !== 'room'){ roomZ = null; camZoom = 0; camFocus = null; if (zTipEl){ zTipEl.remove(); zTipEl = null; } return; }
+  roomZ.k += (roomZ.to - roomZ.k)*Math.min(1, dt*5.5);
+  roomZ.peak = Math.max(roomZ.peak || 0, roomZ.to, roomZ.k); camFocus = roomZ.focus; camZoom = roomZ.k;
+  if (roomZ.to === 0 && roomZ.k < .004){ roomZ = null; camZoom = 0; camFocus = null; }
+}
+/* the 3D room is only drawn again when something in it moves; in between, the last picture is reused
+   (at most 1/ROOM_STEP s old, so slow things like the light and the curtains still move). The dust,
+   the CRT look and the dials on top are drawn every frame as before. */
+let RCACHE = null, rcT = -9, rcKey = '', rcMs = 0;
+const ROOM_STEP = 1/12;   // on a phone that takes long over a full picture, the picture is redrawn less often (down to 4 a second)
+const roomStep = () => rcMs > 60 ? 1/4 : rcMs > 30 ? 1/6 : ROOM_STEP;
 function renderRoom(time){
   sunTick(time);
   applyCam();
+  const rKey = [RC.K, RC.cx, RC.cy, RC.tgt && RC.tgt.join(), roomObjs.length, BW, BH, S.theme].join('|');
+  const rAnim = roomDirty || roomZ || camZoom > 0 || roomDark > 0 || tvPow > 0 || viewBlack > 0 || flyerAnim || (wev && wev.t > 0) || roomObjs.some(o => o.delay > 0 || o.dy > 0 || o.vy !== 0);
+  if (RCACHE && !rAnim && rKey === rcKey && time - rcT < roomStep() && time >= rcT && RCACHE.width === buf.width && RCACHE.height === buf.height){
+    bx.setTransform(1,0,0,1,0,0); bx.globalCompositeOperation = 'source-over'; bx.globalAlpha = 1; bx.drawImage(RCACHE, 0, 0); ROOM_STATS.reused++;
+  } else { ROOM_STATS.full++; const rc0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0;
   beginBuf(0);
   const list = [];
   const addFaces = (faces, dy, obj) => {
@@ -2934,6 +3018,10 @@ function renderRoom(time){
   roomHits = [...boxes.values()].map(b => Object.assign(b, {d:-b.d}));
   { const wp = fishPoly([[WIN.x0, WIN.y0, -3.5], [WIN.x1, WIN.y0, -3.5], [WIN.x1, WIN.y1, -3.5], [WIN.x0, WIN.y1, -3.5]]); winBox = null;
     if (wp.length >= 6){ winBox = {x0:1e9, y0:1e9, x1:-1e9, y1:-1e9}; for (let i=0;i<wp.length;i+=2){ winBox.x0 = Math.min(winBox.x0, wp[i]); winBox.x1 = Math.max(winBox.x1, wp[i]); winBox.y0 = Math.min(winBox.y0, wp[i+1]); winBox.y1 = Math.max(winBox.y1, wp[i+1]); } } }
+  if (!RCACHE || RCACHE.width !== buf.width || RCACHE.height !== buf.height){ RCACHE = document.createElement('canvas'); RCACHE.width = buf.width; RCACHE.height = buf.height; }
+  { const rc = RCACHE.getContext('2d'); rc.setTransform(1,0,0,1,0,0); rc.globalCompositeOperation = 'copy'; rc.drawImage(buf, 0, 0); rc.globalCompositeOperation = 'source-over'; }
+  rcT = time; rcKey = rKey; if (rc0){ const ms = performance.now() - rc0; rcMs = rcMs ? rcMs*.8 + ms*.2 : ms; }
+  }
   present();
   if (roomDark > 0) drawDark(roomDark, time);
   if (tvPow > 0 && tvPow < 3) drawTvOnScreen(time);
@@ -3530,7 +3618,6 @@ function rollItem(depth){
   const fx = FIXES.filter(id => !hasFix(id));
   if (fx.length && Math.random() < Math.min(.004 + depth*.0012, .045)) return pick(fx);
   if (Math.random() < Math.min(.0015 + depth*.0001, .006)) return 'ticket';   // very rare
-  if (lockedJobs().length && Math.random() < Math.min(.002 + depth*.0001, .01)) return 'manual';
   const gear = ['helmet','sneakers','dict'].filter(g => !hasGear(g));
   if (gear.length && Math.random() < Math.min(.002 + depth*.0001, .008)) return pick(gear);
   if (depth > 12 && Math.random() < .004 + (depth - 12)*.0004) return 'armor';
@@ -3587,7 +3674,12 @@ function genSeg0(k){
       for (let slot=0; slot<2; slot++){
         const depth = Math.max(0, -zA), fixed = fixedFind(k, s, li, slot);
         if (!fixed && Math.random() > Math.min(.9, .04 + depth*.022)*Math.min(1, .5 + (S.runs || 0)*.06)) continue;   // sparse near the door and in the first runs, fuller further in
-        const id = fixed || rollItem(depth);
+        let id = fixed;
+        if (!id){
+          if (ware && ware.manualDue && depth > 4){ id = 'manual'; ware.manualDue = false; }
+          else if (ware && ware.furnLeft > 0 && Math.random() < .3){ id = rollItem(depth); ware.furnLeft--; }
+          else id = Math.random() < .5 ? 'sup_food' : 'sup_water';
+        }
         const def = BYID[id], sc = .7, cz = zA - SEG*(slot ? .73 : .27), cv = Math.floor(Math.random()*5), pack = def.cat === 'shelf' && def.h > .8;
         const FF = pack ? FLATPACK : facesCv(def, cv), dh = pack ? .62 : def.h;
         if (li===3 && dh*sc > .8) continue;
@@ -3801,10 +3893,10 @@ function beep(f, d, type, v){
    (mp3 or m4a) and change en/ja to its title. A tape whose file is missing plays the drone and says so. */
 const TRACKS = [
   { id:'tone',   en:'ROOM AIR',  ja:'部屋の環境音', file:null },
-  { id:'tape01', en:'TAPE 01  AIR WORKS', ja:'テープ 01　換気の音', file:'bgm/tape01.mp3', loop:40 },
-  { id:'tape02', en:'TAPE 02  STATIC GARDEN', ja:'テープ 02　雑音の庭', file:'bgm/tape02.mp3', loop:40 },
-  { id:'tape03', en:'TAPE 03  NIGHT SHIFT', ja:'テープ 03　夜勤', file:'bgm/tape03.mp3', loop:34.285714 },
-  { id:'tape04', en:'TAPE 04  LAST BUS', ja:'テープ 04　最終バス', file:'bgm/tape04.mp3', loop:45.714286 }
+  { id:'tape01', en:'TAPE 01  AIR WORKS', ja:'テープ 01　換気の音', file:'bgm/tape01.mp3', loop:40, gain:4.37 },
+  { id:'tape02', en:'TAPE 02  STATIC GARDEN', ja:'テープ 02　雑音の庭', file:'bgm/tape02.mp3', loop:40, gain:4.27 },
+  { id:'tape03', en:'TAPE 03  NIGHT SHIFT', ja:'テープ 03　夜勤', file:'bgm/tape03.mp3', loop:34.285714, gain:4.62 },
+  { id:'tape04', en:'TAPE 04  LAST BUS', ja:'テープ 04　最終バス', file:'bgm/tape04.mp3', loop:45.714286, gain:5.31 }   /* gains even the five songs out to the same loudness (measured 12-23) */
 ];
 const tapesOwned = () => Math.min(TRACKS.length - 1, Math.max(S.introSeen ? 1 : 0, S.tapes || 0));   // tape 01 comes with the opening
 const curTrack = () => TRACKS[Math.min(S.track != null ? S.track : (S.introSeen ? 1 : 0), tapesOwned())] || TRACKS[0];
@@ -3814,7 +3906,7 @@ const curTrack = () => TRACKS[Math.min(S.track != null ? S.track : (S.introSeen 
    The menu's 0-100 maps on a curve that feels even; 65 (the start) is about 5 dB under the first version */
 const MUSIC_DEF = 50;
 let MUSIC_BUS = null;
-const musicGain = v => Math.pow(clamp(v, 0, 100)/100, 2)*1.25;
+const musicGain = v => Math.pow(clamp(v, 0, 100)/100, 2)*.375;   // 12-23: the whole scale is 0.3 of what it was (「今の3割くらいでいい」), so 50 sounds at about 3/10 of the old 50
 function musicBus(){
   if (!MUSIC_BUS){ MUSIC_BUS = AC.createGain(); MUSIC_BUS.gain.value = musicGain(S.bgmVol != null ? S.bgmVol : MUSIC_DEF); MUSIC_BUS.connect(AC.destination); }
   return MUSIC_BUS;
@@ -3870,7 +3962,7 @@ const BGM = { on:false, nodes:null, song:null, vol:.16, fallback:false, missing:
 };
 /* warehouse music: its own file, heard as if from an old store speaker (muffled, hissing, cutting out, wobbling).
    It takes over from the room's music only once the file is loaded; with no file the warehouse keeps the room's air */
-const WARE = { file:'bgm/warehouse.mp3', loop:45.714286, gain:3.6 };
+const WARE = { file:'bgm/warehouse.mp3', loop:45.714286, gain:3.31 };
 const WBGM = { on:false, nodes:null, timer:null,
   start(){
     if (muted || this.on) return; this.on = true;
@@ -4024,9 +4116,15 @@ function drawGizmo(){
     sq(x - grow, mid - h/2 - grow, w + 2*grow, d, col); sq(x - grow, mid + h/2 - d + grow, w + 2*grow, d, col); sq(x - grow, mid - h/2 - grow, d, h + 2*grow, col); sq(x + w - d + grow, mid - h/2 - grow, d, h + 2*grow, col);
     if (pulse) sq(x + d, mid - h/2 + d, w - 2*d, h - 2*d, col);
     pxText(g, txt, x + 3*d, mid - 3.5*d, d, pulse ? '#0e0d0b' : col); x += w + 6*d; }
-  // 6. a little level meter: eight columns of dots that jump about
-  { for (let i=0;i<8;i++){ const lv = Math.floor(2.5 + 2.5*Math.sin(t*(5 + i*1.7) + i*2.1) + Math.sin(t*13 + i)); for (let k=0;k<5;k++) sq(x + i*3*d, mid + 4*d - k*2*d, 2*d, d, k < lv ? (k >= 4 ? '#ff5a3a' : k >= 3 ? '#ffd84a' : hi) : dim); } x += 26*d; }
-  // 7. a ticker in a box up to the dice: a line of dot text running past
+  // 6. a little level meter: eight columns of dots that jump about (its place goes to food and water once the game has begun)
+  if (!(S.introSeen && !MG)) { for (let i=0;i<8;i++){ const lv = Math.floor(2.5 + 2.5*Math.sin(t*(5 + i*1.7) + i*2.1) + Math.sin(t*13 + i)); for (let k=0;k<5;k++) sq(x + i*3*d, mid + 4*d - k*2*d, 2*d, d, k < lv ? (k >= 4 ? '#ff5a3a' : k >= 3 ? '#ffd84a' : hi) : dim); } x += 26*d; }
+  // 7. food and water: two rows of ten LED dots that go out as they are used, blinking red when short
+  if (S.introSeen && !MG){ const rows = [['FOOD', S.food || 0, '#ffd84a'], ['H2O', S.water || 0, '#4fd1e8']], lw = Math.max(pxW('FOOD'), pxW('H2O'))*d + 3*d;
+    rows.forEach(([lab, v, col], r) => { const y0 = mid - 7.5*d + r*8*d, low = v < SUP.low, blink = low && (Math.floor(t*3) % 2);
+      pxText(g, lab, x, y0, d, low ? '#ff5a3a' : cr);
+      for (let i=0;i<10;i++){ const on = v > i*10 + .5; sq(x + lw + i*2*d, y0 + d, d, 5*d, on ? (low ? (blink ? '#ff5a3a' : dim) : col) : dim); } });
+    x += lw + 20*d + 6*d; }
+  // 8. a ticker in a box up to the dice: a line of dot text running past
   { const right = c.width - 6*d - 3*15*d - 2*3*d - 6*d, bw = right - x;
     if (bw > 30*d){ const y0 = mid - 6*d, bh = 12*d; sq(x, y0, bw, d, dim); sq(x, y0 + bh - d, bw, d, dim);
       const msg = 'OUTSIDE CO2 ' + (1840 + Math.floor(Math.sin(t*.2)*40)) + ' PPM / NO ENTRY / EVERGREEN 0.8 KM / WINDOW SEALED / ', mw = pxW(msg)*d;
@@ -4316,7 +4414,7 @@ const L2B = (en, ja) => en + '<span class="ja">' + ja + '</span>';
 const GAS_CO2 = Ba(0,0,0,.5,'o',7,5), GAS_O2 = Ba(0,0,0,.5,'w',5,3);
 JOBS.push({
   id:'scrub', en:'CO2 scrubber', ja:'CO2の除去',
-  desc:['Pop the CO2 bubbles before they reach the filter. Leave the O2 alone.','CO2の泡をタップで割る。O2は割らない'],
+  desc:['Pop the CO2 bubbles before they reach the filter. Leave the O2 alone. Tap where CO2 is bunched up: it pops in a chain.','CO2の泡をタップで割る。O2は割らない。固まっている所を狙うと連鎖する'],
   time:10,
   start(api){
     const f = api.field; f.innerHTML = ''; fvMount(f);
@@ -4343,18 +4441,37 @@ JOBS.push({
       best.dead = true; burst(bits, best.p, best.o2 ? 'w' : 'o', 10);
       const q = fvP(best.p);
       if (best.o2) api.miss(q[0], q[1], 'O2 lost');
-      else { api.hit(q[0], q[1]); chainFrom(best, 1); }
+      else { api.hit(q[0], q[1]); rings.push({ p:best.p.slice(), age:0 }); chainFrom(best, 1); }
     };
     // the lane buttons pop the bubble nearest the filter in that lane
     const topOf = l => { let b = null; for (const g of gas) if (!g.dead && g.lane === l && g.p[1] > -hh + .3 && (!b || g.p[1] > b.p[1])) b = g; return b; };
-    api.press = l => { const g = topOf(l); if (!g) return; g.dead = true; burst(bits, g.p, g.o2 ? 'w' : 'o', 10); const q = fvP(g.p); if (g.o2) api.miss(q[0], q[1], 'O2 lost'); else { api.hit(q[0], q[1]); chainFrom(g, 1); } };
+    api.press = l => { const g = topOf(l); if (!g) return; g.dead = true; burst(bits, g.p, g.o2 ? 'w' : 'o', 10); const q = fvP(g.p); if (g.o2) api.miss(q[0], q[1], 'O2 lost'); else { api.hit(q[0], q[1]); rings.push({ p:g.p.slice(), age:0 }); chainFrom(g, 1); } };
     // a popped CO2 sets off the CO2 next to it, one after another (O2 is never caught in it)
     const chain = [];
     const chainFrom = (g, depth) => {
       for (const o of gas){ if (o.dead || o.o2 || o.chained) continue;
-        const dx = o.p[0] - g.p[0], dy = o.p[1] - g.p[1]; if (dx*dx + dy*dy < 1.7*1.7){ o.chained = 1; chain.push({ g:o, t:.1*depth, n:depth }); } }
+        const dx = o.p[0] - g.p[0], dy = o.p[1] - g.p[1]; if (dx*dx + dy*dy < 1.7*1.7){ o.chained = 1; chain.push({ g:o, t:.1*depth, n:depth, from:g.p.slice() }); } }
     };
-    let chainN = 0, chainT = 0;
+    let chainN = 0, chainT = 0, chainEl = null;
+    // what the chain looks like: a ring of dots shows how far a pop reaches, a line of LED dots runs from each popped
+    // bubble to the next with a bright spark travelling along it, and a counter climbs with a rising beep
+    const links = [], rings = [];
+    const drawChain = dt => {
+      const c = FV.ctx, d = Math.max(3, Math.round(3*DPR)), now = t;
+      c.save(); c.setTransform(1,0,0,1,0,0);
+      for (let i=rings.length-1;i>=0;i--){ const r = rings[i]; r.age += dt; if (r.age > .45){ rings.splice(i, 1); continue; }
+        const rad = 1.7*(.55 + Math.min(1, r.age/.3)*.45), n = 22;
+        c.fillStyle = TC.orange; c.globalAlpha = r.age < .3 ? 1 : 1 - (r.age - .3)/.15;
+        for (let k=0;k<n;k++){ if ((k + Math.floor(now*20)) % 3 === 0) continue; const a = k/n*Math.PI*2, q = fvP([r.p[0] + Math.cos(a)*rad, r.p[1] + Math.sin(a)*rad, r.p[2]]); c.fillRect(Math.round(q[0]*DPR - d/2), Math.round(q[1]*DPR - d/2), d, d); } }
+      c.globalAlpha = 1;
+      for (let i=links.length-1;i>=0;i--){ const L = links[i]; L.age += dt; if (L.age > .5){ links.splice(i, 1); continue; }
+        const a = fvP(L.a), b = fvP(L.b), len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(3, Math.round(len/7)), f = Math.min(1, L.age/.16), fade = L.age > .3 ? 1 - (L.age - .3)/.2 : 1;
+        for (let k=0;k<=n;k++){ const u = k/n; if (u > f) break; if (((k + Math.floor(now*24)) & 1) && L.age > .16) continue;
+          c.fillStyle = TC.orange; c.globalAlpha = fade; c.fillRect(Math.round((a[0] + (b[0] - a[0])*u)*DPR - d/2), Math.round((a[1] + (b[1] - a[1])*u)*DPR - d/2), d, d); }
+        if (L.age < .16){ const x = a[0] + (b[0] - a[0])*f, y = a[1] + (b[1] - a[1])*f; c.globalAlpha = 1; c.fillStyle = TC.yellow; c.fillRect(Math.round(x*DPR - d), Math.round(y*DPR - d), d*2, d*2); }
+      }
+      c.globalAlpha = 1; c.restore();
+    };
     FV.cv.addEventListener('pointerdown', onDown);
     return {
       tick(dt){
@@ -4362,13 +4479,17 @@ JOBS.push({
         t += dt; spawn -= dt;
         if (spawn <= 0){ add(); spawn = Math.max(.24, .46 - t*.012); }
         for (let i=chain.length-1;i>=0;i--){ const c = chain[i]; c.t -= dt; if (c.t > 0) continue; chain.splice(i, 1); if (c.g.dead) continue;
-          c.g.dead = true; burst(bits, c.g.p, 'o', 12); const q = fvP(c.g.p); api.hit(q[0], q[1]); chainN++; chainT = .5; chainFrom(c.g, c.n + 1); }
-        if (chainT > 0){ chainT -= dt; if (chainT <= 0 && chainN){ const el = document.createElement('div'); el.className = 'grade g-great'; el.textContent = 'CHAIN ×' + (chainN + 1); el.style.left = '50%'; el.style.top = '40%'; api.field.appendChild(el); setTimeout(() => el.remove(), 900); beep(1568, .1, 'square', .045); chainN = 0; } }
+          c.g.dead = true; burst(bits, c.g.p, 'o', 12); const q = fvP(c.g.p); api.hit(q[0], q[1]); chainN++; chainT = .5; links.push({ a:c.from, b:c.g.p.slice(), age:0 }); rings.push({ p:c.g.p.slice(), age:0 }); chainFrom(c.g, c.n + 1);
+          beep(Math.min(2400, 700*Math.pow(1.09, chainN)), .045, 'square', .03);
+          if (!chainEl || !chainEl.parentNode){ chainEl = document.createElement('div'); chainEl.className = 'grade g-good'; api.field.appendChild(chainEl); }
+          chainEl.textContent = 'CHAIN ×' + (chainN + 1); chainEl.style.left = Math.round(q[0]) + 'px'; chainEl.style.top = Math.round(q[1] - 26) + 'px'; chainEl.style.fontSize = Math.min(30, 13 + chainN*2) + 'px'; }
+        if (chainT > 0){ chainT -= dt; if (chainT <= 0 && chainN){ if (chainEl){ chainEl.remove(); chainEl = null; } const el = document.createElement('div'); el.className = 'grade g-great'; el.textContent = 'CHAIN ×' + (chainN + 1); el.style.left = '50%'; el.style.top = '40%'; api.field.appendChild(el); setTimeout(() => el.remove(), 900); beep(1568, .1, 'square', .045); chainN = 0; } }
         for (const g of gas){ if (g.dead) continue; g.p[1] += g.v*dt; g.p[0] += Math.sin(t*2.6 + g.ph)*.4*dt; g.ry += g.sp*dt; g.rx += dt*.7;
           if (g.p[1] > hh - .3){ g.dead = true; if (!g.o2){ const q = fvP(g.p); api.miss(q[0], 30, 'Escaped'); } } }
         for (let i=gas.length-1;i>=0;i--) if (gas[i].dead) gas.splice(i,1);
         stepBits(bits, dt);
         fvDraw(deco.concat(gas, bits));
+        drawChain(dt);
         for (const g of gas){ const q = fvP(g.p); fvTag(q[0], q[1] + 7, g.o2 ? 'O2' : 'CO2', !g.o2); }
         for (let l=0;l<3;l++){ const g = topOf(l); api.lit && api.lit(l, g && !g.o2); }
       },
@@ -5393,7 +5514,7 @@ const tierOf = j => NEW_TIER[j.id] != null ? NEW_TIER[j.id] : Math.max(0, JOBS.i
    runs a little faster and pays more. The recipe's place in the book still sets its base pay. */
 const LV_MAX = 5;
 const lvOf = j => Math.min(LV_MAX, Math.max(1, (S.lv && S.lv[j.id]) || 1));
-const lvNeed = j => Math.max(2, Math.ceil((JOB_HITS[j.id] || 12)*(.6 + .12*(lvOf(j) - 1))));   // successes in one run for the next level
+const lvNeed = j => Math.max(2, Math.ceil((JOB_HITS[j.id] || 12)*Math.min(1, .75 + .1*(lvOf(j) - 1))));   // successes in one run for the next level (raised 12-23: 75% of a good run for LV2, +10% a level, a full good run for LV5)
 const lvMult = j => 1 + .35*(lvOf(j) - 1);
 const tierMult = j => Math.pow(TIER_STEP, tierOf(j))*lvMult(j);
 const jobSpeed = j => (1 + .05*tierOf(j))*(1 + .08*(lvOf(j) - 1));   // later recipes, and higher levels, run a little faster
@@ -5429,7 +5550,7 @@ const CRANK = {
 let shift = null;
 /* the board always offers three jobs; with four or more unlocked, the three are drawn again after every shift */
 function jobOffer(){
-  const ALL = S.jobs.crank ? JOBS.concat([CRANK]) : JOBS, on = ALL.filter(j => S.jobs[j.id]), off = JOBS.filter(j => !S.jobs[j.id]);
+  const ALL = JOBS, on = ALL.filter(j => S.jobs[j.id]), off = JOBS.filter(j => !S.jobs[j.id]);
   if (on.length <= 3) return on.concat(off).slice(0, 3);
   let ids = (S.offer || []).filter(id => S.jobs[id] && ALL.some(j => j.id === id));
   if (ids.length !== 3){ const pool = on.map(j => j.id); ids = []; while (ids.length < 3){ const k = Math.floor(Math.random()*pool.length); ids.push(pool.splice(k, 1)[0]); } S.offer = ids; save(); }
@@ -5632,6 +5753,10 @@ function finishShift(quit){
   if (!quit && !shift.job.endless){ S.lv = S.lv || {}; S.lvBest = S.lvBest || {};
     if (lv0 < LV_MAX && shift.hits >= lvNeed(shift.job)){ S.lv[shift.job.id] = lv0 + 1; S.lvBest[shift.job.id] = 0; lvUp = lv0 + 1; }
     else S.lvBest[shift.job.id] = Math.max(S.lvBest[shift.job.id] || 0, shift.hits); }
+  let shortF = false, shortW = false;
+  if (!MG && !shift.job.endless){ shortF = (S.food || 0) < SUP.low; shortW = (S.water || 0) < SUP.low;
+    if (shortF) made *= SUP.pen; if (shortW) made *= SUP.pen; shift.made = made;
+    S.food = Math.max(0, (S.food || 0) - SUP.food.use); S.water = Math.max(0, (S.water || 0) - SUP.water.use); }
   S.o2 += made; S.made += made; save();
   if (MG) mgNote(shift.job, made);
   try{ mailCheck({ lv:lvUp, jack:shift.jack > 1 }); }catch(e){}
@@ -5649,6 +5774,8 @@ function finishShift(quit){
     + (shift.boost > 1 ? L('Pressure test', '圧力試験', '×' + shift.boost) : '')
     + (hasGear('helmet') ? L('Helmet bonus', 'ヘルメット', '×1.25') : '')
     + (first > 0 ? L('First charge bonus', 'はじめてのボーナス', '+' + fmt(first)) : '')
+    + (shortF ? L('Hungry', '空腹', '×' + SUP.pen) : '') + (shortW ? L('Thirsty', 'のどの渇き', '×' + SUP.pen) : '')
+    + (!MG && !shift.job.endless ? L('Food and water used', '使った食料と水', '−' + SUP.food.use + ' / −' + SUP.water.use) : '')
     + '</div>'
     + (lvUp ? '<div class="lvup">LEVEL UP<span class="lvup-n">LV ' + lv0 + ' → LV ' + lvUp + '</span><span class="ja">レベルアップ　次から少し速く、酸素が多くなる</span></div>' : '')
     + '<div class="slip-total"><span>O2 MADE<span class="ja" style="display:block;font-size:10px;font-weight:400">できた酸素</span></span><span class="amt num" id="slipAmt">+' + fmt(made) + ' s</span></div>'
@@ -5694,7 +5821,9 @@ function closeShift(){ shift = null; $('shift').classList.remove('show'); $('fie
 let running = false;
 function enterWarehouse(){
   if (S.o2 < MIN_ENTRY) return;
-  ware = { left:S.o2, start:S.o2, segs:[], next:0, bag:[], bagCv:[], phase:'count', cd:3, goT:0, dist:0, endT:0 };
+  ware = { left:S.o2, start:S.o2, segs:[], next:0, bag:[], bagCv:[], phase:'count', cd:3, goT:0, dist:0, endT:0, food:0, water:0 };
+  // what a trip can hold: one or two things for the room for every 3 s of oxygen, a recipe on about one trip in five, and food and water by the handful
+  { let n = 0; for (let i=0;i<Math.max(1, Math.floor(S.o2/3));i++) n += Math.random() < .5 ? 1 : 2; ware.furnLeft = n; ware.furnAll = n; ware.manualDue = !MG && lockedJobs().length > 0 && Math.random() < .2; }
   S.o2 = 0; S.runs++; S.offer = null; save();   // a new three of the recipes after each trip too
   cam.z = 1.4 + 3*2.3; cam.y = 1.5;
   ware.segs.push(genSeg(-1));   // the store front
@@ -5970,8 +6099,12 @@ function renderGoal(time){
 }
 const REACH = 8;            // how far away a thing can be picked; the frames show exactly these
 const WARE_HITS = [];       // the frames and name tags drawn last frame, as tap areas
+function supPop(x, y, en, ja, k){
+  const el = document.createElement('div'); el.className = 'sup-pop ' + k; el.innerHTML = en + '<span class="ja">' + ja + '</span>';
+  el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y - 10) + 'px'; document.body.appendChild(el); setTimeout(() => el.remove(), 750);
+}
 function grab(x, y){
-  if (!ware || ware.phase !== 'go') return;
+  if (!ware || (ware.phase !== 'go' && ware.phase !== 'count')) return;   // what is in sight while walking in can be picked too
   let best = null, bd = 1e9;
   // first the name tags and frames on screen: tapping anywhere on one picks that thing
   const inB = (b) => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3];
@@ -5986,6 +6119,12 @@ function grab(x, y){
   if (!best) return;
   best.picked = true;
   const def = best.def;
+  if (def.cat === 'supply'){
+    const k = def.id === 'sup_food' ? 'food' : 'water', add = SUP[k].pick, v0 = S[k] || 0; S[k] = Math.min(100, v0 + add); ware[k] = (ware[k] || 0) + add;
+    supPop(x, y, '+' + add + (k === 'food' ? ' FOOD' : ' WATER'), k === 'food' ? '食料' : '水', k);
+    const n = ware.food + ware.water; beep(Math.min(2200, 900 + n*12), .03, 'square', .03); setTimeout(() => beep(Math.min(2600, 1300 + n*12), .03, 'square', .025), 40);
+    save(); syncWare(); return;
+  }
   ware.bag.push(def.id); ware.bagCv.push(best.cv);
   showGot(def, best.cv);
   if (def.cat === 'plant' && !S.fakeSeen && !MG){ S.fakeSeen = 1; wSay('fake1'); setTimeout(() => wSay('fake2'), 1500); setTimeout(() => wSay(null), 3600); }
@@ -6009,7 +6148,7 @@ function grab(x, y){
 /* check mode: look at every find in turn on its pick-up card, art and design first */
 const IV = { i:0, list:null };
 function openItemView(list, start, back){
-  IV.list = list || AX_IDS.concat(['balloondog'], ITEMS.filter(it => !it.ax && it.id !== 'balloondog' && it.cat !== 'fix' && it.cat !== 'goal').map(it => it.id)); IV.i = start || 0; IV.back = back || openMgPick;
+  IV.list = list || AX_IDS.concat(['balloondog'], ITEMS.filter(it => !it.ax && it.id !== 'balloondog' && it.cat !== 'fix' && it.cat !== 'goal' && it.cat !== 'supply').map(it => it.id)); IV.i = start || 0; IV.back = back || openMgPick;
   let bar = $('ivBar');
   if (!bar || !bar.classList){ bar = document.createElement('div'); bar.className = 'iv-bar'; bar.id = 'ivBar'; document.body.appendChild(bar);
     bar.innerHTML = '<button id="ivPrev">PREV<span class="ja">前へ</span></button><span class="iv-n" id="ivN"></span><button id="ivNext" class="hot">NEXT<span class="ja">次へ</span></button><button id="ivClose">CLOSE<span class="ja">閉じる</span></button>';
@@ -6065,7 +6204,7 @@ function endRun(outOfAir){
   if (depth > S.deep) S.deep = depth;
   // put the haul into the room now, so a reload never loses it
   ware.newIdx = [];
-  ware.bag.forEach((id, i) => { const def = BYID[id]; if (def.cat === 'fix' || def.cat === 'ticket') return; if (S.items.some(q => q.id === id)) return; /* one of each thing in the room */ const pl = placementFor(def); if (ware.bagCv[i] != null) pl.cv = ware.bagCv[i]; commitPlacement(def, pl, S.items.length); S.items.push({id, pl, ord:S.items.reduce((m, q, k) => Math.max(m, q.ord ?? k), -1) + 1}); ware.newIdx.push(S.items.length - 1); });
+  ware.bag.forEach((id, i) => { const def = BYID[id]; if (def.cat === 'fix' || def.cat === 'ticket' || def.cat === 'supply') return; if (S.items.some(q => q.id === id)) return; /* one of each thing in the room */ const pl = placementFor(def); if (ware.bagCv[i] != null) pl.cv = ware.bagCv[i]; commitPlacement(def, pl, S.items.length); S.items.push({id, pl, ord:S.items.reduce((m, q, k) => Math.max(m, q.ord ?? k), -1) + 1}); ware.newIdx.push(S.items.length - 1); });
   save();
   const a = $('airlock'); if (a) a.remove();
   if (outOfAir){
@@ -6132,6 +6271,7 @@ cv.addEventListener('pointerdown', e => {
   if (mode === 'ware'){ grab(x, y); return; }
   if (mode === 'room'){
     if (tipEl){ tipEl.remove(); tipEl = null; }
+    if (roomZ && roomZ.to > 0){ zoomOut(); beep(520, .05, 'triangle', .035); return; }   // a second tap goes back
     let hit = null;
     for (const b of roomHits){ if (x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1 && (!hit || b.d > hit.d)) hit = b; }
     if (!hit){
@@ -6150,6 +6290,7 @@ cv.addEventListener('pointerdown', e => {
       return;
     }
     const def = hit.o.def;
+    if (S.introSeen && S.tutDone && !opMsg){ zoomTo(hit.o); return; }
     tipEl = document.createElement('div'); tipEl.className = 'tip';
     tipEl.textContent = def.en;
     const j = document.createElement('span'); j.className = 'ja'; j.textContent = def.ja; tipEl.appendChild(j);
@@ -6210,7 +6351,7 @@ function openBook(){
   if (!ov){ ov = document.createElement('div'); ov.className = 'ov mg-pick'; ov.id = 'bookPick'; document.body.appendChild(ov); ov.addEventListener('pointerdown', e => { if (e.target === ov) show('bookPick', false); }); }
   save();
   const dex = S.dex || {}, order = Object.keys(CAT_NAME), grp = d => d.ax ? 'design' : d.cat;
-  const all = ITEMS.filter(d => d.cat !== 'goal').sort((a, b) => (order.indexOf(grp(a)) - order.indexOf(grp(b))) || a.en.localeCompare(b.en));
+  const all = ITEMS.filter(d => d.cat !== 'goal' && d.cat !== 'supply').sort((a, b) => (order.indexOf(grp(a)) - order.indexOf(grp(b))) || a.en.localeCompare(b.en));
   const found = all.filter(d => dex[d.id]), foundIds = found.map(d => d.id);
   ov.innerHTML = '<div class="mg-box"><div class="mg-head">BOOK ' + String(found.length).padStart(3, '0') + ' / ' + String(all.length).padStart(3, '0') + '<span class="ja">図鑑</span></div><div class="mg-list dex-list"></div><div class="mg-foot"><button class="mg-copy ghost" id="bookClose" style="flex:1">CLOSE<span class="ja">閉じる</span></button></div></div>';
   const list = ov.querySelector('.dex-list'); let lastCat = null, grid = null, n = 0;
@@ -6361,7 +6502,7 @@ function shuffleRoom(){
 }
 $('shuffleBtn').addEventListener('click', shuffleRoom);
 $('decorClose').addEventListener('click', () => show('decorBoard', false));
-$('menuBtn').addEventListener('click', () => { hide('resetConfirm', true); const v = S.bgmVol != null ? S.bgmVol : MUSIC_DEF; $('bgmVol').value = v; $('bgmVolN').textContent = v; const sv = S.sfxVol != null ? S.sfxVol : SFX_DEF; $('sfxVol').value = sv; $('sfxVolN').textContent = sv; show('menu', true); });
+$('menuBtn').addEventListener('click', () => { hide('resetConfirm', true); hide('saveBox', true); const v = S.bgmVol != null ? S.bgmVol : MUSIC_DEF; $('bgmVol').value = v; $('bgmVolN').textContent = v; const sv = S.sfxVol != null ? S.sfxVol : SFX_DEF; $('sfxVol').value = sv; $('sfxVolN').textContent = sv; show('menu', true); });
 $('bgmVol').addEventListener('input', e => { const v = Math.round(+e.target.value); $('bgmVolN').textContent = v; setMusicVol(v); });
 $('sfxVol').addEventListener('input', e => { const v = Math.round(+e.target.value); $('sfxVolN').textContent = v; setSfxVol(v); });
 $('sfxVol').addEventListener('change', () => beep(880, .08, 'triangle', .05));   // a sample beep at the new level
@@ -6380,6 +6521,34 @@ if (document.addEventListener){ let lastEnd = 0;
       meta.setAttribute('content', base + ', minimum-scale=1.0'); setTimeout(() => { meta.setAttribute('content', base); try{ window.scrollTo(0, 0); }catch(e){} }, 60); }, 500); };
   if (vv && vv.addEventListener){ vv.addEventListener('resize', unzoom); vv.addEventListener('scroll', unzoom); } }
 $('titleBtn') && $('titleBtn').addEventListener('click', () => { save(); try{ location.reload(); }catch(e){} });
+/* moving a save to another browser: everything (the game and the minigame records) as one line of text.
+   CO2SAVE1: then base64 of {app, v, s, mg}. A save from any earlier version loads, and load() brings it up to date */
+const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 86;
+function saveCode(){ save(); let mg = {}; try{ mg = JSON.parse(localStorage.getItem(KEY + '_mg') || '{}') || {}; }catch(e){}
+  const json = JSON.stringify({ app:'co2', v:SAVE_V, s:S, mg }); return SAVE_TAG + btoa(unescape(encodeURIComponent(json))); }
+function readSaveCode(t){
+  t = String(t || '').replace(/\s+/g, ''); if (t.indexOf(SAVE_TAG) !== 0) return null;
+  try{ const o = JSON.parse(decodeURIComponent(escape(atob(t.slice(SAVE_TAG.length))))); if (!o || o.app !== 'co2' || !o.s || !Array.isArray(o.s.items)) return null; return o; }catch(e){ return null; }
+}
+let saveMode = null, saveSure = false;
+function saveUI(mode){ saveMode = mode; saveSure = false; const box = $('saveBox'), txt = $('saveTxt'), msg = $('saveMsg'), act = $('saveAct'); hide('saveBox', false); msg.classList.remove('bad');
+  if (mode === 'out'){ txt.value = saveCode(); txt.readOnly = true; msg.innerHTML = 'Copy this code and paste it into IMPORT SAVE in the other browser.<span class="ja">このコードをコピーして、別のブラウザの「セーブを読み込む」に貼ってください</span>'; act.innerHTML = 'COPY<span class="ja">コピー</span>'; }
+  else { txt.value = ''; txt.readOnly = false; msg.innerHTML = 'Paste a save code here. It replaces the save in this browser.<span class="ja">ここにコードを貼ってください。このブラウザのセーブは置きかわります</span>'; act.innerHTML = 'LOAD<span class="ja">読み込む</span>'; }
+}
+$('saveOutBtn') && $('saveOutBtn').addEventListener('click', () => { if (MG) return; saveUI('out'); });
+$('saveInBtn') && $('saveInBtn').addEventListener('click', () => { if (MG) return; saveUI('in'); });
+$('saveCancel') && $('saveCancel').addEventListener('click', () => { hide('saveBox', true); saveMode = null; });
+$('saveAct') && $('saveAct').addEventListener('click', () => {
+  const txt = $('saveTxt'), msg = $('saveMsg'), act = $('saveAct');
+  if (saveMode === 'out'){ const t = txt.value, done = () => { act.innerHTML = 'COPIED<span class="ja">コピーしました</span>'; };
+    try{ navigator.clipboard.writeText(t).then(done, () => { mgCopyOld(t); done(); }); }catch(e){ mgCopyOld(t); done(); } return; }
+  const o = readSaveCode(txt.value);
+  if (!o){ msg.classList.add('bad'); msg.innerHTML = 'This is not a .CO2 save code.<span class="ja">.CO2のセーブコードではありません</span>'; return; }
+  if (!saveSure){ saveSure = true; msg.classList.remove('bad'); msg.innerHTML = 'Load this save? The progress in this browser will be replaced. (' + o.s.items.length + ' things in the room, ' + (o.s.runs || 0) + ' trips)<span class="ja">このセーブを読み込みますか？このブラウザの進み具合は置きかわります（部屋の物 ' + o.s.items.length + '個、倉庫 ' + (o.s.runs || 0) + '回）</span>'; act.innerHTML = 'YES, LOAD<span class="ja">読み込む</span>'; return; }
+  try{ const bv = S.bgmVol, sv = S.sfxVol; const ns = o.s; if (ns.bgmVol == null && bv != null) ns.bgmVol = bv; if (ns.sfxVol == null && sv != null) ns.sfxVol = sv;
+    localStorage.setItem(KEY, JSON.stringify(ns)); localStorage.setItem(KEY + '_mg', JSON.stringify(o.mg || {})); }catch(e){ msg.classList.add('bad'); msg.textContent = 'Could not save. / 保存できませんでした'; return; }
+  try{ location.reload(); }catch(e){}
+});
 $('resetNo').addEventListener('click', () => hide('resetConfirm', true));
 $('resetYes').addEventListener('click', () => { const bv = S.bgmVol, sv = S.sfxVol; S = fresh(); if (bv != null) S.bgmVol = bv; if (sv != null) S.sfxVol = sv; save(); rebuildRoom(); show('menu', false); setMode('room'); });
 { const TAGS = [
@@ -6407,8 +6576,18 @@ $('resetYes').addEventListener('click', () => { const bv = S.bgmVol, sv = S.sfxV
   $('title').addEventListener('pointerup', () => { if (held || !holdT){ held = false; return; } clearTimeout(holdT); holdT = null; BGM.start(); show('title', false); beep(660, .08, 'triangle', .05); beginOpening(); });
   $('title').addEventListener('pointercancel', () => { clearTimeout(holdT); holdT = null; }); }
 /* minigame check mode: pick any CHARGE and play it straight away; nothing is saved, the story is skipped */
+/* the check mode always has a way out: during a recipe it goes back to the list, anywhere else to the title (nothing was saved) */
+function mgBackBtn(){
+  let b = $('mgBack');
+  if (!b || !b.classList){ return; }
+  b.classList.add('on');
+}
+function mgLeave(){
+  if (shift){ closeShift(); return; }
+  try{ location.replace(location.pathname); }catch(e){ try{ location.reload(); }catch(e2){} }
+}
 function openMgPick(){
-  MG = true; S.introSeen = 1; S.tutDone = 1; S.flyerOn = 1; show('title', false); try{ BGM.start(); }catch(e){}
+  MG = true; if (!document.getElementById('mgBack')){ const b = document.createElement('button'); b.className = 'mg-back'; b.id = 'mgBack'; b.innerHTML = 'BACK<span class="ja">戻る</span>'; b.addEventListener('click', e => { e.stopPropagation(); beep(520, .05, 'triangle', .04); mgLeave(); }); document.body.appendChild(b); } mgBackBtn(); S.introSeen = 1; S.tutDone = 1; S.flyerOn = 1; show('title', false); try{ BGM.start(); }catch(e){}
   let ov = $('mgPick');
   if (!ov){ ov = document.createElement('div'); ov.className = 'ov mg-pick'; ov.id = 'mgPick'; document.body.appendChild(ov); }
   ov.innerHTML = '<div class="mg-box"><div class="mg-head">MINIGAME CHECK<span class="ja">ミニゲームだけで遊ぶ（確認用・本編には保存されません。記録はこの端末に残ります）</span></div><div class="mg-list"></div></div>';
@@ -6423,6 +6602,8 @@ function openMgPick(){
   row2.innerHTML = '<button class="mg-copy" id="mgItems">ITEMS<span class="ja">拾い物を見る</span></button><button class="mg-copy" id="mgGoal">GOAL<span class="ja">ゴールの部屋へ</span></button>';
   ov.querySelector('.mg-box').appendChild(row2);
   ov.querySelector('.mg-box').appendChild(row);
+  const row3 = document.createElement('div'); row3.className = 'mg-foot'; row3.innerHTML = '<button class="mg-copy ghost" id="mgTitle">BACK TO TITLE<span class="ja">タイトルに戻る</span></button>'; ov.querySelector('.mg-box').appendChild(row3);
+  $('mgTitle').addEventListener('click', () => mgLeave());
   $('mgItems').addEventListener('click', () => { show('mgPick', false); openItemView(); });
   $('mgGoal').addEventListener('click', () => { show('mgPick', false); goalCheck(); });
   $('mgCopy').addEventListener('click', () => { const t = mgText(); const done = () => { $('mgCopy').innerHTML = 'COPIED<span class="ja">コピーしました</span>'; };
@@ -6518,18 +6699,20 @@ function crtPost(t, dt){
   ctx.restore();
 }
 function frame(ts){
-  const t = ts/1000, dt = Math.min(.05, last ? t - last : .016); last = t; TNOW = t;
+  const t = ts/1000, rdt = Math.min(.25, Math.max(0, last ? t - last : .016)), dt = Math.min(.05, rdt); last = t; TNOW = t;
+  // the games run on real time even when frames come slowly: a slow phone gets more, smaller steps, never a slower game
+  const nStep = Math.max(1, Math.ceil(rdt/.05 - 1e-6)), sdt = rdt/nStep;
   const [mw, mh] = measure();
   if (mw && mh && (mw !== W || mh !== H || Math.max(1, Math.min(3, Math.round(window.devicePixelRatio || 1))) !== DPR)) resize();
   const p0 = (window.performance && performance.now) ? performance.now() : 0;
-  tickShift(dt);
-  if (mode === 'ware' && ware){ tickWare(dt); if (ware) renderWare(t); }
-  else if (mode === 'goal'){ tickGoal(dt); renderGoal(t); }
+  for (let i=0;i<nStep;i++) tickShift(sdt);
+  if (mode === 'ware' && ware){ for (let i=0;i<nStep && ware && mode === 'ware';i++) tickWare(sdt); if (ware && mode === 'ware') renderWare(t); }
+  else if (mode === 'goal'){ for (let i=0;i<nStep;i++) tickGoal(sdt); renderGoal(t); }
   else if (mode === 'room'){
-    animRoom(dt); tickOpening(dt); tickO2Disp(dt); tickTut(dt);
-    renderRoom(t); roomDirty = false;
+    animRoom(dt); tickOpening(dt); tickO2Disp(dt); tickTut(dt); tickRoomZoom(dt);
+    if (!shift){ renderRoom(t); roomDirty = false; }   // a recipe covers the whole screen: the room is not drawn behind it
   }
-  if (mode === 'room' || mode === 'ware' || mode === 'goal') crtPost(t, dt);
+  if ((mode === 'room' && !shift) || mode === 'ware' || mode === 'goal') crtPost(t, dt);
   if (mode === 'room'){ try{ drawDials(); }catch(e){} try{ drawGizmo(); }catch(e){} try{ mailToastTick(); }catch(e){} }
   try{ drawGot(); }catch(e){}
   syncCrt();
@@ -6787,7 +6970,7 @@ function start(d){
 try{ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => CRISP.clear()); }catch(e){}
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data || null);
-if (window.__CO2_TEST) window.__CO2 = { openMgPick, mgText, drawCounter, toggleItem, openInv, applyThemeO: () => applyTheme("O"), get MG(){ return MG; }, get roomBase(){ return roomBase; }, facesOf, col, lumRoom, newell, norm, applyTheme, setFrame, FV, get S(){ return S; }, shuffleRoom, opTest:{ dark(v){ roomDark = v; }, sayk(k){ opSay(k); }, tv(z, pw, i, pt, lt){ camZoom = z; tvPow = pw; newsIdx = i; tvPT = pt; tvLT = lt == null ? 1 : lt; }, fly(t){ flyerAnim = t == null ? null : {t}; }, say(k, age){ opMsg = { l:OP_LINES[k], t0:TNOW - (age || 0) }; } }, JOBS, ITEMS, genSeg, startShift, tickShift, finishShift, closeShift, enterWarehouse, tickWare, grab, endRun, showResult, closeResult, renderRoom, renderWare, renderGoal, GOAL, openGoal, tickGoal, openItemView, ivGo, goalCheck, IV, openBook, openDexView, thumbOf, CRANK, wevStart, get wev(){ return wev; }, rebuildRoom, drawGizmo, GZ, CAT_NAME, cam, get ware(){ return ware; }, get mode(){ return mode; }, set mode(v){ mode = v; }, get shift(){ return shift; }, setRun, frame };
+if (window.__CO2_TEST) window.__CO2 = { saveCode, readSaveCode, zoomTo, tickRoomZoom, get roomObjs(){ return roomObjs; }, get roomZ(){ return roomZ; }, openMgPick, mgText, drawCounter, toggleItem, openInv, applyThemeO: () => applyTheme("O"), get MG(){ return MG; }, get roomBase(){ return roomBase; }, facesOf, col, lumRoom, newell, norm, applyTheme, setFrame, FV, get S(){ return S; }, shuffleRoom, opTest:{ dark(v){ roomDark = v; }, sayk(k){ opSay(k); }, tv(z, pw, i, pt, lt){ camZoom = z; tvPow = pw; newsIdx = i; tvPT = pt; tvLT = lt == null ? 1 : lt; }, fly(t){ flyerAnim = t == null ? null : {t}; }, say(k, age){ opMsg = { l:OP_LINES[k], t0:TNOW - (age || 0) }; } }, JOBS, ITEMS, genSeg, startShift, tickShift, finishShift, closeShift, enterWarehouse, tickWare, grab, endRun, showResult, closeResult, renderRoom, renderWare, renderGoal, GOAL, openGoal, tickGoal, openItemView, ivGo, goalCheck, IV, openBook, openDexView, thumbOf, CRANK, wevStart, get wev(){ return wev; }, rebuildRoom, drawGizmo, GZ, CAT_NAME, cam, get ware(){ return ware; }, get mode(){ return mode; }, set mode(v){ mode = v; }, get shift(){ return shift; }, setRun, frame };
 }
 </script>
 <div id="crt" aria-hidden="true"><div class="crt-roll"></div></div>
