@@ -208,6 +208,18 @@ body.fr3 #roomBar .big-btn:active{transform:translate(3px,3px);box-shadow:1px 1p
 .wsay:not(.on){visibility:hidden;transition:opacity .25s,visibility 0s linear .25s}
 .wsay.on{opacity:1;visibility:visible;transition:opacity .25s,visibility 0s}
 .gsay{bottom:90px;transition:opacity .8s}
+#endRoll{position:fixed;inset:0;z-index:60;overflow:hidden;pointer-events:none;background:#000;opacity:0;transition:opacity 3s ease-in}#endRoll.on{opacity:1}
+#endRoll .in{position:absolute;left:0;right:0;top:0;text-align:center;color:#fff;font-family:var(--mono);font-size:16px;line-height:1.22;will-change:transform;padding:0 16px}
+#endRoll .ja{font-family:"Space Grotesk",sans-serif;font-size:9px;opacity:.72;margin-left:5px}
+#endRoll .er-logo{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:38px;letter-spacing:.02em;color:#45d65a;line-height:1}
+#endRoll .er-h{color:#45d65a;margin:26px 0 7px;letter-spacing:.12em}#endRoll .er-h .ja{display:block;margin:1px 0 0;letter-spacing:0;color:#fff}
+#endRoll .er-r{display:flex;justify-content:space-between;max-width:300px;margin:0 auto}#endRoll .er-r b{font-weight:400;color:#fff}
+#endRoll .er-g{max-width:360px;margin:0 auto;font-size:15px;line-height:1.3}#endRoll .er-g div{white-space:nowrap}
+#endRoll .er-big{font-size:20px;color:#fff;margin-top:34px}#endRoll .er-end{margin-top:90px;padding-bottom:8px}#endRoll .er-logo2{display:inline-block;font-family:var(--mono);font-size:72px;line-height:1;padding:4px 18px 0;background:#45d65a;color:#000}#endRoll .er-logo2 sub{font-size:44px;line-height:1}#endRoll .er-the{margin-top:18px!important}#endRoll .er-the{font-size:22px;letter-spacing:.3em;margin-top:8px;color:#fff}#endRoll .er-the .ja{display:block;letter-spacing:0;margin:2px 0 0}
+#endKeep{position:fixed;z-index:61;opacity:0;transition:opacity .8s;pointer-events:none}#endKeep.on{opacity:1;pointer-events:auto}
+.end-black{position:fixed;inset:0;z-index:75;background:#000;opacity:0;transition:opacity 1.2s;pointer-events:none}.end-black.on{opacity:1}
+.end-card h2.end-title{font-size:34px;letter-spacing:.12em;color:var(--green,#45d65a);margin:14px 0 10px;text-align:center}.end-card h2.end-title .ja{display:block;font-size:12px;letter-spacing:0;color:var(--ink);opacity:.8;margin-top:2px}
+.end-log:empty{display:none}.end-log{font-family:var(--mono);font-size:12px;line-height:1.55;border-top:1px dashed currentColor;border-bottom:1px dashed currentColor;padding:8px 2px;margin:4px 0 0}.end-log .r{display:flex;justify-content:space-between;gap:10px}.end-log .r .ja{font-family:"Space Grotesk",sans-serif;font-size:9px;opacity:.75;margin-left:5px}.end-log .hd{opacity:.7;margin-bottom:4px}.end-log .r.live b{color:var(--green,#45d65a)}
 .iv-bar{position:fixed;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));z-index:46;display:none;gap:6px;align-items:center;background:#14130f;border:1px solid #ebe3c8;padding:6px}
 .iv-bar.on{display:flex}
 .iv-bar button{flex:1;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.06em;color:#ebe3c8;background:transparent;border:1px solid #ebe3c8;padding:6px 4px;cursor:pointer}
@@ -769,7 +781,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="tapgo">TAP TO START / タップで開始</div>
   <div class="sndnote">SOUND ON<span class="ja">音が出ます。鳴らないときはマナーモードを確認</span></div>
   <div class="proto">PROTOTYPE — 試作版</div>
-  <div class="ver" id="verTag"><i></i>BUILD <b>v96</b><span class="ja">版</span></div>
+  <div class="ver" id="verTag"><i></i>BUILD <b>v97</b><span class="ja">版</span></div>
 </div>
 
 <!-- JOB BOARD -->
@@ -864,11 +876,10 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
 
 <!-- CLEAR -->
 <div class="ov" id="clear">
-  <div class="card solid">
-    <h2>THE GARDEN HALL<span class="ja">植物の部屋にたどり着いた（仮のクリア）</span></h2>
-    <p id="clearStats"></p>
-    <p style="opacity:.85">The story is not written yet. You can keep playing.<br>ストーリーはまだありません。このまま続けて遊べます。</p>
-    <div class="row"><button class="big-btn" id="clearOk">KEEP GOING<span class="ja">続ける</span></button></div>
+  <div class="card solid end-card">
+    <div class="end-log" id="clearStats"></div>
+    <h2 class="end-title">THE END<span class="ja">おわり</span></h2>
+    <div class="row"><button class="big-btn" id="clearOk">KEEP PLAYING<span class="ja">続けて遊ぶ</span></button></div>
   </div>
 </div>
 
@@ -1037,7 +1048,7 @@ function leaf(a, b){ return tf(tf(tf(P(0,0,.09,0,0,.5,4,'v'), rotZ(a)), rotY(b))
 /* ---------- item catalogue ----------
    floor items: footprint within ±0.45, origin at bottom centre
    wall items (wall:1): face +z, centred on y=0, back at z=0          */
-const ITEM_NOTE = {"can": ["An empty drink can. The label has faded.", "飲み物の空き缶。ラベルは色あせている"], "bottle": ["A glass bottle. No cap, no smell.", "ガラスのビン。ふたはなく、匂いもしない"], "cardboard": ["A flattened box from the stock room.", "倉庫の奥にあった、つぶれたダンボール"], "tire": ["A worn car tyre. Nobody drives now.", "すり減った車のタイヤ。今は誰も車に乗らない"], "tv": ["The screen is cracked. It will not turn on.", "画面が割れている。電源は入らない"], "bucket": ["A plastic bucket. Still holds water.", "プラスチックのバケツ。水はまだ漏れない"], "cone": ["A traffic cone from the car park.", "駐車場にあったカラーコーン"], "duck": ["A rubber duck. It squeaks once.", "ゴムのアヒル。一度だけ鳴った"], "sock": ["One sock. The other is not here.", "片方の靴下。もう片方は見つからない"], "globe": ["The borders on it are out of date.", "描かれている国境は、もう古い"], "head": ["A shop mannequin head. No wig.", "店のマネキンの頭。かつらはない"], "boot": ["A single work boot, size 27.", "片方だけの作業用ブーツ。27センチ"], "fan": ["An electric fan. Moves the air, makes none.", "扇風機。空気は動かすが、作りはしない"], "cap": ["A cap with the store name worn off.", "店の名前がすり切れたキャップ"], "mug": ["A mug with a chip on the rim.", "ふちの欠けたマグカップ"], "radio": ["A radio with no batteries.", "電池の入っていないラジオ"], "sofa": ["A two-seat sofa from the display floor.", "売り場に展示されていた2人掛けのソファ"], "chair": ["A plain dining chair.", "ふつうのダイニングチェア"], "table": ["A low table. Fits beside a bed.", "低いテーブル。ベッドの横に置ける"], "lamp": ["A floor lamp. Warm bulb, still good.", "フロアランプ。暖かい色の電球はまだ点く"], "shelf": ["A bookshelf with one loose board.", "板が一枚ゆるい本棚"], "stool": ["A round stool. Wobbles a little.", "丸イス。少しぐらつく"], "drawer": ["A chest of drawers. The bottom one sticks.", "引き出し。いちばん下が引っかかる"], "plant": ["Plastic leaves, a price tag still on the pot. It makes no oxygen.", "プラスチックの葉。鉢には値札のまま。酸素は作らない"], "cactus": ["A plastic cactus. Never needs water.", "プラスチックのサボテン。水はいらない"], "leafy": ["Silk leaves on wire stems. Dusty.", "針金の茎に布の葉。ほこりをかぶっている"], "books": ["A stack of books. Some pages are stuck together.", "本の山。ページがくっついたものもある"], "comics": ["Old comics. The last volume is missing.", "古いマンガ。最終巻だけない"], "armor": ["A suit of armour from a hobby shelf.", "趣味の売り場にあった甲冑"], "paint1": ["An abstract painting. No signature.", "抽象画。サインはない"], "paint2": ["A sunset. The sky outside has not looked like this for years.", "夕日の絵。外の空はもう何年もこんな色をしていない"], "portrait": ["A portrait of someone nobody remembers.", "誰も覚えていない人の肖像画"], "mountain": ["A painting of a green mountain.", "緑の山の絵"], "stilllife": ["A vase of flowers, in oil paint.", "花瓶の花の油絵"], "clock": ["Stopped at 4:12.", "4時12分で止まっている"], "poster": ["A poster of the planets.", "惑星のポスター"], "shirt": ["A pressed shirt on a hanger.", "アイロンのかかったシャツ"], "jacket": ["A light jacket. One button left.", "薄手のジャケット。ボタンはひとつだけ"], "helmet": ["Work helmet. +25% oxygen per CHARGE.", "作業用ヘルメット。チャージの酸素 +25%"], "sneakers": ["Running shoes. You walk faster in the warehouse.", "運動靴。倉庫を速く歩ける"], "dict": ["A translation book. +3 s on each CHARGE.", "翻訳の本。チャージの時間 +3秒"], "manual": ["A recipe for a new way to make oxygen.", "新しい酸素の作り方が書かれたレシピ"], "fx_wall": ["A roll of plain wallpaper.", "無地の壁紙のロール"], "fx_floor": ["A box of parquet blocks.", "寄木の床材の箱"], "fx_ceil": ["A stack of ceiling tiles.", "天井パネルの束"], "fx_rug": ["A rolled-up rug.", "巻いたラグ"], "fx_pc": ["An old computer. It still boots.", "古いパソコン。まだ起動する"], "fx_fan": ["A ventilation fan for the wall.", "壁につける換気扇"], "fx_curtain": ["Curtains for the window. Nobody closes them: the light is too rare.", "窓のカーテン。光が貴重なので、誰も閉めない"], "fx_bedding": ["A clean set of bedding, still sealed.", "未開封の布団一式"], "fx_tv": ["An old television that still shows the news.", "まだニュースが映る古いテレビ"], "fx_radio": ["A radio that still picks up a station.", "まだ局が入るラジオ"], "fx_wall2": ["Sage green wallpaper.", "セージ色の壁紙"], "fx_wall3": ["A can of pale blue paint.", "薄い青のペンキ"], "fx_wall4": ["Oak panels for one wall.", "壁一面ぶんのオークの板"], "fx_wall5": ["Pale pink wallpaper.", "淡いピンクの壁紙"], "fx_wall6": ["A can of pale grey paint.", "薄いグレーのペンキ"], "fx_wall7": ["A can of mint paint.", "ミント色のペンキ"], "fx_wall8": ["White brick slips for a wall.", "壁に貼る白いレンガタイル"], "fx_rug2": ["A round rug.", "丸いラグ"], "fx_rug3": ["A zigzag rug.", "ジグザグ模様のラグ"], "fx_floor2": ["Grey floor tiles.", "グレーの床タイル"], "fx_floor3": ["A roll of oat carpet.", "ベージュの絨毯のロール"], "fx_floor4": ["Tatami mats, still smelling of straw.", "まだい草の匂いがする畳"], "giantplant": ["A real plant. Its leaves move by themselves.", "本物の植物。葉がひとりでに動く"], "ticket": ["Use it in your room to rearrange everything.", "部屋で使うと、家具をすべて入れ替えられる"], "crt": ["A little TV. It works.", "小さなテレビ。映る"], "aquarium": ["A fish tank. No fish.", "水槽。魚はいない"], "lavalamp": ["A lava lamp. The wax still rises.", "ラバランプ。ろうはまだ上がっていく"], "metronome": ["A metronome. Keeps time for no one.", "メトロノーム。誰のためでもなく拍を刻む"], "clock2": ["A wall clock. Still ticking.", "壁掛け時計。まだ動いている"], "bigcase": ["A tall bookcase, empty.", "空の大きな本棚"], "cubeshelf": ["A cube shelf, empty.", "空のキューブ棚"], "glasscase": ["A glass display cabinet, empty.", "空のガラスの飾り棚"], "crate": ["A wooden crate, empty.", "空の木箱"], "paperback": ["A paperback with a bus ticket as a bookmark.", "バスの切符がしおりの文庫本"], "hardcover": ["Three hardcovers from the same series.", "同じシリーズのハードカバー3冊"], "figure": ["A tiny robot figure. One arm moves.", "小さなロボットのフィギュア。片腕が動く"], "snowglobe": ["A snow globe of a town that is gone.", "もうない町のスノードーム"], "candle": ["Half a candle.", "使いかけのろうそく"], "jar": ["A jar full of loose buttons.", "ばらばらのボタンが詰まったビン"], "cassette": ["A cassette tape. Play it in your room.", "カセットテープ。部屋で流せる"], "trophy": ["A small trophy. The name plate is blank.", "小さなトロフィー。名札は空白"], "shell": ["A seashell. Nobody here has seen the sea.", "貝殻。ここにいる誰も海を見たことがない"], "minicactus": ["A tiny fake cactus with a price tag.", "値札つきの、ちいさなフェイクサボテン"], "pendant": ["A pendant lamp for the ceiling.", "天井から吊るすランプ"], "lantern": ["A paper lantern.", "紙のちょうちん"], "mobile": ["A hanging mobile. Turns in any draught.", "吊るすモビール。少しの風で回る"], "hplant": ["A fake hanging plant. Plastic vines.", "吊り鉢のフェイクグリーン。プラスチックのつる"], "discoball": ["A mirror ball. Throws small lights.", "ミラーボール。小さな光を散らす"], "birdcage": ["An empty birdcage.", "空の鳥かご"], "chandelier": ["A chandelier from the lighting aisle.", "照明売り場のシャンデリア"], "neon_open": ["An OPEN sign. The store is not.", "OPENの看板。店は開いていない"], "neon_heart": ["A heart in neon tube.", "ネオン管のハート"], "neon_bolt": ["A lightning bolt in neon tube.", "ネオン管のイナズマ"], "stringlights": ["A string of small bulbs.", "小さな電球のガーランド"], "gridcab": ["A cabinet with a grid front.", "格子の扉のキャビネット"], "totem": ["A stacked totem shelf.", "積み上げたトーテムの棚"], "tubechair": ["A lounge chair on a bent tube frame.", "曲げたパイプのラウンジチェア"], "zigtable": ["A zigzag side table.", "ジグザグのサイドテーブル"], "flatshelf": ["A flat-pack shelf, built once.", "一度組み立てられた組み立て棚"], "wavelamp": ["A lamp with a wavy stem.", "くねくねした支柱のランプ"], "cubechair": ["A boxy armchair.", "箱型のアームチェア"], "arclamp": ["A floor lamp on a long arc.", "長いアーチのフロアランプ"], "cubestools": ["Three cube stools.", "3つのキューブのスツール"], "plydesk": ["A flat-pack desk.", "組み立て式のデスク"], "plychairs": ["Plywood chairs, stacked.", "重ねた合板の椅子"], "terrazzo": ["A terrazzo side table.", "テラゾーのサイドテーブル"], "divider": ["A screen of colour panels.", "色面のついたて"], "squiggle": ["A bookcase that bends.", "くねくね曲がった本棚"], "tubesofa": ["A sofa on a tube frame.", "パイプフレームのソファ"], "gridcabinet": ["A cabinet of small grid doors.", "小さな格子の扉のキャビネット"], "mushlamp": ["A mushroom-shaped table lamp.", "きのこの形のテーブルランプ"], "glasstable": ["A glass coffee table.", "ガラスのローテーブル"], "beanbag": ["A bean bag. Takes your shape.", "ビーズクッション。体の形になる"], "trolley": ["A three-tier trolley.", "3段のワゴン"], "slabbench": ["A bench made of one thick slab.", "厚い一枚板のベンチ"], "stepshelf": ["A shelf built like a stair.", "階段の形の棚"]};
+const ITEM_NOTE = {"can": ["An empty drink can. The label has faded.", "飲み物の空き缶。ラベルは色あせている"], "bottle": ["A glass bottle. No cap, no smell.", "ガラスのビン。ふたはなく、匂いもしない"], "cardboard": ["A flattened box from the stock room.", "倉庫の奥にあった、つぶれたダンボール"], "tire": ["A worn car tyre. Nobody drives now.", "すり減った車のタイヤ。今は誰も車に乗らない"], "tv": ["The screen is cracked. It will not turn on.", "画面が割れている。電源は入らない"], "bucket": ["A plastic bucket. Still holds water.", "プラスチックのバケツ。水はまだ漏れない"], "cone": ["A traffic cone from the car park.", "駐車場にあったカラーコーン"], "duck": ["A rubber duck. It squeaks once.", "ゴムのアヒル。一度だけ鳴った"], "sock": ["One sock. The other is not here.", "片方の靴下。もう片方は見つからない"], "globe": ["The borders on it are out of date.", "描かれている国境は、もう古い"], "head": ["A shop mannequin head. No wig.", "店のマネキンの頭。かつらはない"], "boot": ["A single work boot, size 27.", "片方だけの作業用ブーツ。27センチ"], "fan": ["An electric fan. Moves the air, makes none.", "扇風機。空気は動かすが、作りはしない"], "cap": ["A cap with the store name worn off.", "店の名前がすり切れたキャップ"], "mug": ["A mug with a chip on the rim.", "ふちの欠けたマグカップ"], "radio": ["A radio with no batteries.", "電池の入っていないラジオ"], "sofa": ["A two-seat sofa from the display floor.", "売り場に展示されていた2人掛けのソファ"], "chair": ["A plain dining chair.", "ふつうのダイニングチェア"], "table": ["A low table. Fits beside a bed.", "低いテーブル。ベッドの横に置ける"], "lamp": ["A floor lamp. Warm bulb, still good.", "フロアランプ。暖かい色の電球はまだ点く"], "shelf": ["A bookshelf with one loose board.", "板が一枚ゆるい本棚"], "stool": ["A round stool. Wobbles a little.", "丸イス。少しぐらつく"], "drawer": ["A chest of drawers. The bottom one sticks.", "引き出し。いちばん下が引っかかる"], "plant": ["Plastic leaves, a price tag still on the pot. It makes no oxygen.", "プラスチックの葉。鉢には値札のまま。酸素は作らない"], "cactus": ["A plastic cactus. Never needs water.", "プラスチックのサボテン。水はいらない"], "leafy": ["Silk leaves on wire stems. Dusty.", "針金の茎に布の葉。ほこりをかぶっている"], "books": ["A stack of books. Some pages are stuck together.", "本の山。ページがくっついたものもある"], "comics": ["Old comics. The last volume is missing.", "古いマンガ。最終巻だけない"], "armor": ["A suit of armour from a hobby shelf.", "趣味の売り場にあった甲冑"], "paint1": ["An abstract painting. No signature.", "抽象画。サインはない"], "paint2": ["A sunset. The sky outside has not looked like this for years.", "夕日の絵。外の空はもう何年もこんな色をしていない"], "portrait": ["A portrait of someone nobody remembers.", "誰も覚えていない人の肖像画"], "mountain": ["A painting of a green mountain.", "緑の山の絵"], "stilllife": ["A vase of flowers, in oil paint.", "花瓶の花の油絵"], "clock": ["Stopped at 4:12.", "4時12分で止まっている"], "poster": ["A poster of the planets.", "惑星のポスター"], "shirt": ["A pressed shirt on a hanger.", "アイロンのかかったシャツ"], "jacket": ["A light jacket. One button left.", "薄手のジャケット。ボタンはひとつだけ"], "helmet": ["Work helmet. +25% oxygen per CHARGE.", "作業用ヘルメット。チャージの酸素 +25%"], "sneakers": ["Running shoes. You walk faster in the warehouse.", "運動靴。倉庫を速く歩ける"], "dict": ["A translation book. +3 s on each CHARGE.", "翻訳の本。チャージの時間 +3秒"], "manual": ["A recipe for a new way to make oxygen.", "新しい酸素の作り方が書かれたレシピ"], "fx_wall": ["A roll of plain wallpaper.", "無地の壁紙のロール"], "fx_floor": ["A box of parquet blocks.", "寄木の床材の箱"], "fx_ceil": ["A stack of ceiling tiles.", "天井パネルの束"], "fx_rug": ["A rolled-up rug.", "巻いたラグ"], "fx_pc": ["An old computer. It still boots.", "古いパソコン。まだ起動する"], "fx_fan": ["A ventilation fan for the wall.", "壁につける換気扇"], "fx_curtain": ["Curtains for the window. Nobody closes them: the light is too rare.", "窓のカーテン。光が貴重なので、誰も閉めない"], "fx_bedding": ["A clean set of bedding, still sealed.", "未開封の布団一式"], "fx_tv": ["An old television that still shows the news.", "まだニュースが映る古いテレビ"], "fx_radio": ["A radio that still picks up a station.", "まだ局が入るラジオ"], "fx_wall2": ["Sage green wallpaper.", "セージ色の壁紙"], "fx_wall3": ["A can of pale blue paint.", "薄い青のペンキ"], "fx_wall4": ["Oak panels for one wall.", "壁一面ぶんのオークの板"], "fx_wall5": ["Pale pink wallpaper.", "淡いピンクの壁紙"], "fx_wall6": ["A can of pale grey paint.", "薄いグレーのペンキ"], "fx_wall7": ["A can of mint paint.", "ミント色のペンキ"], "fx_wall8": ["White brick slips for a wall.", "壁に貼る白いレンガタイル"], "fx_rug2": ["A round rug.", "丸いラグ"], "fx_rug3": ["A zigzag rug.", "ジグザグ模様のラグ"], "fx_floor2": ["Grey floor tiles.", "グレーの床タイル"], "fx_floor3": ["A roll of oat carpet.", "ベージュの絨毯のロール"], "fx_floor4": ["Tatami mats, still smelling of straw.", "まだい草の匂いがする畳"], "giantplant": ["A real plant. Its leaves move by themselves.", "本物の植物。葉がひとりでに動く"], "sprout": ["It came up from the one fruit of the tree in the garden hall.", "植物の部屋の木から持ち帰った、一個の実から出た本物の芽"], "ticket": ["Use it in your room to rearrange everything.", "部屋で使うと、家具をすべて入れ替えられる"], "crt": ["A little TV. It works.", "小さなテレビ。映る"], "aquarium": ["A fish tank. No fish.", "水槽。魚はいない"], "lavalamp": ["A lava lamp. The wax still rises.", "ラバランプ。ろうはまだ上がっていく"], "metronome": ["A metronome. Keeps time for no one.", "メトロノーム。誰のためでもなく拍を刻む"], "clock2": ["A wall clock. Still ticking.", "壁掛け時計。まだ動いている"], "bigcase": ["A tall bookcase, empty.", "空の大きな本棚"], "cubeshelf": ["A cube shelf, empty.", "空のキューブ棚"], "glasscase": ["A glass display cabinet, empty.", "空のガラスの飾り棚"], "crate": ["A wooden crate, empty.", "空の木箱"], "paperback": ["A paperback with a bus ticket as a bookmark.", "バスの切符がしおりの文庫本"], "hardcover": ["Three hardcovers from the same series.", "同じシリーズのハードカバー3冊"], "figure": ["A tiny robot figure. One arm moves.", "小さなロボットのフィギュア。片腕が動く"], "snowglobe": ["A snow globe of a town that is gone.", "もうない町のスノードーム"], "candle": ["Half a candle.", "使いかけのろうそく"], "jar": ["A jar full of loose buttons.", "ばらばらのボタンが詰まったビン"], "cassette": ["A cassette tape. Play it in your room.", "カセットテープ。部屋で流せる"], "trophy": ["A small trophy. The name plate is blank.", "小さなトロフィー。名札は空白"], "shell": ["A seashell. Nobody here has seen the sea.", "貝殻。ここにいる誰も海を見たことがない"], "minicactus": ["A tiny fake cactus with a price tag.", "値札つきの、ちいさなフェイクサボテン"], "pendant": ["A pendant lamp for the ceiling.", "天井から吊るすランプ"], "lantern": ["A paper lantern.", "紙のちょうちん"], "mobile": ["A hanging mobile. Turns in any draught.", "吊るすモビール。少しの風で回る"], "hplant": ["A fake hanging plant. Plastic vines.", "吊り鉢のフェイクグリーン。プラスチックのつる"], "discoball": ["A mirror ball. Throws small lights.", "ミラーボール。小さな光を散らす"], "birdcage": ["An empty birdcage.", "空の鳥かご"], "chandelier": ["A chandelier from the lighting aisle.", "照明売り場のシャンデリア"], "neon_open": ["An OPEN sign. The store is not.", "OPENの看板。店は開いていない"], "neon_heart": ["A heart in neon tube.", "ネオン管のハート"], "neon_bolt": ["A lightning bolt in neon tube.", "ネオン管のイナズマ"], "stringlights": ["A string of small bulbs.", "小さな電球のガーランド"], "gridcab": ["A cabinet with a grid front.", "格子の扉のキャビネット"], "totem": ["A stacked totem shelf.", "積み上げたトーテムの棚"], "tubechair": ["A lounge chair on a bent tube frame.", "曲げたパイプのラウンジチェア"], "zigtable": ["A zigzag side table.", "ジグザグのサイドテーブル"], "flatshelf": ["A flat-pack shelf, built once.", "一度組み立てられた組み立て棚"], "wavelamp": ["A lamp with a wavy stem.", "くねくねした支柱のランプ"], "cubechair": ["A boxy armchair.", "箱型のアームチェア"], "arclamp": ["A floor lamp on a long arc.", "長いアーチのフロアランプ"], "cubestools": ["Three cube stools.", "3つのキューブのスツール"], "plydesk": ["A flat-pack desk.", "組み立て式のデスク"], "plychairs": ["Plywood chairs, stacked.", "重ねた合板の椅子"], "terrazzo": ["A terrazzo side table.", "テラゾーのサイドテーブル"], "divider": ["A screen of colour panels.", "色面のついたて"], "squiggle": ["A bookcase that bends.", "くねくね曲がった本棚"], "tubesofa": ["A sofa on a tube frame.", "パイプフレームのソファ"], "gridcabinet": ["A cabinet of small grid doors.", "小さな格子の扉のキャビネット"], "mushlamp": ["A mushroom-shaped table lamp.", "きのこの形のテーブルランプ"], "glasstable": ["A glass coffee table.", "ガラスのローテーブル"], "beanbag": ["A bean bag. Takes your shape.", "ビーズクッション。体の形になる"], "trolley": ["A three-tier trolley.", "3段のワゴン"], "slabbench": ["A bench made of one thick slab.", "厚い一枚板のベンチ"], "stepshelf": ["A shelf built like a stair.", "階段の形の棚"]};
 const ITEMS = [
   // junk
   {id:'can', en:'Empty can', ja:'空き缶', cat:'junk', h:.32, b:()=>Z(P(0,0,.12,.12,0,.3,7,'g'),P(0,0,.1,.1,.3,.32,7,'w'))},
@@ -1127,6 +1138,42 @@ ITEMS.push({id:'giantplant', en:'The giant houseplant', ja:'巨大な観葉植�
   for (let i=0;i<14;i++){ const a = i/14*Math.PI*2 + (i%2)*.3, r = .35 + (i%3)*.22, y = 1.1 + (i%4)*.32, x = Math.cos(a)*r, z = Math.sin(a)*r;
     f.push(...tf(B(-.09,-.36,-.02,.09,.36,.02,'v'), p => { const c = Math.cos(a), sn = Math.sin(a), tilt = .7; const yy = p[1]*Math.cos(tilt), out = p[1]*Math.sin(tilt) + .25; return [x + c*out + -sn*p[0], y + yy, z + sn*out + c*p[0]]; })); }
   f.push(...Ba(0,2.05,0,.42,'v',8,5)); return f; }});
+/* the ending (user 12-24): the one fruit from the tree, planted in a pot in the middle of the tidied room; only the sprout coming out of the soil moves */
+function potRaw(){
+  const f = Z(P(0, 0, .25, .27, 0, .03, 16, 'tc2'),                                   // the saucer
+    cupT(.2, .3, .03, .03, .44, .36, 16, 'tc', 'tc2', 'sl'),                          // the pot, open at the top, soil inside
+    bandP(.305, .315, .37, .45, 16, 'tc2'));                                          // the thick rim
+  const R = (i) => ((i*9301 + 49297) % 233280)/233280;
+  for (let i=0;i<9;i++){ const a = R(i)*6.28, r = .05 + R(i + 20)*.17, x = Math.cos(a)*r, z = Math.sin(a)*r, w = .012 + R(i + 40)*.014;
+    f.push(...B(x - w, .36, z - w, x + w, .36 + w*.9, z + w, i % 3 ? 'sl2' : 'sl')); }   // crumbs on the soil
+  return f;
+}
+function sproutRaw(g, t){
+  // g 0..1: the soil lifts, a hooked stem pushes up, straightens, and the two seed leaves open
+  const f = [], y0 = .36, ease = u => u <= 0 ? 0 : u >= 1 ? 1 : u*u*(3 - 2*u), cl = (u) => Math.max(0, Math.min(1, u));
+  const lift = ease(cl(g/.16)) - ease(cl((g - .2)/.2))*.6;                          // the soil bulges, then settles round the stem
+  for (let i=0;i<5;i++){ const a = i/5*6.28 + .4, r = .035 + (i % 2)*.012, x = Math.cos(a)*r, z = Math.sin(a)*r, w = .014 + (i % 3)*.004, h = lift*(.02 + (i % 2)*.012);
+    f.push(...B(x - w, y0 - .01 + h, z - w, x + w, y0 + w + h, z + w, i % 2 ? 'sl' : 'sl2')); }
+  if (g > .5) { f.push(...tf(Ba(0, 0, 0, .034, 'y', 7, 4, .55), p => [p[0] + .085, p[1] + y0 + .012, p[2] + .03])); f.push(...tf(Ba(0, 0, 0, .03, 'y', 7, 4, .5), p => [p[0] - .07, p[1] + y0 + .01, p[2] + .055])); }
+  const up = ease(cl((g - .14)/.42));                                                // how far the stem has come out
+  if (up <= 0) return f;
+  const straight = ease(cl((g - .52)/.22)), open = ease(cl((g - .66)/.24)), settle = g >= 1 ? Math.sin(t*1.4)*.04 : Math.sin(cl((g - .86)/.14)*Math.PI)*.12;
+  const L = .42*up, N = 7, hook = (1 - straight)*2.6*cl(up*1.6);                     // a seedling comes up bent over, then lifts its head
+  const pts = [[0, y0 - .02, 0]]; let a = 0, x = 0, y = y0 - .02;
+  for (let i=1;i<=N;i++){ const u = i/N; a = hook*Math.pow(u, 3) + settle*u; x += Math.sin(a)*L/N; y += Math.cos(a)*L/N; pts.push([x, y, 0]); }
+  const w = .017;
+  for (let i=0;i<N;i++){ const p0 = pts[i], p1 = pts[i + 1], l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), ang = Math.atan2(p1[0] - p0[0], p1[1] - p0[1]), ww = w*(1 - i*.05);
+    const c = Math.cos(ang), sn = Math.sin(ang);
+    f.push(...tf(B(-ww, -.004, -ww, ww, l + .004, ww, i % 2 ? 'lv2' : 'lv3'), q => [p0[0] + q[0]*c + q[1]*sn, p0[1] - q[0]*sn + q[1]*c, p0[2] + q[2]])); }
+  // the two seed leaves at the tip: shut together while it pushes up, opening flat at the end
+  const tip = pts[N], ta = a, sz = .3 + .7*ease(cl((g - .3)/.5));
+  for (const sd of [-1, 1]){
+    const ph = ta + sd*(.12 + open*1.32), d = [Math.sin(ph), Math.cos(ph)], n = [Math.cos(ph), -Math.sin(ph)];
+    const leaf = tf(Ba(0, 0, 0, 1, 'lv3', 8, 4, .18), p => [p[0]*.085*sz + .082*sz, p[1]*.085*sz, p[2]*.055*sz]);
+    f.push(...tf(leaf, p => [tip[0] + d[0]*p[0] + n[0]*p[1], tip[1] + d[1]*p[0] + n[1]*p[1], tip[2] + p[2]])); }
+  return f;
+}
+ITEMS.push({id:'sprout', en:'The sprout', ja:'芽', cat:'goal', h:.62, fx:['From the one fruit','あの一個の実から'], b:() => potRaw(), live:t => sproutRaw(END && END.on ? END.g : 1, t)});
 /* ---------- finds by real artists and designers: things around their work (a ticket, a catalogue, a lamp in that manner), never the work itself ---------- */
 ITEMS.push(
   // Nam June Paik
@@ -2089,7 +2136,7 @@ const KEY = 'co2_proto_v1';
 const fresh = () => ({ o2:0, items:[], jobs:{scrub:1}, gear:{}, fix:{}, deco:{}, deep:0, shifts:0, runs:0, cleared:false, made:0, pal:'multi' });
 let S = fresh();
 let MG = false;   // the minigame check mode: nothing is saved
-function save(){ if (MG) return; try{ S.dex = S.dex || {}; for (const it of S.items) S.dex[it.id] = 1; for (const k in (S.fix || {})) S.dex[k] = 1; for (const k in (S.gear || {})) S.dex[k] = 1; localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function save(){ if (MG || (END && END.check)) return; try{ S.dex = S.dex || {}; for (const it of S.items) S.dex[it.id] = 1; for (const k in (S.fix || {})) S.dex[k] = 1; for (const k in (S.gear || {})) S.dex[k] = 1; localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function load(d){
   let src = d && d.items ? d : null;
   if (!src){ try{ const raw = localStorage.getItem(KEY); if (raw) src = JSON.parse(raw); }catch(e){} }
@@ -2097,6 +2144,7 @@ function load(d){
   for (const it of S.items || []) delete it.off;
   if (S.food == null) S.food = SUP.start; if (S.water == null) S.water = SUP.start;
   if (S.jobs) delete S.jobs.crank; if (S.offer) S.offer = S.offer.filter(id => id !== 'crank'); if (S.lv) delete S.lv.crank;   // the hand crank is gone, also from old saves
+  if (S.jobs) delete S.jobs.sokoban; if (S.offer) S.offer = S.offer.filter(id => id !== 'sokoban'); if (S.lv) delete S.lv.sokoban;   // the rock path is gone too (user 12-24)
   if (!S.vol85){ if (S.bgmVol != null && S.bgmVol > 50) S.bgmVol = 50; S.vol85 = 1; }   // once: a saved music volume above the start comes back to it (the scale itself is now 0.3 of before)
   { const seen = new Set(); S.items = (S.items || []).filter(it => seen.has(it.id) ? false : (seen.add(it.id), true)); }   // one of each thing in the room   // there is no list to switch things off any more: all of it is in the room
 }
@@ -2120,7 +2168,7 @@ const GREY = [];
 const MAT_IX = { w:1, g:2, o:3, k:4, e:5, d:6, f:7, p:8, c:9, v:10, b:11, y:12 };
 /* red = brightness, green = which material (so the multi-colour mode knows what colour to dot with) */
 /* every material has a natural colour; a face is that colour times its light */
-const MATRGB = { w:[226,222,212], g:[138,142,148], o:[232,104,44], k:[52,52,58], e:[255,244,214], d:[226,218,204], f:[146,98,62], p:[240,236,226], c:[176,52,46], v:[88,150,70], b:[70,118,180], y:[228,178,56], ce:[214,210,200], pv:[62,196,104], cn:[120,118,114], cw:[150,148,142], cwb:[150,148,142], bl:[122,122,122], wsg:[214,224,210], wtl:[208,222,232], wwd:[222,208,186], wdm:[238,218,214], fck:[214,214,210], yl:[250,212,20], tq:[46,190,184], rd:[226,52,48], pk:[242,124,162], fcp:[214,204,186], ftt:[206,206,176], fw:[222,210,190], wpl:[238,236,230], fpq:[204,176,140], wnv:[204,208,218], wgr:[220,230,222], wbr:[236,230,218], nr:[255,72,60], nc:[90,236,230], ny:[255,214,90], np:[255,120,190], lv1:[40,104,56], lv2:[92,168,72], lv3:[156,214,96], bk:[124,86,58], bk2:[88,60,42], fl0:[236,229,214] };
+const MATRGB = { w:[226,222,212], g:[138,142,148], o:[232,104,44], k:[52,52,58], e:[255,244,214], d:[226,218,204], f:[146,98,62], p:[240,236,226], c:[176,52,46], v:[88,150,70], b:[70,118,180], y:[228,178,56], ce:[214,210,200], pv:[62,196,104], cn:[120,118,114], cw:[150,148,142], cwb:[150,148,142], bl:[122,122,122], wsg:[214,224,210], wtl:[208,222,232], wwd:[222,208,186], wdm:[238,218,214], fck:[214,214,210], yl:[250,212,20], tq:[46,190,184], rd:[226,52,48], pk:[242,124,162], fcp:[214,204,186], ftt:[206,206,176], fw:[222,210,190], wpl:[238,236,230], fpq:[204,176,140], wnv:[204,208,218], wgr:[220,230,222], wbr:[236,230,218], nr:[255,72,60], nc:[90,236,230], ny:[255,214,90], np:[255,120,190], lv1:[40,104,56], lv2:[92,168,72], lv3:[156,214,96], bk:[124,86,58], bk2:[88,60,42], fl0:[236,229,214], tc:[216,130,86], tc2:[188,104,68], sl:[78,56,40], sl2:[58,42,30] };
 const COLC = new Map();
 const shadeRGB = (rgb, l) => { const f = Math.max(0, Math.min(1.3, l)); return [Math.min(255, Math.round(rgb[0]*f)), Math.min(255, Math.round(rgb[1]*f)), Math.min(255, Math.round(rgb[2]*f))]; };
 const col = (l, c) => { const q = Math.round(clamp(l, 0, 1.3)*120), key = c + q; let v = COLC.get(key); if (!v){ const r = shadeRGB(MATRGB[c] || [200,200,200], q/120); v = 'rgb(' + r[0] + ',' + r[1] + ',' + r[2] + ')'; COLC.set(key, v); } return v; };
@@ -2132,7 +2180,7 @@ const hex32 = h => (0xFF000000 | (parseInt(h.slice(5,7),16) << 16) | (parseInt(h
 const PAL_MULTI = ['#ff3d00','#ece6da','#8d9196','#f0692c','#34343a','#fff6dc','#cdbfa6','#9a6640','#f6f3ec','#b23a33','#5f9c4c','#4b7dbb','#e6b43c'].map(hex32);
 const PAL_TWO = PAL_MULTI.map(() => OR32);
 /* material: [albedo, emissive] */
-const MAT = { w:[1,0], g:[1,0], o:[1,.05], k:[1,0], e:[0,1], d:[1,0], f:[1,0], p:[1,.05], c:[1,0], v:[1,0], b:[1,0], y:[1,0], ce:[1,.22], pv:[1,.06], cn:[1,0], cw:[1,0], cwb:[1,0], bl:[1,0], wsg:[1,0], wtl:[1,0], wwd:[1,0], wdm:[1,0], yl:[1,0], tq:[1,0], rd:[1,0], pk:[1,.04], fck:[1,0], fcp:[1,0], ftt:[1,0], fw:[1,0], wpl:[1,0], fpq:[1,0], wnv:[1,0], wgr:[1,0], wbr:[1,0], nr:[0,1.05], nc:[0,1.05], ny:[0,1.05], np:[0,1.05], lv1:[1,0], lv2:[1,0], lv3:[1,.05], bk:[1,0], bk2:[1,0], fl0:[1,0] };
+const MAT = { w:[1,0], g:[1,0], o:[1,.05], k:[1,0], e:[0,1], d:[1,0], f:[1,0], p:[1,.05], c:[1,0], v:[1,0], b:[1,0], y:[1,0], ce:[1,.22], pv:[1,.06], cn:[1,0], cw:[1,0], cwb:[1,0], bl:[1,0], wsg:[1,0], wtl:[1,0], wwd:[1,0], wdm:[1,0], yl:[1,0], tq:[1,0], rd:[1,0], pk:[1,.04], fck:[1,0], fcp:[1,0], ftt:[1,0], fw:[1,0], wpl:[1,0], fpq:[1,0], wnv:[1,0], wgr:[1,0], wbr:[1,0], nr:[0,1.05], nc:[0,1.05], ny:[0,1.05], np:[0,1.05], lv1:[1,0], lv2:[1,0], lv3:[1,.05], bk:[1,0], bk2:[1,0], fl0:[1,0], tc:[1,0], tc2:[1,0], sl:[1,0], sl2:[1,0] };
 Object.assign(MATRGB, { mgi:[22,21,25], mgc:[84,56,38], mgb:[44,74,118], mgw:[96,150,170] }); Object.assign(MAT, { mgi:[1,0], mgc:[1,.08], mgb:[1,0], mgw:[1,.12] });
 Object.assign(MATRGB, { crb:[172,138,98], crd:[140,108,74], crt:[222,204,160], crl:[236,232,220], crk:[70,56,44] }); Object.assign(MAT, { crb:[1.3,.05], crd:[1.25,.05], crt:[1.2,.06], crl:[1.1,.08], crk:[1,0] });
 // the narrow chamfers on edges: the same colour, catching a little more light
@@ -2789,7 +2837,7 @@ const roomIdx = () => S.items.map((it, i) => i).filter(i => !S.items[i].box && B
 function capRoom(){
   const live = roomIdx(); if (live.length <= ROOM_CAP){ BOX_N = boxedIdx().length; return; }
   // when the room is full, odds and ends go into the boxes first, the artists' pieces last; among equals, the newest
-  const keep = i => { const d = BYID[S.items[i].id]; return d.ax ? 3 : d.cat === 'junk' ? 0 : d.cat === 'book' || d.cat === 'clothes' ? 1 : 2; };
+  const keep = i => { const d = BYID[S.items[i].id]; return d.id === 'sprout' ? 9 : d.ax ? 3 : d.cat === 'junk' ? 0 : d.cat === 'book' || d.cat === 'clothes' ? 1 : 2; };
   const out = live.slice().sort((a, b) => keep(a) - keep(b) || b - a).slice(0, live.length - ROOM_CAP);
   for (const i of out) S.items[i].box = 1;
   BOX_N = boxedIdx().length;
@@ -2850,12 +2898,13 @@ function planRoom(){
   return order;
 }
 function rebuildRoom(){
+  if (S.items.some(it => it.id === 'sprout' && !it.box)) RESERVED.add(24); else RESERVED.delete(24);   // the plant keeps the middle of the room
   const order = planRoom();
   cellH = CELLS.map(()=>0); wallUsed = new Set(); wallExtra = 0; shelfSlots = new Map([['w', wallShelfSlots()]]); ceilUsed = new Set(); ceilExtra = 0;
   roomObjs = [];
   order.forEach(idx => { const it = S.items[idx];
     const def = BYID[it.id]; if (!def || !it.pl) return;   // everything brought home goes into the room, piled up if need be
-    const bad = (it.pl.k === 'f' && RESERVED.has(it.pl.c)) || (it.pl.k === 'w' && it.pl.s >= WALL_SLOTS.length) 
+    const bad = (it.pl.k === 'f' && RESERVED.has(it.pl.c) && it.id !== 'sprout') || (it.pl.k === 'w' && it.pl.s >= WALL_SLOTS.length) 
       || (it.pl.k === 's' && !((shelfSlots.get(it.pl.o) || [])[it.pl.j] && !shelfSlots.get(it.pl.o)[it.pl.j].used));
     if (bad){ it.pl = placementFor(def); if (it.pl.k === 'f') it.pl.y = cellH[it.pl.c]; }
     commitPlacement(def, it.pl, idx);
@@ -3035,7 +3084,7 @@ function applyCam(){
   if (k > 0){
     const q = camRoom(tc), px = RC.cx0 + q[0]/q[2]*RC.K, py = RC.cy0 - q[1]/q[2]*RC.K;
     const mx = (RC.vx0 + RC.vx1)/2, my = roomZ && roomZ.tipH ? (RC.vy0 + RC.vy1 - roomZ.tipH - 10)/2 : (RC.vy0 + RC.vy1)/2 - 6;   // with the note up, the thing sits in the clear part above it
-    const cf = roomZ && roomZ.peak > 0 ? clamp(k/roomZ.peak, 0, 1) : k;   // a close-up on a thing ends with it in the middle
+    const cf = END && END.on ? 1 : roomZ && roomZ.peak > 0 ? clamp(k/roomZ.peak, 0, 1) : k;   // a close-up on a thing ends with it in the middle
     RC.cx = RC.cx0 + (mx - px)*cf; RC.cy = RC.cy0 + (my - py)*cf;
   }
 }
@@ -3089,7 +3138,7 @@ function renderRoom(time){
   sunTick(time);
   applyCam();
   const rKey = [RC.K, RC.cx, RC.cy, RC.tgt && RC.tgt.join(), roomObjs.length, BW, BH, S.theme].join('|');
-  const rAnim = roomDirty || roomZ || camZoom > 0 || roomDark > 0 || tvPow > 0 || viewBlack > 0 || flyerAnim || (wev && wev.t > 0) || roomObjs.some(o => o.delay > 0 || o.dy > 0 || o.vy !== 0);
+  const rAnim = roomDirty || (END && END.on) || roomZ || camZoom > 0 || roomDark > 0 || tvPow > 0 || viewBlack > 0 || flyerAnim || (wev && wev.t > 0) || roomObjs.some(o => o.delay > 0 || o.dy > 0 || o.vy !== 0);
   if (RCACHE && !rAnim && rKey === rcKey && time - rcT < roomStep() && time >= rcT && RCACHE.width === buf.width && RCACHE.height === buf.height){
     bx.setTransform(1,0,0,1,0,0); bx.globalCompositeOperation = 'source-over'; bx.globalAlpha = 1; bx.drawImage(RCACHE, 0, 0); ROOM_STATS.reused++;
   } else { ROOM_STATS.full++; const rc0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0;
@@ -3112,7 +3161,7 @@ function renderRoom(time){
   for (const o of roomObjs) if (o.shadow && o.delay <= 0 && !o.dy) addFaces(o.shadow, 0, null);
   for (const o of roomObjs){
     if (o.delay > 0) continue;
-    if (o.def.cat === 'goal' && !o.dy){
+    if (o.def.cat === 'goal' && !o.dy && o.def.id !== 'sprout'){
       // only the one real plant sways a little, more at the top (the fakes stand stiff)
       const base = o.faces[0] ? Math.min(...o.faces.map(f => Math.min(...f.p.map(p => p[1])))) : 0;
       const sw = Math.sin(time*1.3 + o.idx*1.7)*.035;
@@ -4985,7 +5034,7 @@ const fvWX = (sx, dist) => (sx - FV.W/2)/FV.F*dist;
 const fvWY = (sy, dist) => -(sy - FV.H/2)/FV.F*dist;
 JOBS.push({
   id:'crust', en:'Bounce breaker', ja:'跳ね返し割り',
-  desc:['Tap to shoot. The green line shows how the ball bounces: use the walls to break the black carbon.','タップで玉を打つ。緑の線は跳ね返る道すじ。壁で反射させて、黒い炭を割る'],
+  desc:['Shoot along the green line, then move the bar with ◀ ▶ to hit the ball back. Break all the black carbon.','緑の線を見て玉を打ち、そのあと◀ ▶でバーを動かして打ち返す。黒い炭を全部割る'],
   time:12,
   start(api){
     // like picking up a split in bowling: few targets, far apart, reached by banking off the walls
@@ -5002,7 +5051,7 @@ JOBS.push({
       { c:[[0,2.8],[-2.05,1.7],[2.05,.4]], s:[[0,2.0,.7,.14],[-1.3,1.7,.14,.5],[1.3,.4,.14,.45],[-.6,.2,.5,.12]] },
       { c:[[-1.05,2.8],[1.05,2.8],[-2.1,.3],[2.1,.3]], s:[[0,2.05,1.5,.14],[-1.55,.3,.14,.45],[1.55,.3,.14,.45]] },
       { c:[[-2.05,2.8],[.9,2.8],[2.05,1.2]], s:[[-1.1,2.1,1.0,.14],[1.35,2.2,.14,.5],[1.0,1.2,.6,.12]] } ];
-    let crusts = [], steel = [], li = -1, bx = 0, by = PY + .25, vx = 0, vy = 0, held = true, t = 0, aim = 0, shotHit = 0, shotT = 0, clearT = 0;
+    let padX = 0, padT = 0, move = 0, dragging = false, crusts = [], steel = [], li = -1, bx = 0, by = PY + .25, vx = 0, vy = 0, held = true, t = 0, aim = 0, shotHit = 0, shotT = 0, clearT = 0;
     const bits = [];
     const fill = () => { let k; do { k = Math.floor(Math.random()*LAYOUTS.length); } while (k === li && LAYOUTS.length > 1); li = k; const L = LAYOUTS[k];
       crusts = L.c.map(([x, y]) => ({ x, y, hp:1 })); steel = L.s.map(([x, y, hw, hh]) => ({ x, y, hw, hh, f:Br(-hw,-hh,-.2,hw,hh,.2,'g',.03) })); };
@@ -5024,22 +5073,33 @@ JOBS.push({
     };
     const SPD = 6.2;
     const shoot = () => { if (!held) return; held = false; vx = Math.sin(aim)*SPD; vy = Math.cos(aim)*SPD; shotHit = 0; shotT = 0; beep(520, .05, 'triangle', .03); };
-    const onDown = e => { e.preventDefault(); shoot(); };
-    FV.cv.addEventListener('pointerdown', onDown); api.onPress = shoot;
+    // after the shot the bar at the bottom moves (user 12-24): ◀ ▶ held, or drag on the field, to hit the ball back up
+    const padMax = XW - .55, toX = e => { const [x] = fvXY(e); return Math.max(-padMax, Math.min(padMax, fvWX ? fvWX(x, DIST) : (x/FV.W*2 - 1)*XW)); };
+    const onDown = e => { e.preventDefault(); if (held) shoot(); else { dragging = true; padT = toX(e); } };
+    const onMove = e => { if (dragging && !held) padT = toX(e); };
+    const onUp = () => { dragging = false; };
+    FV.cv.addEventListener('pointerdown', onDown); FV.cv.addEventListener('pointermove', onMove); FV.cv.addEventListener('pointerup', onUp); FV.cv.addEventListener('pointercancel', onUp);
+    api.onPress = shoot;
+    api.down = i => { if (i === 1) shoot(); else move = i === 0 ? -1 : 1; };
+    api.up = i => { if (i !== 1 && move === (i === 0 ? -1 : 1)) move = 0; };
     // the line the pellet will take: a few bounces ahead, crusts ignored
-    const path = () => { const p = { x:0, y:PY + .25, vx:Math.sin(aim)*SPD, vy:Math.cos(aim)*SPD }, pts = []; let n = 0;
+    const path = () => { const p = { x:padX, y:PY + .25, vx:Math.sin(aim)*SPD, vy:Math.cos(aim)*SPD }, pts = []; let n = 0;
       for (let i=0;i<260 && n < 3;i++){ p.x += p.vx/120; p.y += p.vy/120; const ovx = p.vx, ovy = p.vy, wall = (p.x < -XW + R || p.x > XW - R || p.y > YT - R); if (bounce(p) || wall) n++; if (i % 5 === 0) pts.push([p.x, p.y]); if (p.y < PY) break; }
       return pts; };
     return {
       tick(dt){
         fvSize(); t += dt; clearT = Math.max(0, clearT - dt);
-        if (held){ aim = Math.sin(t*1.5)*.95; bx = 0; by = PY + .25; }
+        if (move){ padT = Math.max(-padMax, Math.min(padMax, padX + move*1.2)); }
+        padX += (padT - padX)*Math.min(1, dt*(move ? 9 : 16));
+        if (held){ aim = Math.sin(t*1.5)*.95; bx = padX; by = PY + .25; }
         else {
           shotT += dt; const steps = 4;
           for (let s=0;s<steps;s++){
             const p = { x:bx + vx*dt/steps, y:by + vy*dt/steps, vx, vy };
             if (bounce(p)) beep(230, .02, 'square', .015);
             bx = p.x; by = p.y; vx = p.vx; vy = p.vy;
+            if (vy < 0 && by - R <= PY + .1 && by > PY - .15 && Math.abs(bx - padX) < .5 + R){   // the bar sends it back up; where it lands on the bar sets the angle
+              const a = Math.max(-1, Math.min(1, (bx - padX)/.55))*.95; vx = Math.sin(a)*SPD; vy = Math.cos(a)*SPD; by = PY + .1 + R; shotT = 0; beep(420, .04, 'square', .03); burst(bits, [bx, PY + .1, .2], 'o', 4); }
             for (const c of crusts){
               if (c.hp <= 0) continue;
               if (Math.abs(bx - c.x) < .3 + R && Math.abs(by - c.y) < .16 + R){
@@ -5051,29 +5111,24 @@ JOBS.push({
               }
             }
           }
-          if (by < PY - .2 || shotT > 4){ if (!shotHit){ const q = fvP([bx, PY + .4, 0]); api.miss(q[0], q[1], 'NO HIT / 外れ'); } held = true; if (crusts.every(k => k.hp <= 0)) fill(); }
+          if (by < PY - .6 || shotT > 6){ if (!shotHit){ const q = fvP([bx, PY + .4, 0]); api.miss(q[0], q[1], 'NO HIT / 外れ'); } held = true; if (crusts.every(k => k.hp <= 0)) fill(); }
         }
         stepBits(bits, dt);
         const objs = frame.slice();
         for (const st of steel) objs.push({ f:st.f, p:[st.x, st.y, 0] });
         for (const c of crusts) if (c.hp > 0) objs.push({ f:CRUST, p:[c.x, c.y, 0] });
-        objs.push({ f:LAUNCH, p:[0, PY, 0], rz:aim }, { f:BALL, p:[bx, by, 0], l:.3 });
+        objs.push({ f:LAUNCH, p:[padX, PY, 0], rz:held ? aim : 0 }, { f:BALL, p:[bx, by, 0], l:.3 });
         fvDraw(objs.concat(bits));
         // green means aim: the path while you aim, and a mark on every crust still standing
         const g = FV.ctx; g.fillStyle = '#45d65a';
         if (held){ for (const [x, y] of path()){ const q = fvP([x, y, 0]); g.fillRect(Math.round(q[0]) - 1, Math.round(q[1]) - 1, 2, 2); } }
         for (const c of crusts){ if (c.hp <= 0) continue; const q = fvP([c.x, c.y + .32, .2]); fvTag(q[0], q[1], 'TARGET', true); }
-        if (held){ const q = fvP([0, PY + .75, 0]); fvTag(q[0], q[1], 'TAP', true); }
+        if (held){ const q = fvP([padX, PY + .75, 0]); fvTag(q[0], q[1], 'TAP', true); } else if (shotT < 1.2){ const q = fvP([padX, PY - .55, 0]); fvTag(q[0], q[1], '< MOVE >', true); }
       },
-      end(){ FV.cv.removeEventListener('pointerdown', onDown); api.onPress = null; }
+      end(){ FV.cv.removeEventListener('pointerdown', onDown); FV.cv.removeEventListener('pointermove', onMove); FV.cv.removeEventListener('pointerup', onUp); FV.cv.removeEventListener('pointercancel', onUp); api.onPress = null; }
     };
   },
-  controls(c, api){
-    c.innerHTML = '';
-    const b = document.createElement('button'); b.className = 'big-btn'; b.innerHTML = 'SHOOT<span class="ja">打つ（緑の線をよく見て）</span>';
-    b.addEventListener('pointerdown', e => { e.preventDefault(); if (api.onPress) api.onPress(); });
-    c.appendChild(b);
-  }
+  controls: padCtl(3, [L2B('◀', '左'), L2B('SHOOT', '打つ'), L2B('▶', '右')], { hold:true, hot:[1] })
 });
 JOBS.push({
   id:'vent', en:'O2 roulette', ja:'酸素ルーレット',
@@ -5515,47 +5570,77 @@ JOBS.push({
   controls: padCtl(1, [L2B('LET GO', '離す')])
 });
 
-/* 5. ELECTROLYSIS: current splits the water; O2 rises from one side, H2 from the other. Drag the jar to catch only O2. */
+/* 5. ELECTROLYSIS (user 12-24): put the two electrode rods into the lid yourself. A rod slides along the rail; press the button to drop it.
+   Dead centre in the hole gives the most current. With both in, O2 bubbles up from the + rod (green, caught) and twice as much H2 from the - rod. */
 JOBS.push({
   id:'electro', en:'Electrolysis', ja:'電気分解',
-  desc:['Drag the jar left and right. Catch the green O2 bubbles, dodge the white H2.','ビンを左右にドラッグして、緑のO2の泡だけ集める。白いH2はよける'],
+  desc:['A rod slides over the lid. Press DROP to put it in the hole: first +, then -. Dead centre makes the most O2.','フタの上を電極の棒が動く。DROPで穴に挿す（＋のあと−）。ぴったり真ん中ほど酸素がたくさん出る'],
   time:10,
   start(api){
     const f = api.field; f.innerHTML = ''; fvMount(f);
-    fvCam([0, 0, 8.4], [0, 0, 0], 52);
+    fvCam([0, .3, 8.4], [0, .1, 0], 52);
     let [hw, hh] = fvReach(8.4);
-    const tankF = () => [{ f:B(-hw + .3, -hh + .2, -1.2, hw - .3, -hh + .5, 1.2, 'k'), p:[0,0,0], L:-2 }, { f:B(-hw + .4, -hh + .5, -1.1, hw - .4, -hh + 2.2, -1, 'b'), p:[0,0,0], L:-2 }];
-    const elecs = [-1.4, 1.4], O2B = Ba(0, 0, 0, .5, 'pv', 6, 4);
-    let jar = 0, bubbles = [], t = 0, spawn = 0, bits = [], target = 0;
-    const onMove = e => { const [x] = fvXY(e); target = (x/FV.W*2 - 1)*hw; };
-    FV.cv.addEventListener('pointerdown', onMove); FV.cv.addEventListener('pointermove', onMove);
-    let held = 0; api.down = i => { held = i ? 1 : -1; }; api.up = i => { if ((i ? 1 : -1) === held) held = 0; };
+    const LV = typeof shift !== 'undefined' && shift ? lvOf(shift.job) : 1;
+    const PERF = Math.max(.07, .14 - .015*(LV - 1)), GOOD = .38 - .02*(LV - 1);
+    let t = 0, bits = [], bubbles = [], phase = 'aim', which = 0, holes = [], rods = [], drop = null, carT = 0, sp = 2.1 + .25*(LV - 1), boil = 0, lift = 0, cycles = 0;
+    const geo = () => { const w = Math.min(2.7, hw - .35), bot = -hh + .55, lid = bot + 2.75; return { w, bot, lid, water:lid - .22, rail:lid + 2.9 }; };
+    const newHoles = () => { const g = geo(), a = rnd(-g.w + .7, -.45), b = rnd(.45, g.w - .7); holes = Math.random() < .5 ? [a, b] : [b, a]; rods = [null, null]; which = 0; phase = 'aim'; carT = rnd(0, 6); };
+    newHoles();
+    const press = () => { if (phase !== 'aim' || drop) return; const g = geo(); drop = { x:Math.sin(carT)*(g.w - .2), y:g.rail - 2.0, vy:0 }; beep(520, .04, 'square', .03); };
+    api.press = press;
+    const onDown = e => { e.preventDefault(); press(); };
+    FV.cv.addEventListener('pointerdown', onDown);
+    const ROD = c => Z(B(-.09, 0, -.09, .09, 2.0, .09, 'g'), B(-.13, 1.86, -.13, .13, 2.06, .13, c), B(-.05, 2.06, -.05, .05, 2.3, .05, 'k'));
+    const O2B = Ba(0, 0, 0, .5, 'pv', 6, 4), H2B = Ba(0, 0, 0, .5, 'w', 6, 4);
     return {
       tick(dt){
         if (fvSize()) [hw, hh] = fvReach(8.4);
-        t += dt; spawn -= dt;
-        if (held){ target = Math.max(-hw + .7, Math.min(hw - .7, jar + held*1.2)); }
-        jar += (Math.max(-hw + .7, Math.min(hw - .7, target)) - jar)*Math.min(1, dt*14);
-        if (spawn <= 0){ spawn = Math.max(.16, .34 - t*.012);
-          const o2 = Math.random() < .55, side = o2 ? elecs[0] : elecs[1];
-          bubbles.push({ o2, x:side + rnd(-.35, .35), y:-hh + 2, vx:rnd(-.6, .6)*(1 + t*.05), v:rnd(1.4, 2)*(1 + t*.04) }); }
-        const jy = hh - 1.4;
-        for (const b of bubbles){ b.y += b.v*dt; b.x += b.vx*dt; if (Math.abs(b.x) > hw - .3) b.vx = -b.vx;
-          if (!b.dead && b.y > jy - .3 && b.y < jy + .3 && Math.abs(b.x - jar) < .7){ b.dead = true; const q = fvP([b.x, jy, 0]);
-            if (b.o2) api.hit(q[0], q[1]); else { api.miss(q[0], q[1], 'H2'); burst(bits, [b.x, jy, 0], 'w', 6); } } }
-        bubbles = bubbles.filter(b => !b.dead && b.y < hh + .5);
+        const g = geo(); t += dt;
+        if (phase === 'aim' && !drop) carT += dt*sp;
+        if (drop){ drop.vy -= 30*dt; drop.y += drop.vy*dt;
+          const stopIn = g.water - 1.25, onLid = g.lid + .02, dx = Math.abs(drop.x - holes[which]);
+          if (dx < GOOD && drop.y <= stopIn){
+            const perfect = dx < PERF, q = fvP([holes[which], g.lid + .5, 0]);
+            rods[which] = { x:holes[which], q:perfect ? 1 : .55 - .35*(dx - PERF)/(GOOD - PERF) };
+            api.grade(q[0], q[1] - 26, perfect ? 'PERFECT' : 'GOOD'); beep(perfect ? 1320 : 880, .07, 'triangle', .04);
+            burst(bits, [holes[which], g.lid, 0], which ? 'w' : 'pv', perfect ? 10 : 5);
+            drop = null; which++;
+            if (which > 1){ phase = 'boil'; boil = 0;
+              const n = Math.round(2 + 3*(rods[0].q + rods[1].q));   // both dead centre: 8 O2 bubbles; both near the edge: about 3
+              for (let i=0;i<n;i++) bubbles.push({ o2:true, x:rods[0].x + rnd(-.12, .12), y:stopIn + rnd(-.1, .3), d:i*.16 + rnd(0, .08), v:rnd(1.6, 2.1) });
+              for (let i=0;i<n*2;i++) bubbles.push({ o2:false, x:rods[1].x + rnd(-.12, .12), y:stopIn + rnd(-.1, .3), d:i*.08 + rnd(0, .05), v:rnd(1.8, 2.4) });
+              beep(220, .3, 'sawtooth', .02); }
+          } else if (dx >= GOOD && drop.y <= onLid){
+            const q = fvP([drop.x, g.lid + .5, 0]); api.miss(q[0], q[1], 'MISS'); burst(bits, [drop.x, g.lid, 0], 'k', 8); beep(160, .12, 'square', .04); drop = null;
+          } }
+        if (phase === 'boil'){ boil += dt;
+          for (const b of bubbles){ if (b.d > 0){ b.d -= dt; continue; } b.y += b.v*dt; b.x += Math.sin(t*6 + b.v*9)*.25*dt;
+            if (!b.done && b.y >= g.water - .1){ b.done = true; const q = fvP([b.x, g.water, 0]);
+              if (b.o2) api.hit(q[0], q[1]); else burst(bits, [b.x, g.water, 0], 'w', 2); } }
+          if (bubbles.every(b => b.done)){ bubbles = []; phase = 'lift'; lift = 0; cycles++; } }
+        if (phase === 'lift'){ lift += dt; if (lift > .45) newHoles(); }
         stepBits(bits, dt);
-        const objs = tankF().concat(elecs.map((x, i) => ({ f:B(-.12, -hh + .5, -.12, .12, -hh + 2.1, .12, i ? 'g' : 'o'), p:[x, 0, 0] })),
-          [{ f:Z(P(0,0,.6,.6,-.4,.3,12,'wtl'), P(0,0,.3,.3,.3,.55,10,'k')), p:[jar, jy, 0] }],
-          bubbles.map(b => ({ f:b.o2 ? O2B : Ba(0, 0, 0, .5, 'w', 6, 4), p:[b.x, b.y, 0], s:b.o2 ? .42 : .3 })), bits);
-        fvDraw(objs);
-        for (const b of bubbles) if (b.o2 && b.y > 0){ const q = fvP([b.x, b.y, 0]); fvTag(q[0], q[1] + 4, 'O2', true); }
-        const q1 = fvP([elecs[0], -hh + 2.4, 0]), q2 = fvP([elecs[1], -hh + 2.4, 0]); fvTag(q1[0], q1[1], '+', false); fvTag(q2[0], q2[1], '-', false);
+        // the tank: dark stand, water seen through the glass, a lid with two holes marked + and -
+        const objs = [{ f:B(-g.w - .3, g.bot - .3, -1.3, g.w + .3, g.bot, 1.3, 'k'), p:[0,0,0], L:-2 },
+          { f:B(-g.w, g.bot, -1.0, g.w, g.water, -.9, 'b'), p:[0,0,0], L:-2 },
+          { f:B(-g.w - .05, g.lid - .08, -1.05, g.w + .05, g.lid, 1.05, 'g'), p:[0,0,0], L:-1 },
+          { f:B(-g.w - .3, g.rail + .25, -.1, g.w + .3, g.rail + .38, .1, 'y'), p:[0,0,0] }];
+        holes.forEach((x, i) => { if (!rods[i]) objs.push({ f:B(-.16, 0, -.3, .16, .02, .3, i ? 'w' : 'pv'), p:[x, g.lid, 0] }); });
+        const up = phase === 'lift' ? Math.min(1, lift/.45)*2.4 : 0;
+        rods.forEach((r, i) => { if (r) objs.push({ f:ROD(i ? 'w' : 'pv'), p:[r.x, g.water - 1.25 + up, 0] }); });
+        if (phase === 'aim'){ const cx = drop ? drop.x : Math.sin(carT)*(g.w - .2), cy = drop ? drop.y : g.rail - 2.0;
+          objs.push({ f:ROD(which ? 'w' : 'pv'), p:[cx, cy, 0] });
+          if (!drop) objs.push({ f:B(-.04, 0, -.04, .04, .35, .04, 'k'), p:[cx, g.rail - .1, 0] }); }
+        objs.push(...bubbles.filter(b => b.d <= 0 && !b.done).map(b => ({ f:b.o2 ? O2B : H2B, p:[b.x, b.y, 0], s:b.o2 ? .3 : .18 })));
+        fvDraw(objs.concat(bits));
+        holes.forEach((x, i) => { const q = fvP([x, g.lid + .25, 0]); fvTag(q[0], q[1], i ? '-' : '+', !rods[i] && which === i); });
+        if (phase === 'boil'){ const top = bubbles.filter(b => b.o2 && b.d <= 0 && !b.done).sort((p, q) => q.y - p.y)[0]; if (top){ const q = fvP([top.x + .35, top.y, 0]); fvTag(q[0] + 12, q[1], 'O2', true); } }   // one tag, on the bubble nearest the top
+        if (phase === 'aim'){ const q = fvP([Math.sin(carT)*(g.w - .2), g.rail + .7, 0]); fvTag(q[0], q[1], which ? 'ROD -' : 'ROD +', false); }
       },
-      end(){ FV.cv.removeEventListener('pointerdown', onMove); FV.cv.removeEventListener('pointermove', onMove); }
+      end(){ FV.cv.removeEventListener('pointerdown', onDown); }
     };
   },
-  controls: tapHint('DRAG THE JAR', 'ビンを左右にドラッグ')
+  controls: padCtl(1, [L2B('DROP', '挿す')])
 });
 
 /* 6. OXYGEN REVERSI (詰めオセロ): place one green disc so it turns the most black CO2 green. One move per board. */
@@ -5616,81 +5701,10 @@ JOBS.push({
   controls: tapHint('TAP AN EMPTY SQUARE', '空いているマスをタップ')
 });
 
-/* 7. ROCK PATH (岩押しの道): one path to the goal; push the rocks forward into the holes to cross them (user 12-24, simpler than the old tank push). */
-JOBS.push({
-  id:'sokoban', en:'Rock path', ja:'岩押しの道',
-  desc:['Walk the one path to the green end. Push each rock forward: it drops into the hole ahead and fills it, so you can cross.','一本道を緑のゴールまで進む。岩を前に押すと先の穴に落ちて埋まり、渡れるようになる'],
-  time:14,
-  start(api){
-    const f = api.field; f.innerHTML = ''; fvMount(f);
-    const NX = 5, NY = 7, CS = .78;
-    fvCam([0, 7.6, 4.0], [0, 0, -.2], 50);
-    const pos = (x, y) => [(x - (NX - 1)/2)*CS, 0, (y - (NY - 1)/2)*CS];
-    let path, onPath, holes, rocks, me, goal, bits = [], winT = 0, stage = 0;
-    const key = (x, y) => x + ',' + y;
-    // a path from the bottom row to the top, going up with a few turns; on each straight part a rock and, a little further on, a hole
-    const gen = () => { for (let tries = 0; tries < 200; tries++){
-        let x = 1 + Math.floor(Math.random()*(NX - 2)), y = NY - 1; path = [[x, y]]; const segs = []; let ok = true;
-        while (y > 0){
-          let len = Math.min(y, 2 + Math.floor(Math.random()*2)), seg = [[x, y]];
-          for (let i=0;i<len;i++){ y--; path.push([x, y]); seg.push([x, y]); } segs.push(seg);
-          if (y === 0) break;
-          const dir = x <= 1 ? 1 : x >= NX - 2 ? -1 : (Math.random() < .5 ? -1 : 1), run = 1 + Math.floor(Math.random()*2), hs = [[x, y]];
-          for (let i=0;i<run;i++){ const nx = x + dir; if (nx < 0 || nx >= NX) break; x = nx; path.push([x, y]); hs.push([x, y]); }
-          if (hs.length >= 3) segs.push(hs);
-        }
-        onPath = new Set(path.map(([a, b]) => key(a, b))); holes = new Set(); rocks = [];
-        for (const sg of segs){ if (sg.length < 3) continue; if (Math.random() < .25 && rocks.length) continue; rocks.push(sg[1].slice()); holes.add(key(...sg[sg.length - 1 > 2 ? 2 + Math.floor(Math.random()*(sg.length - 2)) : 2])); }
-        // the first cell and the goal stay clear; a hole may not sit under a rock
-        if (!rocks.length || rocks.some(r => holes.has(key(...r)))) ok = false;
-        if (ok){ me = path[0].slice(); goal = path[path.length - 1].slice(); holes.delete(key(...goal)); return; } }
-      path = [[2,6],[2,5],[2,4],[2,3],[2,2],[2,1],[2,0]]; onPath = new Set(path.map(([a, b]) => key(a, b))); rocks = [[2,5]]; holes = new Set(['2,3']); me = [2,6]; goal = [2,0]; };
-    gen();
-    const rockAt = (x, y) => rocks.findIndex(r => r[0] === x && r[1] === y);
-    const step = (dx, dy) => {
-      if (winT > 0) return; const nx = me[0] + dx, ny = me[1] + dy;
-      if (!onPath.has(key(nx, ny)) || holes.has(key(nx, ny))) { beep(150, .04, 'square', .025); return; }
-      const ri = rockAt(nx, ny);
-      if (ri >= 0){ const bx = nx + dx, by = ny + dy;
-        if (!onPath.has(key(bx, by)) || rockAt(bx, by) >= 0){ beep(150, .05, 'square', .03); return; }
-        if (holes.has(key(bx, by))){ holes.delete(key(bx, by)); rocks.splice(ri, 1); const q = fvP(pos(bx, by)); api.hit(q[0], q[1]); burst(bits, pos(bx, by), 'g', 10); beep(220, .12, 'square', .05); setTimeout(() => beep(440, .08, 'triangle', .04), 90); }
-        else { rocks[ri] = [bx, by]; beep(330, .05, 'square', .03); } }
-      else beep(520, .025, 'triangle', .02);
-      me = [nx, ny];
-      if (me[0] === goal[0] && me[1] === goal[1]){ const q = fvP(pos(goal[0], goal[1])); winT = .6; stage++; api.grade(q[0], q[1] - 40, 'GREAT'); api.hit(q[0], q[1]); api.hit(q[0], q[1]); burst(bits, pos(goal[0], goal[1]), 'pv', 14); }
-    };
-    const onDown = e => { e.preventDefault(); const [x, y] = fvXY(e), q = fvP(pos(me[0], me[1])), dx = x - q[0], dy = y - q[1];
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 12) return;
-      if (Math.abs(dx) > Math.abs(dy)) step(Math.sign(dx), 0); else step(0, Math.sign(dy)); };
-    FV.cv.addEventListener('pointerdown', onDown);
-    api.press = i => { const d = [[-1,0],[0,-1],[0,1],[1,0]][i]; step(d[0], d[1]); };
-    const ROCK = tf(Ba(0, 0, 0, .3, 'g', 8, 5), p => [p[0], Math.max(-.02, p[1])*.85 + .26, p[2]]);
-    const ME = Z(B(-.17, 0, -.12, .17, .44, .12, 'o'), Ba(0, .62, 0, .15, 'w', 8, 5));
-    return {
-      tick(dt){
-        fvSize(); stepBits(bits, dt);
-        if (winT > 0){ winT -= dt; if (winT <= 0) gen(); }
-        const objs = [{ f:B(-NX/2*CS - .1, -.3, -NY/2*CS - .1, NX/2*CS + .1, -.06, NY/2*CS + .1, 'k'), p:[0,0,0], L:-2 }];
-        for (const [x, y] of path){
-          const h = holes.has(key(x, y)), g = x === goal[0] && y === goal[1];
-          objs.push({ f:h ? B(-CS/2 + .06, -.28, -CS/2 + .06, CS/2 - .06, -.2, CS/2 - .06, 'mgi') : B(-CS/2 + .03, -.06, -CS/2 + .03, CS/2 - .03, 0, CS/2 - .03, g ? 'pv' : 'cn'), p:pos(x, y), L:-1 });
-        }
-        for (const r of rocks) objs.push({ f:ROCK, p:pos(r[0], r[1]) });
-        objs.push({ f:ME, p:pos(me[0], me[1]) });
-        fvDraw(objs.concat(bits));
-        const qg = fvP(pos(goal[0], goal[1])); fvTag(qg[0], qg[1] + 18, 'GOAL', true);
-        for (const h of holes){ const [x, y] = h.split(',').map(Number), q = fvP(pos(x, y)); fvTag(q[0], q[1] + 14, 'HOLE', false); }
-      },
-      end(){ FV.cv.removeEventListener('pointerdown', onDown); }
-    };
-  },
-  controls: padCtl(4, [L2B('◀', '左'), L2B('▲', '奥'), L2B('▼', '手前'), L2B('▶', '右')])
-});
-
 /* ---------- balance: later CHARGEs are harder and pay more ----------
    JOB_HITS: about how many successes a good 10-12 s run of each job gets; pay per success is evened out by it,
    so a slow job (valve) pays more per success than a busy one (scrub). Combos count against the same number. */
-const JOB_HITS = { scrub:24, valve:7, leak:22, pump:15, tank:6, sort:11, fan:18, crust:3, vent:1, cart:10, stack:13, pipes:2, maxfill:6, breath:6, photo:10, stackt:12, electro:14, othello:9, sokoban:6 };   // pump, stack, leak and fan tuned down and pipes up after playtest (12-22)
+const JOB_HITS = { scrub:24, valve:7, leak:22, pump:38, tank:6, sort:11, fan:26, crust:4, vent:1, cart:10, stack:24, pipes:2, maxfill:6, breath:6, photo:10, stackt:12, electro:14, othello:9, sokoban:6 };   // pump, stack, leak and fan tuned down and pipes up after playtest (12-22); pump x0.4, stack x0.55, fan x0.7 after the 12-24 records
 const TIER_STEP = 1.4;
 const NEW_TIER = { maxfill:2, breath:3, photo:4, stackt:5, electro:6, othello:7, sokoban:8 };   // the 12-23 recipes sit in the middle of the pay scale, not past the end of it
 const tierOf = j => NEW_TIER[j.id] != null ? NEW_TIER[j.id] : Math.max(0, JOBS.indexOf(j));
@@ -6050,7 +6064,9 @@ function tickWare(dt){
    This is the only bright, open place in the game.
    ========================================================= */
 const lumGoal = (n, c) => { const m = MAT[c]; return m[0]*(.46 + .6*Math.max(0, n[1]) + .2*Math.abs(n[0]) + .26*Math.max(0, n[2]) + .16*Math.max(0, -n[1])) + m[1]; };   // light from the hole, and bounced off the bright floor onto the roof
-const GOAL = { stat:null, leaves:null, motes:null, beams:null, t:0, hole:null, Z0:-8.2 };
+const GOAL = { stat:null, leaves:null, motes:null, beams:null, t:0, hole:null, Z0:-8.2, drop:null, pick:null, can:false, box:null };
+const FRUIT_A = [1.1, 4.3, -5.9], FRUIT_R = [.3, .21, -3.6], FRUIT_DROP = 10.2;   // where the one fruit falls from, and where it comes to rest
+let END = null;
 const GH = 7;   // the hall's ceiling height
 function goalBuild(){
   const S0 = Math.random; let seed = 7; const R = () => (seed = (seed*16807) % 2147483647, (seed - 1)/2147483646);
@@ -6206,6 +6222,18 @@ function goalCam(t){
   const e = t < 9 ? (1 - Math.cos(Math.min(t, 9)/9*Math.PI))/2 : 1;
   cam.x = Math.sin(t*.13)*.15; cam.y = 1.6 + e*.3; cam.z = 1.3 - e*1.5;
   cam.pitch = -.08 - e*.4;
+  // the fruit falls: the camera looks down to where it lies
+  const d = GOAL.drop != null ? clamp((t - GOAL.drop - .35)/2.4, 0, 1) : 0, k = (1 - Math.cos(d*Math.PI))/2;
+  if (k > 0){ cam.x = cam.x*(1 - k) + .22*k; cam.y = cam.y*(1 - k) + 1.25*k; cam.z = cam.z*(1 - k) + -2.0*k; cam.pitch = cam.pitch*(1 - k) + .22*k; }
+}
+function fruitPos(t){
+  // the one fruit: hangs, falls, two small bounces, rests; once picked it rises to the camera and is gone
+  if (GOAL.drop == null) return null;
+  const u = t - GOAL.drop, Tf = .95;
+  if (GOAL.pick != null){ const v = clamp((t - GOAL.pick)/.8, 0, 1), e = v*v; return [FRUIT_R[0] + (cam.x - FRUIT_R[0])*e*.8, FRUIT_R[1] + (cam.y - .35 - FRUIT_R[1])*e, FRUIT_R[2] + (cam.z - .7 - FRUIT_R[2])*e, 1 - v]; }
+  if (u < Tf){ const s = u/Tf; return [FRUIT_A[0] + (FRUIT_R[0] - FRUIT_A[0])*s, FRUIT_A[1] + (FRUIT_R[1] - FRUIT_A[1])*s*s, FRUIT_A[2] + (FRUIT_R[2] - FRUIT_A[2])*s, 1]; }
+  const b = u - Tf, hop = b < .42 ? Math.sin(b/.42*Math.PI)*.22 : b < .64 ? Math.sin((b - .42)/.22*Math.PI)*.06 : 0;
+  return [FRUIT_R[0], FRUIT_R[1] + hop, FRUIT_R[2], 1];
 }
 function renderGoal(time){
   if (!GOAL.stat) goalBuild();
@@ -6233,6 +6261,18 @@ function renderGoal(time){
   const swayOf = (ph, y) => { const k = clamp(y/12, .2, 1.2); return [Math.sin(time*1.05 + ph)*.08*k, Math.sin(time*1.7 + ph*1.3)*.025*k, Math.cos(time*.83 + ph)*.06*k]; };
   for (const cl of GOAL.clusters){ const [dx, dy, dz] = swayOf(cl.ph, cl.c[1]); for (const f of cl.faces) add(sh(f, dx, dy, dz)); }
   for (const fr of GOAL.fruit){ const cl = GOAL.clusters[fr.cl], [dx, dy, dz] = swayOf(cl.ph, cl.c[1]); for (const f of fr.faces) add(sh(f, fr.p[0] + dx*1.2, fr.p[1] + dy, fr.p[2] + dz*1.2)); }
+  const addB = (f, bias) => { const n0 = list.length; add(f); if (list.length > n0) list[list.length - 1].d -= bias; };   // the floor is one big face: moss and the fruit on it are drawn after it
+  if (!GOAL.one) GOAL.one = fin(Z(Ba(0, 0, 0, .2, 'ny', 10, 7), B(-.01, .17, -.01, .01, .27, .01, 'bk2'), tf(Ba(0, 0, 0, 1, 'lv2', 6, 3, .2), p => [p[0]*.09 + .07, p[1]*.09 + .26, p[2]*.045])), 0, lumGoal);
+  const fp = fruitPos(t); GOAL.fp = fp;
+  if (!fp || GOAL.drop == null || t - GOAL.drop < 0) { for (const f of GOAL.one) add(sh(f, FRUIT_A[0], FRUIT_A[1], FRUIT_A[2])); }   // it hangs among the others until it falls
+  else if (fp[3] > .05){ for (const f of GOAL.one){ const g = fp[3]; addB({ c:f.c, n:f.n, l:f.l, ds:f.ds, p:f.p.map(p => [fp[0] + p[0]*g, fp[1] + p[1]*g, fp[2] + p[2]*g]) }, 2.5); } }
+  if (!GOAL.moss){ const mf = [P(FRUIT_R[0], FRUIT_R[2], .42, .38, 0, .012, 10, 'lv2'), P(FRUIT_R[0] + .12, FRUIT_R[2] - .1, .2, .16, 0, .018, 8, 'lv3')]; let sd = 11; const rr = () => (sd = (sd*16807) % 2147483647, (sd - 1)/2147483646);
+    // moss and fallen leaves spread over the floor in front, where the camera now looks
+    for (let i=0;i<34;i++){ const x = -1.4 + rr()*3.1, z = -2.55 - rr()*1.5, r = .12 + rr()*.26; mf.push(P(x, z, r, r*.85, 0, .008 + rr()*.01, 7, rr() < .5 ? 'lv1' : 'lv2')); }
+    for (let i=0;i<30;i++){ const x = -1.3 + rr()*2.9, z = -2.4 - rr()*1.6, a = rr()*6.28, l = .06 + rr()*.06, c = rr() < .4 ? 'lv3' : rr() < .6 ? 'pk' : 'lv2';
+      mf.push(tf(B(-l, 0, -l*.4, l, .01, l*.4, c), q => [x + q[0]*Math.cos(a) - q[2]*Math.sin(a), q[1] + .015, z + q[0]*Math.sin(a) + q[2]*Math.cos(a)])); }
+    GOAL.moss = fin(Z(...mf), 0, lumGoal); }
+  for (const f of GOAL.moss) addB(f, 1.5);
   list.sort((a, b) => b.d - a.d);
   for (const it of list) drawPolyT(it.pts, null, it.n, it.c, it.l, null, .045);
   // vines: hanging strands with small leaves, swaying
@@ -6278,8 +6318,21 @@ function renderGoal(time){
     bx.globalAlpha = .5 + .4*Math.sin(time*2 + m.ph); bx.fillStyle = '#fff3cf'; bx.fillRect(sx - r/2, sy - r/2, r, r);
   }
   bx.restore();
+  // the one fruit glows; once it rests a green TAP tag sits over it
+  GOAL.box = null; GOAL.tag = null;
+  if (fp && fp[3] > .05){ const q = camSpace([fp[0], fp[1], fp[2]]);
+    if (q[2] > .3){ const [x, y] = camProj(q), r = Math.min(.2*1.5/q[2]*cam.F, 34)*fp[3], pts = []; for (let i=0;i<12;i++){ const a = i/12*Math.PI*2; pts.push(x + Math.cos(a)*r, y + Math.sin(a)*r); }
+      glow(pts, .1 + .05*Math.sin(time*3), 'rgb(255,226,120)');
+      bx.save(); bx.globalCompositeOperation = 'lighter'; bx.fillStyle = '#fff3cf';
+      for (let i=0;i<10;i++){ const a = i*2.4 + time*.6, rr = r*(.9 + .5*((i*37 % 10)/10)), s = 1 + (i % 3 === 0); bx.globalAlpha = .35 + .4*Math.max(0, Math.sin(time*2.6 + i)); bx.fillRect(x + Math.cos(a)*rr - s/2, y + Math.sin(a)*rr*.7 - s/2, s, s); }
+      bx.restore();
+      if (GOAL.can && GOAL.pick == null){ GOAL.box = [x - 80, y - r - 64, x + 80, y + r + 50]; GOAL.tag = [x, y - r - 22]; } } }
   cam.F = F0;
   present();
+  if (GOAL.tag && GOAL.box){ const [x, ty] = GOAL.tag, dd = Math.round(2*DPR), on = Math.floor(time*2.4) % 2 === 0, tw = pxW('TAP')*dd/DPR + 12, th = 7*dd/DPR + 8;
+    ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle = on ? '#45d65a' : '#1f5a28'; ctx.fillRect(Math.round((x - tw/2)*DPR), Math.round((ty - th/2)*DPR), Math.round(tw*DPR), Math.round(th*DPR));
+    pxText(ctx, 'TAP', x*DPR, (ty - th/2 + 4)*DPR, dd, DARK, 'c');
+    try{ crispDraw(ctx, '拾う', '700 11px "Space Grotesk", sans-serif', '#45d65a', x, ty + th/2 + 13, 'c'); }catch(e){} }
 }
 const REACH = 8;            // how far away a thing can be picked; the frames show exactly these
 const WARE_HITS = [];       // the frames and name tags drawn last frame, as tap areas
@@ -6348,7 +6401,7 @@ function ivGo(d){
 /* check mode: straight into the garden hall, without the 90 seconds of walking; nothing is saved */
 function goalCheck(){
   ware = { bag:[], bagCv:[], newIdx:[], segs:[], phase:'goal', check:true, left:0, start:0, dist:0 };
-  GOAL.t = 0; GOAL.said = 0; GOAL.stat = null;
+  GOAL.t = 0; GOAL.said = 0; GOAL.stat = null; GOAL.drop = null; GOAL.pick = null; GOAL.can = false; GOAL.landed = 0; GOAL.dark = 0; GOAL.gone = 0; GOAL.box = null; GOAL.tag = null;
   const fl = document.createElement('div'); fl.className = 'goal-flash'; document.body.appendChild(fl); setTimeout(() => fl.remove(), 2400);
   setMode('goal');
 }
@@ -6356,7 +6409,7 @@ function goalCheck(){
 function openGoal(){
   if (!ware || mode !== 'ware' || ware.phase !== 'go') return;
   running = false; ware.phase = 'goal'; wSay(null);
-  GOAL.t = 0; GOAL.said = 0; GOAL.stat = null;
+  GOAL.t = 0; GOAL.said = 0; GOAL.stat = null; GOAL.drop = null; GOAL.pick = null; GOAL.can = false; GOAL.landed = 0; GOAL.dark = 0; GOAL.gone = 0; GOAL.box = null; GOAL.tag = null;
   beep(220, .5, 'triangle', .05); setTimeout(() => beep(330, .9, 'triangle', .05), 160); setTimeout(() => beep(495, 1.4, 'triangle', .045), 360);
   const fl = document.createElement('div'); fl.className = 'goal-flash'; document.body.appendChild(fl); setTimeout(() => fl.remove(), 2400);
   setMode('goal');
@@ -6366,10 +6419,105 @@ function tickGoal(dt){
   const say = (en, ja) => { if (!el || !el.classList) return; el.textContent = en; const j = document.createElement('span'); j.className = 'ja'; j.textContent = '「' + ja + '」'; el.appendChild(j); el.classList.add('on'); };
   if (GOAL.said === 0 && t > 3){ GOAL.said = 1; say('...WHAT IS THIS PLACE.', 'なんだ、ここ……'); }
   if (GOAL.said === 1 && t > 7){ GOAL.said = 2; say('THE AIR FEELS CLEAN IN HERE.', 'ここは、空気がきれいな気がする'); }
-  if (GOAL.said === 2 && t > 12){ GOAL.said = 3; if (el && el.classList) el.classList.remove('on');
-    if (!S.cleared && !(ware && ware.check)){ S.cleared = true; save(); }
-    $('clearStats').textContent = 'Charges ' + S.shifts + ' / Warehouse runs ' + S.runs + ' / Items ' + (S.items.length + (ware ? ware.bag.length : 0)) + ' / O2 made ' + fmt(S.made) + ' s';
-    show('clear', true); }
+  if (GOAL.said === 2 && t > FRUIT_DROP - .4){ GOAL.said = 3; if (el && el.classList) el.classList.remove('on'); }
+  if (GOAL.drop == null && t > FRUIT_DROP){ GOAL.drop = t; beep(1400, .04, 'triangle', .02); }
+  if (GOAL.drop != null && !GOAL.landed && t - GOAL.drop > .95){ GOAL.landed = 1; beep(150, .14, 'triangle', .06); setTimeout(() => beep(170, .08, 'triangle', .035), 420); }
+  if (GOAL.landed && !GOAL.can && t - GOAL.drop > 2.9){ GOAL.can = true; }
+  if (GOAL.pick != null){
+    if (GOAL.said === 3){ GOAL.said = 4; say(OP_LINES.take[0].replace(/^ME> /, ''), OP_LINES.take[1]); }
+    if (!GOAL.dark && t - GOAL.pick > 3.4){ GOAL.dark = 1; let b = $('endBlack'); if (!b || !b.classList){ b = document.createElement('div'); b.className = 'end-black'; b.id = 'endBlack'; document.body.appendChild(b); } void b.offsetWidth; b.classList.add('on'); if (el && el.classList) el.classList.remove('on'); beep(90, .5, 'triangle', .04); }
+    if (GOAL.dark && !GOAL.gone && t - GOAL.pick > 5.2){ GOAL.gone = 1; startEnding(); }
+  }
+}
+function goalTap(x, y){
+  if (!GOAL.can || GOAL.pick != null || !GOAL.box) return;
+  const b = GOAL.box; if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) return;
+  GOAL.pick = GOAL.t; beep(880, .12, 'triangle', .05); setTimeout(() => beep(1320, .3, 'triangle', .045), 110);
+}
+/* THE ENDING: back home, the room tidied away into boxes, a pot of soil in the middle; only the sprout moves */
+function startEnding(){
+  const check = !!(ware && ware.check);
+  END = { on:true, t:0, g:0, check, said:0, cut:0, saved: check ? JSON.stringify(S) : null };
+  if (ware && !check && ware.phase !== 'end'){ endRun(false); }
+  const ord = S.items.reduce((m, q, k) => Math.max(m, q.ord ?? k), -1) + 1;
+  S.items.forEach(it => { if (it.id !== 'sprout') it.box = 1; });
+  const sp = S.items.find(it => it.id === 'sprout');
+  if (sp){ sp.box = 0; sp.pl = {k:'f', c:24, y:0, r:0, cv:0}; } else S.items.push({id:'sprout', pl:{k:'f', c:24, y:0, r:0, cv:0}, ord});
+  if (!check){ S.cleared = true; S.ended = (S.ended || 0) + 1; }
+  BOX_N = boxedIdx().length; save();
+  ware = null; const g = $('gSay'); if (g && g.classList) g.classList.remove('on');
+  zoomReset(); opMsg = null; opQ = null;
+  setMode('room'); hide('roomBar', true); try{ BGM.stop(); }catch(e){}
+  rebuildRoom(); viewBlack = 1;
+  const b = $('endBlack'); if (b && b.classList){ b.classList.remove('on'); setTimeout(() => { try{ b.remove(); }catch(e){} }, 1400); }
+}
+function tickEnding(dt){
+  if (!END || !END.on) return;
+  END.t += dt; const t = END.t;
+  viewBlack = clamp(1 - (t - .4)/1.6, 0, 1);
+  if (!END.cut && t > 4){ END.cut = 1; const o = roomObjs.find(q => q.def.id === 'sprout'); let c = [0, .3, 0];
+    if (o){ let x0=1e9,x1=-1e9,y1=-1e9,z0=1e9,z1=-1e9; for (const f of o.faces) for (const q of f.p){ x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]); y1=Math.max(y1,q[1]); z0=Math.min(z0,q[2]); z1=Math.max(z1,q[2]); } c = [(x0 + x1)/2, y1 + .06, (z0 + z1)/2]; }
+    camFocus = c; camZoom = .8; beep(2400, .02, 'square', .02); }
+  END.g = clamp((t - 5.4)/5.6, 0, 1);
+  if (END.said === 0 && t > 11.9){ END.said = 1; opSay('sprout'); beep(1320, .25, 'triangle', .04); }
+  if (END.said === 1 && t > 14.9){ END.said = 2; opMsg = null; rollStart(); }   // three seconds after the line: the music, a slow fade to black, then the roll
+  if (END.roll != null){ const p = clamp((t - END.roll)/ROLL_T, 0, 1); rollPlace(p); if (p >= 1 && END.said === 2) END.said = 3; }
+  if (END.said === 3 && t > END.roll + ROLL_T + 2.2){ END.said = 4; endKeep(); }
+  roomDirty = true;
+}
+/* the end roll (user 12-24): after the sprout, about 15 seconds of everything on record, to the first tape */
+const ROLL_T = 30;   // user 12-24: 15 s scrolled too fast
+function rollHTML(){
+  const dex = Object.assign({}, S.dex || {}); for (const it of S.items) dex[it.id] = 1; for (const k in (S.fix || {})) dex[k] = 1; for (const k in (S.gear || {})) dex[k] = 1;
+  const found = Object.keys(dex).map(id => BYID[id]).filter(d => d && d.id !== 'sprout' && d.cat !== 'supply').sort((a, b) => a.en.localeCompare(b.en));
+  const H = (en, ja) => '<div class="er-h">' + en + '<span class="ja">' + ja + '</span></div>';
+  const R = (en, ja, v) => '<div class="er-r"><span>' + en + '<span class="ja">' + ja + '</span></span><b>' + esc(v) + '</b></div>';
+  const jobs = JOBS.filter(j => S.jobs && S.jobs[j.id]);
+  return H('RECORD', '記録') + R('SECTOR 4 / ROOM 1', '第4地区・1号室', 'CAM 01') +
+    R('O2 MADE', '作った酸素', fmt(S.made) + ' s') + R('CHARGES', 'チャージ', S.shifts || 0) + R('WAREHOUSE RUNS', '倉庫へ', S.runs || 0) +
+    R('DEEPEST', 'いちばん奥', (S.deep || 0).toFixed(1) + ' m') + R('THINGS FOUND', '手に入れた物', found.length) +
+    R('RECIPES', 'レシピ', jobs.length) + R('TAPES', 'テープ', tapesOwned()) + R('MAIL', 'メール', (S.mail || []).length) +
+    H('RECIPES', '酸素のレシピ') + '<div class="er-g">' + jobs.map(j => '<div>' + esc(j.en.toUpperCase()) + '<span class="ja">' + esc(j.ja) + '</span></div>').join('') + '</div>' +
+    H('THINGS FOUND', '手に入れた物') + '<div class="er-g">' + found.map(d => '<div>' + esc(d.en.toUpperCase()) + '<span class="ja">' + esc(d.ja) + '</span></div>').join('') + '</div>' +
+    H('LIVING PLANTS', '生きた植物') + R('THE SPROUT', '芽', 1) +
+    '<div class="er-big">THANK YOU FOR PLAYING<span class="ja" style="display:block;font-size:11px;margin-top:3px">遊んでくれてありがとう</span></div>' +
+    '<div class="er-end" id="erEnd"><div class="er-logo2">.CO<sub>2</sub></div><div class="er-the">THE END<span class="ja">おわり</span></div></div>';
+}
+function rollStart(){
+  let el = $('endRoll'); if (!el || !el.classList || !el.parentNode){ el = document.createElement('div'); el.id = 'endRoll'; document.body.appendChild(el); }
+  el.innerHTML = '<div class="in">' + rollHTML() + '</div>'; void el.offsetWidth; el.classList.add('on');
+  END.roll = END.t + 3.3; rollPlace(0);
+  // the first tape plays under the roll
+  if (!END.check) END.prevTrack = S.track; S.track = 1; try{ BGM.stop(); BGM.start(); }catch(e){}
+}
+function rollPlace(p){
+  const el = $('endRoll'); if (!el || !el.style) return;
+  const vh = el.clientHeight || innerHeight;   // the whole screen goes black for the roll (user 12-24)
+  const inn = el.querySelector ? el.querySelector('.in') : null; if (!inn || !inn.style) return;
+  const ch = inn.offsetHeight || inn.scrollHeight || 900, fe = el.querySelector('#erEnd'), fTop = fe && fe.offsetTop ? fe.offsetTop : ch - 120, fH = fe && fe.offsetHeight ? fe.offsetHeight : 110;
+  const yEnd = vh/2 - (fTop + fH/2), e = p < 1 ? p : 1; inn.style.transform = 'translateY(' + Math.round(vh + (yEnd - vh)*e) + 'px)';
+}
+function endKeep(){
+  let b = $('endKeep'); if (!b || !b.classList || !b.parentNode){ b = document.createElement('button'); b.id = 'endKeep'; b.className = 'big-btn'; document.body.appendChild(b); b.addEventListener('click', () => { if (END) finishEnding(); }); }
+  b.innerHTML = END && END.check ? 'BACK<span class="ja">戻る</span>' : 'KEEP PLAYING<span class="ja">続けて遊ぶ</span>';
+  const w = Math.min(260, innerWidth - 60); b.style.left = Math.round(innerWidth/2 - w/2) + 'px'; b.style.width = w + 'px'; b.style.top = 'auto'; b.style.bottom = Math.round(Math.max(40, innerHeight*.1)) + 'px';
+  void b.offsetWidth; b.classList.add('on');
+}
+function endCard(){
+  opMsg = null; const L = $('clearStats'); if (!L) return;
+  L.innerHTML = '';
+  const btn = $('clearOk'); if (btn && END && END.check) btn.innerHTML = 'BACK<span class="ja">戻る</span>'; else if (btn) btn.innerHTML = 'KEEP PLAYING<span class="ja">続けて遊ぶ</span>';
+  show('clear', true);
+}
+function finishEnding(){
+  const check = END && END.check, prev = END ? END.prevTrack : undefined;
+  { const el = $('endRoll'); if (el && el.remove) el.remove(); const k = $('endKeep'); if (k && k.remove) k.remove(); }
+  if (check && END.saved){ const o = JSON.parse(END.saved); for (const k of Object.keys(S)) delete S[k]; Object.assign(S, o); }
+  else if (END && END.roll != null){ S.track = prev; save(); }
+  try{ BGM.stop(); BGM.start(); }catch(e){}
+  END = null; camFocus = null; camZoom = 0; zoomReset(); opMsg = null; viewBlack = 0;
+  BOX_N = boxedIdx().length; hide('roomBar', false); setMode('room'); rebuildRoom(); updateRoomHud();
+  if (check) openMgPick();
 }
 function wSay(k){
   const el = $('wSay'); if (!el || !el.classList) return;
@@ -6464,6 +6612,8 @@ let tipEl = null;
 cv.addEventListener('pointerdown', e => {
   const x = e.clientX, y = e.clientY;
   if (mode === 'ware'){ grab(x, y); return; }
+  if (mode === 'goal'){ goalTap(x, y); return; }
+  if (mode === 'room' && END && END.on){ if (END.roll != null && END.said === 2 && END.t - END.roll > 1.5) END.t = END.roll + ROLL_T; return; }   // the ending plays through; a tap during the roll skips it
   if (mode === 'room'){
     if (tipEl){ tipEl.remove(); tipEl = null; }
     if (roomZ && roomZ.to > 0){ zoomOut(); beep(520, .05, 'triangle', .035); return; }   // a second tap goes back
@@ -6708,7 +6858,7 @@ function openMail(view){
 if ($('mailBtn') && $('mailBtn').addEventListener) $('mailBtn').addEventListener('click', () => openMail());
 $('shiftQuit').addEventListener('click', () => finishShift(true));
 $('resOk').addEventListener('click', closeResult);
-$('clearOk').addEventListener('click', () => { show('clear', false); if (mode === 'goal' && ware && ware.check){ const g = $('gSay'); if (g && g.classList) g.classList.remove('on'); ware = null; setMode('room'); openMgPick(); return; } if (mode === 'goal' && ware){ const g = $('gSay'); if (g && g.classList) g.classList.remove('on'); ware.phase = 'end'; showResult(); } });
+$('clearOk').addEventListener('click', () => { show('clear', false); if (END){ finishEnding(); return; } if (mode === 'goal' && ware && ware.check){ const g = $('gSay'); if (g && g.classList) g.classList.remove('on'); ware = null; setMode('room'); openMgPick(); return; } if (mode === 'goal' && ware){ const g = $('gSay'); if (g && g.classList) g.classList.remove('on'); ware.phase = 'end'; showResult(); } });
 $('themeBtn') && $('themeBtn').addEventListener('click', () => { const ks = ['O','K','M','N','L','U']; applyTheme(ks[(ks.indexOf(S.theme || 'O') + 1) % ks.length]); });
 function swatch(mat){
   const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), im = x.createImageData(32, 32), fn = TEXDEF[mat];
@@ -6734,7 +6884,7 @@ $('introOk') && $('introOk').addEventListener('click', () => { S.introSeen = 1; 
 function shuffleRoom(){
   if (!(S.tickets > 0)){ banner('NO TICKET', 'チケットなし', 'Rarely found in the warehouse / 倉庫でまれに見つかる'); return; }
   S.tickets--; S.rugSeed = 1 + Math.floor(Math.random()*9999); buildRoomBase();
-  S.items.forEach(it => { if (it.pl && it.pl.k === 'w') it.pl = null; if (it.pl && it.pl.k === 'c') it.pl = null; });   // walls and ceiling get new places; the floor follows the rules with the new seed
+  S.items.forEach(it => { if (it.id === 'sprout') return; if (it.pl && it.pl.k === 'w') it.pl = null; if (it.pl && it.pl.k === 'c') it.pl = null; });   // walls and ceiling get new places; the floor follows the rules with the new seed
   save(); rebuildRoom();
   let d = .05; for (const o of roomObjs){ o.dy = 3.5; o.vy = 0; o.delay = d; d += .035; }
   beep(520, .08, 'square', .04); updateRoomHud();
@@ -6762,7 +6912,7 @@ if (document.addEventListener){ let lastEnd = 0;
 $('titleBtn') && $('titleBtn').addEventListener('click', () => { save(); try{ location.reload(); }catch(e){} });
 /* moving a save to another browser: everything (the game and the minigame records) as one line of text.
    CO2SAVE1: then base64 of {app, v, s, mg}. A save from any earlier version loads, and load() brings it up to date */
-const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 96;
+const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 97;
 function saveCode(){ save(); let mg = {}; try{ mg = JSON.parse(localStorage.getItem(KEY + '_mg') || '{}') || {}; }catch(e){}
   const json = JSON.stringify({ app:'co2', v:SAVE_V, s:S, mg }); return SAVE_TAG + btoa(unescape(encodeURIComponent(json))); }
 function readSaveCode(t){
@@ -6948,7 +7098,7 @@ function frame(ts){
   if (mode === 'ware' && ware){ for (let i=0;i<nStep && ware && mode === 'ware';i++) tickWare(sdt); if (ware && mode === 'ware') renderWare(t); }
   else if (mode === 'goal'){ for (let i=0;i<nStep;i++) tickGoal(sdt); renderGoal(t); }
   else if (mode === 'room'){
-    animRoom(dt); tickOpening(dt); tickO2Disp(dt); tickTut(dt); tickRoomZoom(dt);
+    animRoom(dt); tickEnding(dt); tickOpening(dt); tickO2Disp(dt); tickTut(dt); tickRoomZoom(dt);
     if (!shift){ renderRoom(t); roomDirty = false; }   // a recipe covers the whole screen: the room is not drawn behind it
   }
   if ((mode === 'room' && !shift) || mode === 'ware' || mode === 'goal') crtPost(t, dt);
@@ -6995,6 +7145,8 @@ const OP_LINES = {
   w_lights:['ME> A LIGHT OVER THERE... IS SOMEBODY IN THERE?', 'あそこ、明かりが…誰かいるのか', 1],
   w_bird:['ME> A BIRD...? ...IT IS GONE.', '鳥……？　……もう見えない', 1],
   gogo:['ME> THE HOME CENTER... MAYBE I WILL GO...', 'ホームセンター…行ってみるか……。', 1],
+  take:['ME> ...JUST ONE. I WILL TAKE IT.', '……一個だけ、もらっていくか', 1],
+  sprout:['ME> ...IT SPROUTED.', '……芽が出た', 1],
   go:['ME> FOR NOW, OXYGEN FIRST.', 'とりあえずは、酸素の準備だ', 1]
 };
 let opMsg = null, opT = 0, flyerAnim = null, newsIdx = -1, newsEnd = 0, flyerOpenAt = 0;
@@ -7210,7 +7362,7 @@ function start(d){
 try{ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => CRISP.clear()); }catch(e){}
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data || null);
-if (window.__CO2_TEST) window.__CO2 = { stApply, setSt: (t, sel) => { stTab = t; stSel = new Set(sel); }, capRoom, stSwap, openStore, boxedIdx, roomIdx, ROOM_CAP, showResult, drawSupply, saveCode, readSaveCode, zoomTo, tickRoomZoom, get roomObjs(){ return roomObjs; }, get roomZ(){ return roomZ; }, openMgPick, mgText, drawCounter, toggleItem, openInv, applyThemeO: () => applyTheme("O"), get MG(){ return MG; }, get roomBase(){ return roomBase; }, facesOf, col, lumRoom, newell, norm, applyTheme, setFrame, FV, get S(){ return S; }, shuffleRoom, opTest:{ dark(v){ roomDark = v; }, sayk(k){ opSay(k); }, tv(z, pw, i, pt, lt){ camZoom = z; tvPow = pw; newsIdx = i; tvPT = pt; tvLT = lt == null ? 1 : lt; }, fly(t){ flyerAnim = t == null ? null : {t}; }, say(k, age){ opMsg = { l:OP_LINES[k], t0:TNOW - (age || 0) }; } }, JOBS, ITEMS, genSeg, startShift, tickShift, finishShift, closeShift, enterWarehouse, tickWare, grab, endRun, showResult, closeResult, renderRoom, renderWare, renderGoal, GOAL, openGoal, tickGoal, openItemView, ivGo, goalCheck, IV, openBook, openDexView, thumbOf, CRANK, wevStart, get wev(){ return wev; }, rebuildRoom, drawGizmo, GZ, CAT_NAME, cam, get ware(){ return ware; }, get mode(){ return mode; }, set mode(v){ mode = v; }, get shift(){ return shift; }, setRun, frame };
+if (window.__CO2_TEST) window.__CO2 = { stApply, setSt: (t, sel) => { stTab = t; stSel = new Set(sel); }, capRoom, stSwap, openStore, boxedIdx, roomIdx, ROOM_CAP, showResult, drawSupply, saveCode, readSaveCode, zoomTo, tickRoomZoom, get roomObjs(){ return roomObjs; }, get roomZ(){ return roomZ; }, openMgPick, mgText, drawCounter, toggleItem, openInv, applyThemeO: () => applyTheme("O"), get MG(){ return MG; }, get roomBase(){ return roomBase; }, facesOf, col, lumRoom, newell, norm, applyTheme, setFrame, FV, get S(){ return S; }, shuffleRoom, opTest:{ dark(v){ roomDark = v; }, sayk(k){ opSay(k); }, tv(z, pw, i, pt, lt){ camZoom = z; tvPow = pw; newsIdx = i; tvPT = pt; tvLT = lt == null ? 1 : lt; }, fly(t){ flyerAnim = t == null ? null : {t}; }, say(k, age){ opMsg = { l:OP_LINES[k], t0:TNOW - (age || 0) }; } }, JOBS, ITEMS, genSeg, startShift, tickShift, finishShift, closeShift, enterWarehouse, tickWare, grab, endRun, showResult, closeResult, renderRoom, renderWare, renderGoal, GOAL, openGoal, tickGoal, goalTap, startEnding, tickEnding, endCard, finishEnding, rollHTML, get END(){ return END; }, sproutRaw, potRaw, openItemView, ivGo, goalCheck, IV, openBook, openDexView, thumbOf, CRANK, wevStart, get wev(){ return wev; }, rebuildRoom, drawGizmo, GZ, CAT_NAME, cam, get ware(){ return ware; }, get mode(){ return mode; }, set mode(v){ mode = v; }, get shift(){ return shift; }, setRun, frame };
 }
 </script>
 <div id="crt" aria-hidden="true"><div class="crt-roll"></div></div>
