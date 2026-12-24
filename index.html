@@ -781,7 +781,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="tapgo">TAP TO START / タップで開始</div>
   <div class="sndnote">SOUND ON<span class="ja">音が出ます。鳴らないときはマナーモードを確認</span></div>
   <div class="proto">PROTOTYPE — 試作版</div>
-  <div class="ver" id="verTag"><i></i>BUILD <b>v100</b><span class="ja">版</span></div>
+  <div class="ver" id="verTag"><i></i>BUILD <b>v105</b><span class="ja">版</span></div>
 </div>
 
 <!-- JOB BOARD -->
@@ -1963,6 +1963,263 @@ const HQ7 = {
     return f; },
 };
 for (const id in HQ7){ if (BYID[id]) BYID[id].b = HQ7[id]; }
+const hangerK = (y, w) => { const f = []; f.push(...rodAB([-w, y - .05, .035], [0, y + .02, .035], .008, 'k'), ...rodAB([w, y - .05, .035], [0, y + .02, .035], .008, 'k'), ...rodAB([-w, y - .05, .035], [w, y - .05, .035], .006, 'k'), ...rodAB([0, y + .02, .035], [0, y + .07, .035], .005, 'k'));
+  f.push(...tf(ringH(.025, 0, .004, 'k', 10), p => [p[0], y + .095 + p[2], .035 + p[1]])); return f; };
+const HQ8 = {
+  // stab-bound picture books: soft covers, thread stitched through by the spine, a title slip, page edges; the top one lies open on a print of a wave and small figures
+  comics: () => { const f = [], book = (y, h, a, c, ox, oz) => { const t = p => { const q = rotY(a)(p); return [q[0] + ox, q[1], q[2] + oz]; };
+      f.push(...tf(Z(Br(-.19, y, -.14, .19, y + .008, .14, c, .003), Br(-.19, y + h - .008, -.14, .19, y + h, .14, c, .003), Br(-.185, y + .008, -.135, .185, y + h - .008, .135, 'p', .002)), t));
+      for (let i=0;i<4;i++){ const z = -.105 + i*.07; f.push(...tf(Z(B0(-.19, y + h, z - .004, -.155, y + h + .002, z + .004, 'w'), B0(-.192, y, z - .004, -.188, y + h, z + .004, 'w')), t)); }
+      f.push(...tf(Z(B0(.08, y + h, -.12, .14, y + h + .002, .04, 'w'), B0(.1, y + h + .001, -.1, .12, y + h + .003, .02, 'k')), t)); };
+    book(0, .045, .06, 'o', 0, 0); book(.045, .04, -.2, 'b', .01, .01); book(.085, .04, .15, 'o', -.01, .0);
+    const y = .13, at = p => { const q = rotY(.15 - .25)(p); return [q[0] - .01, q[1], q[2]]; };   // one loose printed page on top
+    f.push(...tf(B0(-.11, y, -.08, .11, y + .003, .08, 'p'), at));
+    const mark = (x0, z0, x1, z1, c) => { const q = {c, p:[[x0, y + .0035, z0], [x1, y + .0035, z0], [x1, y + .0035, z1], [x0, y + .0035, z1]].map(at)}; if (dot(newell(q.p), [0,1,0]) < 0) q.p.reverse(); f.push(q); };
+    for (let i=0;i<8;i++) mark(-.09 + i*.022, .0 + Math.sin(i*.9)*.025, -.072 + i*.022, .05 + Math.sin(i*.9)*.025, 'b');   // a wave
+    for (let i=0;i<4;i++) mark(-.08 + i*.024, .055 + (i % 2)*.004, -.068 + i*.024, .07, 'w');   // its foam
+    for (const [x, z] of [[-.08, -.06], [-.04, -.05], [0, -.065], [.04, -.045], [.07, -.06]]) mark(x, z, x + .014, z + .025, 'k');   // little figures
+    return f; },
+  // a shirt on a wire hanger: a turned-down collar, a button placket, cuffs, and bright overlapping circles and blocks across the front
+  shirt: () => { const f = Z(...hangerK(.36, .25), Br(-.2,-.38,0,.2,.3,.06,'o',.012), Br(-.24,.22,0,.24,.34,.055,'o',.02));
+    for (const sx of [-1, 1]){ f.push(...tf(Br(-.07,-.42,0,.07,0,.05,'o',.012), p => { const q = rotZ(sx*.18)(p); return [q[0] + sx*.27, q[1] + .3, q[2]]; }), ...tf(Br(-.072,-.47,0,.072,-.42,.052,'w',.008), p => { const q = rotZ(sx*.18)(p); return [q[0] + sx*.27, q[1] + .3, q[2]]; }));
+      f.push(...tf(B0(0, -.07, -.006, .1, 0, .006, 'w'), p => { const q = rotZ(sx*(.35 + Math.PI/2) - (sx < 0 ? Math.PI : 0))(p); return [q[0] + sx*.015, q[1] + .33, q[2] + .07]; })); }
+    f.push(...B0(-.025,-.38,.06,.025,.27,.068,'w'));
+    for (let i=0;i<6;i++) f.push(...disc(0, .22 - i*.11, .072, .009, .006, 8, 'w^'));
+    for (const [x, y, rs] of [[-.1, .02, [[.12, 'yl'], [.085, 'rd'], [.05, 'tq'], [.02, 'w']]], [.11, -.22, [[.08, 'tq'], [.05, 'yl'], [.022, 'rd']]]])
+      rs.forEach(([r, c], i) => f.push(...disc(x, y, .066 + i*.003, r, .004, 18, c)));
+    f.push(...B0(.04,.06,.061,.18,.16,.064,'b'), ...B0(-.18,-.34,.061,-.04,-.24,.064,'rd'), ...B0(-.18,-.24,.061,-.1,-.16,.064,'yl'));
+    return f; },
+  // a fitted jacket in one loud colour: padded shoulders, wide lapels, a nipped waist, flap pockets, and odd little gold buttons
+  jacket: () => { const f = Z(...hangerK(.38, .27));
+    f.push(...tf(Br(-.22,-.44,0,.22,.34,.06,'b',.014), p => [p[0]*(1 - .12*Math.exp(-Math.pow((p[1] + .08)/.14, 2))), p[1], p[2]]));   // waist taken in
+    for (const sx of [-1, 1]){ f.push(...Ba(sx*.25, .31, .03, .07, 'b', 10, 6, .6), ...tf(Br(-.065,-.48,0,.065,0,.052,'b',.012), p => { const q = rotZ(sx*.1)(p); return [q[0] + sx*.29, q[1] + .32, q[2]]; }));
+      f.push(...tf(Z(Br(0, -.2, 0, .085, 0, .02, 'b', .006), B0(.07, -.2, .02, .085, 0, .022, 'w')), p => { const q = rotZ(sx*-.32)([p[0]*sx, p[1], p[2]]); return [q[0] + sx*.012, q[1] + .33, q[2] + .062]; }));   // lapel
+      f.push(...Br(sx*.07, -.24, .06, sx*.19, -.205, .078, 'b', .006), ...B0(sx*.07, -.245, .074, sx*.19, -.239, .079, 'k'));   // pocket flap
+    }
+    f.push(...B0(-.006, -.44, .06, .006, .14, .066, 'k'), ...B0(-.03, .13, .06, .03, .33, .064, 'w'));
+    for (let i=0;i<3;i++){ const y = .05 - i*.12; f.push(...Ba0(.04, y, .075, .018, 'yl', 8, 5), ...tf(Z(B0(-.006,-.026,-.004,.006,.026,.004,'yl')), p => { const q = rotZ(.8)(p); return [q[0] + .04, q[1] + y, q[2] + .088]; })); }
+    return f; },
+  // plain bulbs hanging from one long cord: a black socket on a short drop, a round bulb with a lit filament
+  stringlights: () => { const f = [], Y = x => .3 - .22*(1 - Math.pow(x/.9, 2));
+    let prev = [-.92, Y(-.92), 0];
+    for (let i=1;i<=24;i++){ const x = -.92 + i*(1.84/24), q = [x, Y(x), 0]; f.push(...rodAB(prev, q, .004, 'k')); prev = q; }
+    for (let i=0;i<=8;i++){ const x = -.8 + i*.2, y = Y(x), drop = .03 + (i % 2)*.015;
+      f.push(...rodAB([x, y, 0], [x, y - drop, 0], .003, 'k'), ...P(x, 0, .014, .016, y - drop - .03, y - drop, 8, 'k'), ...Ba(x, y - drop - .065, 0, .036, i % 3 === 0 ? 'nr' : i % 3 === 1 ? 'ny' : 'nc', 10, 6, 1.1));
+      f.push(...Ba0(x, y - drop - .06, .0, .012, 'e', 6, 4)); }
+    return f; },
+};
+for (const id in HQ8){ if (BYID[id]) BYID[id].b = HQ8[id]; }
+const HQ9 = {
+  // three hardcovers standing together: boards a little larger than the pages, a rounded spine, the page block showing at the top, and a strict grid of bars and a circle on each spine
+  hardcover: () => { const f = [];
+    for (const [x0, x1, h, c, m] of [[-.12, -.05, .3, 'b', 'w'], [-.04, .03, .27, 'c', 'b'], [.04, .12, .32, 'v', 'yl']]){
+      f.push(...Br(x0, 0, -.1, x0 + .006, h, .1, c, .002), ...Br(x1 - .006, 0, -.1, x1, h, .1, c, .002), ...Br(x0 + .004, .006, -.094, x1 - .004, h - .006, .095, 'p', .002));
+      f.push(...tf(P(0, 0, (x1 - x0)/2, (x1 - x0)/2, 0, h, 10, c), p => [p[0]*1 + (x0 + x1)/2, p[1], .095 + Math.max(0, p[2])*.35]));   // rounded spine
+      const sx0 = x0 + .012, sx1 = x1 - .012, zz = .1 + (x1 - x0)/2*.35 + .001;
+      f.push(...quadZ(sx0, h - .05, sx1, h - .04, zz, m), ...quadZ(sx0, h - .09, sx0 + (sx1 - sx0)*.6, h - .082, zz, m), ...quadZ(sx0, .03, sx1, .036, zz, m));
+      f.push(...disc((sx0 + sx1)/2, h*.45, zz, (sx1 - sx0)*.4, .002, 10, m)); }
+    return f; },
+  // a glass case on a steel stand: slim corner posts with the glass showing at its edges, glass shelves, a light under the top and a small label at the foot
+  glasscase: () => { const f = Z(Br(-.42,.0,-.18,.42,.04,.18,'k',.008), Br(-.42,1.66,-.18,.42,1.72,.19,'k',.01), B0(-.42,.04,-.18,.42,1.66,-.16,'p'));
+    for (const [x, z] of [[-1,-1],[1,-1],[1,1],[-1,1]]) f.push(...Br(x*.42 - .025, .04, z*.18 - .025, x*.42 + .025, 1.66, z*.18 + .025, 'k', .006).map(q => ({c:q.c, p:q.p.map(p => [Math.max(-.42, Math.min(.42, p[0])), p[1], Math.max(-.18, Math.min(.19, p[2]))])})));
+    for (const x of [-.39, .39]) f.push(...B0(x - .004, .04, -.15, x + .004, 1.66, .15, 'wtl'));
+    f.push(...B0(-.39, .04, .17, .39, .05, .18, 'wtl'), ...B0(-.39, 1.65, .17, .39, 1.66, .18, 'wtl'));   // the front pane, as its edges
+    for (const y of [.04, .58, 1.12]) f.push(...Br(-.38, y, -.15, .38, y + .04, .16, 'wtl', .006), ...B0(-.38, y + .039, .155, .38, y + .041, .162, 'wtl^'));
+    f.push(...B0(-.34, 1.63, -.1, .34, 1.65, -.06, 'e'), ...B0(-.08, .012, .181, .08, .03, .185, 'w'), ...B0(-.06, .018, .186, .02, .022, .187, 'k'));
+    for (const [x, z] of [[-1,-1],[1,-1],[1,1],[-1,1]]) f.push(...rodAB([x*.36, 0, z*.14], [x*.4, -.001, z*.17], .012, 'k'));
+    return f; },
+  // open cubes built from one square beam, so every edge reads; thin plates in the bottom two rows so things can sit inside
+  cubeshelf: () => { const f = [], t = .03, xs = [-.5, -.17, .16, .5 - t], ys = [0, .335, .67], zs = [-.18, .18 - t];
+    for (const x of xs) for (const z of zs) f.push(...Br(x, 0, z, x + t, .7, z + t, 'w', .004));
+    for (const y of ys) for (const z of zs) f.push(...Br(-.5, y, z, .5, y + t, z + t, 'w', .004));
+    for (const y of ys) for (const x of xs) f.push(...Br(x, y, -.18, x + t, y + t, .18, 'w', .004));
+    for (const y of [0, .335]) f.push(...B0(-.47, y + .024, -.15, .47, y + .03, .15, 'w'));
+    for (const y of [.03, .365]) f.push(...B0(-.47, y - .001, -.15, .47, y, .15, 'wpl'));
+    return f; },
+  // a white cabinet covered in a fine grid of black squares, two doors with small knobs, a dark top edge, on short square feet
+  gridcab: () => { const f = Z(Br(-.46,.06,-.24,.46,.92,.22,'w',.012).filter(q => !(newell(q.p)[2] > 0 && q.p.every(p => p[2] > .215))), Br(-.47,.9,-.25,.47,.94,.23,'k',.008));
+    // the front is laid as tiles and lines that never overlap, so they draw cleanly: white squares in a fine black grid
+    const X0 = -.44, Y0 = .1, st = .126, lw = .014, nx = 7, ny = 6, z = .22;
+    for (let i=0; i<=nx; i++){ const x = X0 + i*st; f.push(...quadZ(x - lw/2, Y0 - lw/2, x + lw/2, Y0 + ny*st + lw/2, z, 'k')); }
+    for (let j=0; j<=ny; j++) for (let i=0; i<nx; i++){ const x = X0 + i*st, y = Y0 + j*st; f.push(...quadZ(x + lw/2, y - lw/2, x + st - lw/2, y + lw/2, z, 'k')); }
+    for (let j=0; j<ny; j++) for (let i=0; i<nx; i++){ const x = X0 + i*st, y = Y0 + j*st; f.push(...quadZ(x + lw/2, y + lw/2, x + st - lw/2, y + st - lw/2, z, 'w')); }
+    f.push(...quadZ(-.46, .06, X0 - lw/2, .92 - .02, z, 'w'), ...quadZ(X0 + nx*st + lw/2, .06, .46, .9, z, 'w'), ...quadZ(X0 - lw/2, .06, X0 + nx*st + lw/2, Y0 - lw/2, z, 'w'), ...quadZ(X0 - lw/2, Y0 + ny*st + lw/2, X0 + nx*st + lw/2, .9, z, 'w'));
+    for (const x of [-.034, .034]) f.push(...Ba0(x, .5, .232, .014, 'k', 8, 5));
+    for (const [x, z] of [[-.41,-.2],[.41,-.2],[-.41,.18],[.41,.18]]) f.push(...Br(x - .03, 0, z - .03, x + .03, .06, z + .03, 'k', .006));
+    return f; },
+};
+for (const id in HQ9){ if (BYID[id]) BYID[id].b = HQ9[id]; }
+const chipOn = (f, n, rr, y, cs, s0, seed) => { for (let i=0;i<n;i++){ const a = (i + seed)*2.39996, r = Math.sqrt((i + .5)/n)*rr, s = s0*(.7 + ((i*7 + seed) % 5)*.15), c = cs[(i*5 + seed) % cs.length], x = Math.cos(a)*r, z = Math.sin(a)*r, t = a*1.7;
+  const p = [[x + Math.cos(t)*s, y, z + Math.sin(t)*s], [x + Math.cos(t + 2.1)*s*.8, y, z + Math.sin(t + 2.1)*s*.8], [x + Math.cos(t + 4.2)*s, y, z + Math.sin(t + 4.2)*s]]; if (dot(newell(p), [0,1,0]) < 0) p.reverse(); f.push({c, p}); } };
+const chipRound = (f, n, r0, r1, y0, y1, cs, s0, seed) => { for (let i=0;i<n;i++){ const t = ((i*.618 + seed*.1) % 1), y = y0 + (y1 - y0)*((i + .5)/n), r = r0 + (r1 - r0)*(y - y0)/(y1 - y0) + .002, a = t*Math.PI*2, s = s0*(.7 + ((i*3 + seed) % 4)*.15), c = cs[(i*5 + seed) % cs.length];
+  const n0 = [Math.cos(a), 0, Math.sin(a)], tg = [-Math.sin(a), 0, Math.cos(a)], C = [n0[0]*r, y, n0[2]*r];
+  const p = [[C[0] + tg[0]*s, C[1] - s*.5, C[2] + tg[2]*s], [C[0], C[1] + s, C[2]], [C[0] - tg[0]*s, C[1] - s*.4, C[2] - tg[2]*s]]; if (dot(newell(p), n0) < 0) p.reverse(); f.push({c, p}); } };
+const HQ10 = {
+  // a tall bookcase in loud laminate: squiggle print on the sides, a striped edge on every shelf, a contrasting plinth and a stepped top
+  bigcase: () => { const f = Z(Br(-.55,0,-.2,-.51,2.1,.2,'f',.008), Br(.51,0,-.2,.55,2.1,.2,'f',.008), B0(-.55,0,-.2,.55,2.1,-.17,'f'), Br(-.57,2.06,-.22,.57,2.12,.22,'k',.01), Br(-.42,2.12,-.18,.42,2.17,.18,'rd',.01), Br(-.53,0,-.18,.53,.06,.21,'yl',.006));
+    for (const y of [0,.42,.84,1.26,1.68]){ f.push(...B0(-.51,y,-.17,.51,y+.04,.2,'f')); if (y > 0) f.push(...B0(-.51,y,.2,.51,y+.013,.206,'k'), ...B0(-.51,y+.013,.2,.51,y+.027,.206,'yl'), ...B0(-.51,y+.027,.2,.51,y+.04,.206,'k')); }
+    for (const sx of [-1, 1]){ const X = sx*.551; for (let k=0;k<9;k++){ const y = .18 + k*.22, z0 = -.15 + (k % 3)*.08; let pv = [X, y, z0];
+      for (let j=1;j<=4;j++){ const q = [X, y + Math.sin(j*1.6 + k)*.05, z0 + j*.035]; f.push(...tf(Z(B0(-.002, -.012, 0, .003, .012, Math.hypot(q[1]-pv[1], q[2]-pv[2]), 'k')), p => { const ang = Math.atan2(q[1]-pv[1], q[2]-pv[2]); return [X + p[0], pv[1] + p[1]*Math.cos(ang) + p[2]*Math.sin(ang), pv[2] - p[1]*Math.sin(ang) + p[2]*Math.cos(ang)]; })); pv = q; } } }
+    return f; },
+  // a lamp on a long reach: a heavy square block with a handle bar through it, a steel arc in three sliding lengths with collars, a domed shade with a rolled rim
+  arclamp: () => { const f = Z(Br(-.26,0,-.26,.26,.2,.26,'wpl',.03), ...cylZ(-.36, .36, 0, .12, .026, 8, 'g'), ...P(0,0,.06,.05,.2,.24,10,'g'), Br(-.2,.2,-.2,.2,.205,.2,'wpl',.004));
+    const pts = Array.from({length:21}, (_, i) => { const a = i/20*Math.PI*.62; return [Math.sin(a)*.95, .16 + Math.sin(Math.min(Math.PI/2, a*1.25))*1.55]; });
+    for (let i=0;i<20;i++){ const r = i < 7 ? .036 : i < 14 ? .029 : .022; f.push(...rodAB([pts[i][0], pts[i][1], 0], [pts[i+1][0], pts[i+1][1], 0], r, 'g', 8)); }
+    for (const i of [7, 14]) f.push(...tf(Ba(0, 0, 0, .05, 'cn', 10, 6, .7), p => [p[0] + pts[i][0], p[1] + pts[i][1], p[2]]));
+    const [ex, ey] = pts[20];
+    f.push(...tf(Ba(0,0,0,.27,'w',16,8), p => [p[0] + ex, Math.max(-.02, p[1])*.85 + ey - .18, p[2]]), ...P(ex,0,.272,.272,ey - .215,ey - .19,18,'w^'), ...P(ex,0,.25,.25,ey - .21,ey - .2,16,'e'), ...P(ex,0,.03,.03,ey + .04,ey + .07,8,'k'));
+    return f; },
+  // a lamp in one loud colour: a round stepped base, a stem that bends as it rises, and a shade of stacked rings around a bright bulb
+  wavelamp: () => { const f = Z(P(0,0,.17,.16,0,.025,18,'k'), P(0,0,.12,.1,.025,.05,16,'k'), P(0,0,.05,.04,.05,.12,10,'k'));
+    let pv = [0, .12, 0];
+    for (let i=0;i<20;i++){ const y = .12 + (i+1)*.0475, x = Math.sin((i+1)*.45)*.07, q = [x, y, 0]; f.push(...rodAB(pv, q, .018, 'k', 8)); pv = q; }
+    const [cx, cy] = [pv[0], pv[1] + .17];
+    f.push(...P(cx,0,.03,.03,pv[1],pv[1] + .03,8,'k'), ...Ba(cx, cy, 0, .1, 'e', 10, 6));
+    for (let i=0;i<9;i++){ const y = cy - .16 + i*.04, r = Math.sqrt(Math.max(0, .18*.18 - Math.pow(y - cy, 2))) || .02; f.push(...tf(P(0,0,r,r*.96,0,.02,18,'yl'), p => [p[0] + cx, p[1] + y, p[2]])); }
+    return f; },
+  // a side table cast in speckled stone: chips of colour all over the top, the column and the foot, and a chamfered edge
+  terrazzo: () => { const f = Z(P(0,0,.3,.3,.44,.5,22,'wpl'), P(0,0,.12,.16,.03,.44,16,'wpl'), P(0,0,.22,.22,0,.03,20,'wpl'));
+    const cs = ['rd','b','yl','k','tq','pk','rd','cn'];
+    chipOn(f, 90, .285, .5012, cs, .013, 1); chipOn(f, 26, .21, .0312, cs, .011, 3);
+    chipRound(f, 44, .16, .12, .06, .42, cs, .012, 2); chipRound(f, 30, .3, .3, .45, .495, cs, .009, 5);
+    return f; },
+};
+for (const id in HQ10){ if (BYID[id]) BYID[id].b = HQ10[id]; }
+const quadX = (z0,y0,z1,y1,x,c) => { const p = [[x,y0,z0],[x,y0,z1],[x,y1,z1],[x,y1,z0]]; if (dot(newell(p), [1,0,0]) < 0) p.reverse(); return [{p, c}]; };
+const HQ11 = {
+  // three cube stools, each in its own loud print: white dots, black zig-zags, black squiggles, with a soft pad on top and little black feet
+  cubestools: () => { const f = [];
+    const stool = (x0, x1, z0, z1, h, c, pad, deco) => { f.push(...Br(x0, .03, z0, x1, h, z1, c, .02), ...Br(x0 + .02, h, z0 + .02, x1 - .02, h + .035, z1 - .02, pad, .015));
+      for (const [x, z] of [[x0 + .04, z0 + .04], [x1 - .04, z0 + .04], [x0 + .04, z1 - .04], [x1 - .04, z1 - .04]]) f.push(...Br(x - .025, 0, z - .025, x + .025, .03, z + .025, 'k', .006));
+      deco(x0, x1, z0, z1, h); };
+    stool(-.5, -.16, -.18, .16, .34, 'rd', 'k', (x0, x1, z0, z1, h) => { for (let i=0;i<4;i++) for (let j=0;j<4;j++){ const x = x0 + .05 + i*.08, y = .08 + j*.07, s = .012; f.push(...quadZ(x - s, y - s, x + s, y + s, z1 + .001, 'w')); const z = z0 + .05 + i*.08; f.push(...quadX(z - s, y - s, z + s, y + s, x1 + .001, 'w')); } });
+    stool(-.14, .2, -.2, .14, .42, 'yl', 'b', (x0, x1, z0, z1, h) => { for (let j=0;j<4;j++){ const y = .1 + j*.08; for (let i=0;i<6;i++){ const xa = x0 + .02 + i*.05, xb = xa + .05, ya = y + (i % 2 ? .03 : 0), yb = y + (i % 2 ? 0 : .03); f.push({c:'k', p:[[xa, ya, z1 + .001], [xb, yb, z1 + .001], [xb, yb + .012, z1 + .001], [xa, ya + .012, z1 + .001]]}); } } });
+    stool(.22, .52, -.16, .14, .3, 'b', 'yl', (x0, x1, z0, z1, h) => { for (let k=0;k<5;k++){ const y = .07 + k*.045; for (let i=0;i<5;i++){ const xa = x0 + .03 + i*.05, ya = y + Math.sin(i*1.4 + k)*.012; f.push(...quadZ(xa, ya, xa + .03, ya + .01, z1 + .001, 'w')); } } });
+    return f; },
+  // a three-leaf screen in black lacquer: raised frames, panels of gold leaf in a stepped pattern, thin gold lines, brass hinges and small feet
+  divider: () => { const f = [];
+    for (let i=0;i<3;i++){ const x0 = -.75 + i*.5, a = (i - 1)*.28;
+      const panel = Z(Br(0,.06,-.015,.48,1.5,.015,'w',.006), B0(0,.06,.015,.48,.09,.03,'w'), B0(0,1.47,.015,.48,1.5,.03,'w'), B0(0,.06,.015,.03,1.5,.03,'w'), B0(.45,.06,.015,.48,1.5,.03,'w'));
+      const blocks = [[[.05,1.0,.43,1.44,'b'], [.05,.62,.22,.96,'rd']], [[.05,.12,.43,.4,'b'], [.26,.44,.43,.96,'rd'], [.05,1.2,.2,1.44,'b']], [[.05,.7,.43,1.0,'b'], [.22,.12,.43,.66,'rd']]][i];
+      for (const [bx0, by0, bx1, by1, c] of blocks) panel.push(...quadZ(bx0, by0, bx1, by1, .022, c));
+      for (const y of [.42, .98]) panel.push(...quadZ(.05, y - .003, .43, y + .003, .023, 'b'));
+      for (const y of [.25, .75, 1.25]) panel.push(...P(i < 2 ? .48 : 0, 0, .012, .012, y, y + .07, 6, 'y'));
+      panel.push(...Br(.03,0,-.05,.1,.06,.05,'w',.01), ...Br(.38,0,-.05,.45,.06,.05,'w',.01));
+      f.push(...tf(panel, p => { const q = rotY(a)(p); return [q[0] + x0, q[1], q[2] + Math.abs(i - 1)*.08]; })); }
+    return f; },
+  // one thick slab with the tree's own wavy edge left on both sides, grain lines and a dark wooden key across a crack, on splayed round legs
+  slabbench: () => { const f = [], N = 16, X0 = -.75, W = 1.5;
+    const edge = (x, s) => .2 + .025*Math.sin(x*7.3 + s) + .015*Math.sin(x*17 + s*2) - (Math.abs(x) > .62 ? (Math.abs(x) - .62)*.5 : 0);
+    for (let i=0;i<N;i++){ const xa = X0 + i*W/N, xb = xa + W/N, xm = (xa + xb)/2; f.push(...B0(xa, .36, -edge(xm, 1.3), xb + .001, .46, edge(xm, 4.1), 'fw'));
+      f.push(...B0(xa, .459, edge(xm, 4.1) - .02, xb, .461, edge(xm, 4.1) - .005, 'bk'), ...B0(xa, .459, -edge(xm, 1.3) + .005, xb, .461, -edge(xm, 1.3) + .02, 'bk')); }   // the bark line
+    for (const z of [-.08, .0, .07]) f.push(...B0(-.6, .4605, z - .002, .6, .4615, z + .002, 'fpq'));   // grain
+    f.push({c:'bk2', p:[[.18,.462,-.06],[.26,.462,-.03],[.26,.462,.03],[.18,.462,.06]]}, {c:'bk2', p:[[.18,.462,-.06],[.18,.462,.06],[.1,.462,.03],[.1,.462,-.03]]});   // the key
+    f.forEach(q => { if (q.c === 'bk2' && dot(newell(q.p), [0,1,0]) < 0) q.p.reverse(); });
+    for (const [x, z] of [[-.58,-.12],[-.58,.12],[.58,-.12],[.58,.12]]) f.push(...rodAB([x, .36, z], [x*1.08, 0, z*1.4], .026, 'fw', 8));
+    return f; },
+  // three moulded plywood chairs stacked: each seat dished and each back bent in a curve, on thin black legs, every one a little outside the one below
+  plychairs: () => { const f = [];
+    const one = (k, c) => { const dy = k*.13, e = .22 + k*.028, L = .2 + k*.03;
+      for (let i=0;i<6;i++){ const z0 = -e + i*(2*e/6), z1 = z0 + 2*e/6 + .002, zm = (z0 + z1)/2, lift = Math.pow(zm/e, 2)*.025;
+        f.push(...B0(-e, .42 + dy + lift, z0, e, .445 + dy + lift, z1 + .004, c)); }
+      for (let i=0;i<6;i++){ const x0 = -e + i*(2*e/6), x1 = x0 + 2*e/6 + .002, xm = (x0 + x1)/2, bz = -e - .03 + Math.pow(xm/e, 2)*.03;
+        f.push(...B0(x0, .52 + dy, bz - .022, x1 + .004, .74 + dy, bz, c)); }
+      f.push(...Br(-.04, .44 + dy, -e - .02, .04, .54 + dy, -e + .01, 'k', .006));
+      for (const [x, z] of [[-L,-.2],[L,-.2],[-L,.2],[L,.2]]) f.push(...tleg(x, z, dy, .42 + dy, .014, .011, 'k'));
+    };
+    one(0, 'fw'); one(1, 'yl'); one(2, 'fpq');
+    return f; },
+};
+for (const id in HQ11){ if (BYID[id]) BYID[id].b = HQ11[id]; }
+const HQ12 = {
+  // a side table in clashing colours: a yellow top with a dashed rim, a zig-zag leg in red and turquoise with round joints, a black foot with confetti
+  zigtable: () => { const f = Z(P(0,0,.27,.27,.5,.56,20,'yl'), P(0,0,.24,.22,.47,.5,18,'k'), P(0,0,.2,.22,0,.03,16,'k'), P(0,0,.14,.14,.03,.04,14,'w'));
+    for (let i=0;i<20;i++) if (i % 2 === 0){ const a0 = i/20*Math.PI*2, a1 = (i + 1)/20*Math.PI*2, r = .2715, p = [[Math.cos(a0)*r, .51, Math.sin(a0)*r], [Math.cos(a1)*r, .51, Math.sin(a1)*r], [Math.cos(a1)*r, .54, Math.sin(a1)*r], [Math.cos(a0)*r, .54, Math.sin(a0)*r]]; if (dot(newell(p), [Math.cos(a0), 0, Math.sin(a0)]) < 0) p.reverse(); f.push({c:'k', p}); }
+    const pts = [[-.12, .04], [.12, .155], [-.12, .27], [.12, .385], [-.02, .47]];
+    for (let i=0;i<4;i++){ f.push(...rodAB([pts[i][0], pts[i][1], 0], [pts[i+1][0], pts[i+1][1], 0], .032, i % 2 ? 'tq' : 'rd', 6)); if (i < 3) f.push(...Ba(pts[i+1][0], pts[i+1][1], 0, .042, 'pk', 8, 5)); }
+    chipOn(f, 24, .19, .0405, ['rd','yl','tq','pk','b'], .014, 2);
+    return f; },
+  // a round shiny table lamp: a domed base with a switch, a stem with a collar, a mushroom shade with a light band and a lit underside, the cord out the back
+  mushlamp: () => { const f = Z(tf(Ba(0,0,0,.15,'wpl',14,7), p => [p[0], Math.max(0, p[1])*.38, p[2]]), P(0,0,.15,.15,0,.006,14,'wpl'), P(0,0,.032,.03,.05,.3,10,'wpl'), P(0,0,.045,.045,.15,.17,10,'wpl^'),
+      tf(Ba(0,0,0,.21,'yl',16,8), p => [p[0], Math.max(-.01, p[1])*.85 + .3, p[2]]), P(0,0,.2,.2,.29,.31,16,'e'), P(0,0,.12,.12,.288,.292,14,'ny'), Br(.07,.04,.07,.11,.065,.11,'k',.006));
+    f.push(...rodAB([0, .02, -.14], [0, .01, -.2], .008, 'k'));
+    return f; },
+  // a trolley of three plastic bins on castors: each tier an open bin with a lip, rounded corner posts, wheels on swivel forks, and things inside
+  trolley: () => { const f = [];
+    for (const y of [.12, .42, .72]){ f.push(...Br(-.24,y,-.2,.24,y + .03,.2,'tq',.008));
+      f.push(...Br(-.24,y + .03,.18,.24,y + .12,.2,'tq',.006), ...Br(-.24,y + .03,-.2,.24,y + .12,-.18,'tq',.006), ...Br(-.24,y + .03,-.18,-.22,y + .12,.18,'tq',.006), ...Br(.22,y + .03,-.18,.24,y + .12,.18,'tq',.006));
+      f.push(...B0(-.245,y + .11,-.205,.245,y + .125,.205,'tq')); f.push(...B0(-.06, y + .07, .2, .06, y + .09, .205, 'k')); }   // the lip and a finger pull
+    for (const [x, z] of [[-.23,-.19],[.23,-.19],[-.23,.19],[.23,.19]]){ f.push(...P(x, z, .016, .016, .08, .86, 8, 'tq'), ...P(x, z, .02, .02, .84, .87, 8, 'tq^'));
+      f.push(...Br(x - .012, .04, z - .012, x + .012, .08, z + .012, 'k', .004), ...tf(cylX(-.012, .012, 0, 0, .035, 10, 'k'), p => [p[0] + x, p[1] + .035, p[2] + z])); }
+    f.push(...Br(-.18,.15,-.12,-.02,.27,.04,'w',.01), ...P(.1,0,.04,.04,.15,.32,10,'v'), ...P(.1,0,.016,.016,.32,.36,8,'v'), ...Br(-.16,.45,-.1,.06,.48,.1,'yl',.006), ...Br(-.15,.48,-.09,.04,.5,.08,'rd',.006), ...Ba(.12,.8,0,.06,'v',10,6), ...Br(-.18,.75,-.06,-.02,.82,.08,'b',.01));
+    return f; },
+  // a tall white cabinet: an overhanging top, doors split by black bars, a lattice of small squares, little pink roses in one door, ring pulls and tapered legs
+  gridcabinet: () => { const f = Z(Br(-.6,.96,-.25,.6,1.0,.23,'w',.012), Br(-.55,.06,-.22,.55,.08,.2,'w',.006), Br(-.55,.06,-.22,-.53,.96,.2,'w',.006), Br(.53,.06,-.22,.55,.96,.2,'w',.006), Br(-.55,.06,-.22,.55,.96,-.2,'w',.006));
+    for (const [x, z] of [[-.5,-.17],[.5,-.17],[-.5,.15],[.5,.15]]) f.push(...tleg(x, z, 0, .06, .03, .02, 'k'));
+    const cells = [[-.53,.35,-.09,.96,'w'],[-.53,.08,.21,.35,'b'],[-.09,.65,.53,.96,'rd'],[-.09,.35,.21,.65,'yl'],[.21,.35,.53,.65,'w'],[.21,.08,.53,.35,'w']];
+    for (const [x0, y0, x1, y1, c] of cells) f.push(...Br(x0, y0, .16, x1, y1, .21, c, .006));
+    for (const [y, x0, x1] of [[.35, -.53, .53], [.65, -.09, .53]]) f.push(...B0(x0, y - .012, .21, x1, y + .012, .222, 'k'));
+    for (const [x, y0, y1] of [[-.09, .35, .96], [.21, .08, .65]]) f.push(...B0(x - .012, y0, .21, x + .012, y1, .222, 'k'));
+    for (let i=1;i<4;i++){ const x = -.53 + i*.11; f.push(...B0(x - .005, .78, .21, x + .005, .94, .218, 'k')); }
+    for (let j=0;j<3;j++){ const y = .78 + j*.08; f.push(...B0(-.52, y - .005, .21, -.1, y + .005, .218, 'k')); }
+    for (const [x, y] of [[.29, .56], [.42, .5], [.33, .43]]){ f.push(...disc(x, y, .214, .04, .004, 12, 'pk'), ...disc(x, y, .217, .022, .004, 10, 'w')); f.push(...B0(x - .003, y - .06, .211, x + .003, y - .035, .214, 'v')); }
+    for (const x of [-.13, .25]) f.push(...tf(ringH(.022, 0, .004, 'y', 10), p => [p[0] + x, .5 + p[2], .225 + p[1]]));
+    return f; },
+};
+for (const id in HQ12){ if (BYID[id]) BYID[id].b = HQ12[id]; }
+const HQ13 = {
+  // a playful wall clock: a yellow case with a scalloped rim, a pale face with coloured dots for the hours, a black centre
+  clock2: () => { const f = Z(disc(0,0,.03,.29,.06,20,'c'), disc(0,0,.07,.24,.02,20,'p'), disc(0,0,.083,.025,.006,10,'k'));
+    for (let i=0;i<16;i++){ const a = i/16*Math.PI*2; f.push(...disc(Math.cos(a)*.29, Math.sin(a)*.29, .03, .035, .056, 10, 'c')); }
+    const cs = ['rd','b','tq','pk'];
+    for (let i=0;i<12;i++){ const a = i/12*Math.PI*2, r = .2; f.push(...disc(Math.sin(a)*r, Math.cos(a)*r, .081, i % 3 === 0 ? .022 : .012, .004, 10, cs[i % 4])); }
+    return f; },
+  // a totem of loud shapes: a black base with white dashes, a striped pink column, a yellow shelf with dots, a tilted blue cube with stripes, a red plate on striped posts, a shiny ball
+  totem: () => { const f = Z(Br(-.42,0,-.22,.42,.1,.22,'k',.02), P(0,0,.09,.09,.1,.62,14,'pk'), Br(-.4,.62,-.2,.4,.68,.2,'yl',.012), Br(-.36,1.08,-.18,.36,1.13,.18,'rd',.01), Br(-.3,1.4,-.14,.3,1.44,.14,'w',.01), Ba(0,1.53,0,.09,'rd',12,7), Ba0(-.03,1.58,.05,.022,'w',6,4));
+    [-.36,-.24,-.12,0,.12,.24,.36].forEach((x, i) => { if (i % 2) f.push(...quadZ(x - .05, .035, x + .05, .065, .221, 'w')); });
+    for (let i=0;i<5;i++) f.push(...P(0,0,.093,.093,.15 + i*.1,.18 + i*.1,14,'w'));
+    for (let i=0;i<9;i++) f.push(...quadZ(-.36 + i*.09 - .012, .638, -.36 + i*.09 + .012, .662, .201, 'k'));
+    f.push(...tf(Z(Br(-.16,-.16,-.16,.16,.16,.16,'b',.02), ...[-.1, 0, .1].map(x => B0(x - .015, -.161, .161, x + .015, .161, .166, 'yl'))), p => { const q = rotZ(Math.PI/4)(p); return [q[0], q[1] + .9, q[2]]; }));
+    for (const x of [-.22, .22]) for (let i=0;i<6;i++) f.push(...P(x,0,.04,.04,1.13 + i*.045,1.13 + (i + 1)*.045,8,i % 2 ? 'w' : 'k'));
+    return f; },
+  // a lounge chair on one bent steel tube a side: the frame curves smoothly into runners, the long cushion is quilted with buttons, a round pillow at the head
+  tubechair: () => { const f = [], N = 16, curve = Array.from({length:N + 1}, (_, i) => { const u = i/N, z = -.5 + u*1.0; return [z, .3 + .42*Math.pow(1 - u, 2.2) + .12*u*u]; });
+    for (const sx of [-.24, .24]){ for (let i=0;i<N;i++) f.push(...rodAB([sx, curve[i][1], curve[i][0]], [sx, curve[i+1][1], curve[i+1][0]], .017, 'g', 8));
+      for (const z of [-.42, .42]) f.push(...rodAB([sx, .0, z], [sx, .3 + (z < 0 ? .3 : .1), z], .017, 'g', 8));
+      f.push(...rodAB([sx, .012, -.46], [sx, .012, .46], .017, 'g', 8)); }
+    for (const z of [-.46, .46]) f.push(...rodAB([-.24, .012, z], [.24, .012, z], .017, 'g', 8));
+    for (let i=0;i<N;i++){ const [z0,y0] = curve[i], [z1,y1] = curve[i+1]; f.push(...Br(-.22, Math.min(y0,y1) + .02, z0, .22, Math.max(y0,y1) + .085, z1 + .004, 'k', .015));
+      if (i % 3 === 1) for (const x of [-.11, .0, .11]) f.push(...Ba0(x, Math.max(y0,y1) + .088, (z0 + z1)/2, .012, 'cn', 6, 4)); }
+    f.push(...tf(P(0,0,.07,.07,-.2,.2,12,'k'), p => [p[1], p[2] + .82, p[0] - .48]));
+    return f; },
+  // a cube armchair: a yellow tube cage with rounded corners, fat pink cushions edged in white piping
+  cubechair: () => { const f = [], X = .41, Z0 = .35, Y = [.02, .63];
+    for (const x of [-X, X]) for (const z of [-Z0, Z0]){ f.push(...rodAB([x, 0, z], [x, .64, z], .017, 'g', 8)); for (const y of Y) f.push(...Ba0(x, y, z, .024, 'g', 8, 5)); }
+    for (const y of Y){ for (const z of [-Z0, Z0]) f.push(...rodAB([-X, y, z], [X, y, z], .017, 'g', 8)); for (const x of [-X, X]) f.push(...rodAB([x, y, -Z0], [x, y, Z0], .017, 'g', 8)); }
+    const cush = (x0, y0, z0, x1, y1, z1) => { f.push(...Br(x0, y0, z0, x1, y1, z1, 'k', .05)); f.push(...B0(x0 + .02, y1 - .004, z1 - .006, x1 - .02, y1 + .004, z1 + .002, 'w')); };
+    cush(-.39,.06,-.32,.39,.28,.33); cush(-.39,.28,-.33,.39,.64,-.17); cush(-.39,.24,-.32,-.25,.6,.33); cush(.25,.24,-.32,.39,.6,.33); cush(-.24,.28,-.15,.24,.37,.3);
+    return f; },
+  // a bookcase that bends: wavy shelves in white and pink, striped and plain posts at odd places, a black plinth, books leaning, a yellow ball on top
+  squiggle: () => { const f = Z(Br(-.5,0,-.18,.5,.06,.18,'k',.01), Ba(.3,1.38,0,.08,'yl',12,7));
+    [[.06,.5,'w'],[.5,.9,'pk'],[.9,1.3,'w']].forEach(([y0, y1, c], li) => {
+      for (let i=0;i<12;i++){ const xa = -.5 + i/12, xb = xa + 1/12 + .002, w = Math.sin((xa + .04)*7 + li)*.035; f.push(...B0(xa, y1 - .04 + w, -.18, xb, y1 + w, .18, c)); }
+      for (const [x, cc] of [[-.46 + li*.08, 'k'], [.1 - li*.1, 'tq'], [.44 - li*.05, 'k']]){ const top = y1 - .04 + Math.sin((x + .04)*7 + li)*.035; f.push(...P(x, 0, .03, .03, y0, top, 10, cc)); if (cc === 'tq') for (let k=0;k<3;k++) f.push(...P(x, 0, .032, .032, y0 + .06 + k*.1, y0 + .09 + k*.1, 10, 'w')); }
+      for (let k=0;k<4;k++){ const bx = -.38 + li*.12 + k*.06, base = y0 + .02 + (li > 0 ? Math.sin((bx + .04)*7 + li - 1)*.035 : 0); f.push(...tf(B0(-.02, 0, -.1, .02, .18 + (k % 2)*.05, .12, ['b','yl','rd','w'][(k + li) % 4]), p => { const q = rotZ(k === 3 ? -.25 : 0)(p); return [q[0] + bx, q[1] + base, q[2]]; })); }
+    });
+    return f; },
+  // a two-seater on a bent steel tube outline with rounded corners, thick brown cushions with seams and buttons, a black base board
+  tubesofa: () => { const f = [], g = 'g';
+    for (const x of [-.78, .78]){ f.push(...rodAB([x, 0, -.32], [x, .66, -.32], .02, g, 8), ...rodAB([x, 0, .32], [x, .62, .32], .02, g, 8), ...rodAB([x, .62, .32], [x, .66, -.32], .02, g, 8), ...rodAB([x, .02, -.32], [x, .02, .32], .02, g, 8));
+      for (const [y, z] of [[.66, -.32], [.62, .32], [.02, -.32], [.02, .32]]) f.push(...Ba0(x, y, z, .026, g, 8, 5)); }
+    f.push(...rodAB([-.78, .02, -.32], [.78, .02, -.32], .02, g, 8), ...rodAB([-.78, .02, .32], [.78, .02, .32], .02, g, 8), ...rodAB([-.78, .66, -.32], [.78, .66, -.32], .02, g, 8));
+    f.push(...Br(-.74,.06,-.3,.74,.2,.32,'k',.02));
+    for (const x0 of [-.74, .01]){ f.push(...Br(x0,.2,-.24,x0 + .73,.38,.3,'f',.07), ...Br(x0,.36,-.32,x0 + .73,.7,-.16,'f',.07));
+      f.push(...B0(x0 + .04, .375, .295, x0 + .69, .385, .302, 'bk2'), ...B0(x0 + .04, .53, -.163, x0 + .69, .54, -.157, 'bk2'));
+      for (const dx of [.18, .365, .55]) f.push(...Ba0(x0 + dx, .53, -.155, .014, 'bk2', 6, 4)); }
+    f.push(...Br(-.8,.2,-.3,-.7,.56,.3,'f',.05), ...Br(.7,.2,-.3,.8,.56,.3,'f',.05));
+    return f; },
+};
+for (const id in HQ13){ if (BYID[id]) BYID[id].b = HQ13[id]; }
 
 /* every plant in the warehouse is a fake: glossy plastic green, and the old price tag still tied to the pot */
 { const TAG = { plant:[.03,.25,.09,.21], cactus:[.03,.2,.075,.17], leafy:[.04,.31,.1,.235], minicactus:[.0,.075,.04,.072], hplant:[.02,.42,.08,.175] };
@@ -2258,6 +2515,83 @@ function catWeights(d){
     lavalamp:['Wax rises and falls in coloured water. Craven Walker\u2019s Astro lamp has been made in Britain since 1963.', '色のついた水の中で、ろうが上がったり下がったりする。クレイヴン・ウォーカーの「アストロ」は1963年からイギリスで作られている']
   });
 })();
+/* ---- finer models for the pieces that the artists' set rebuilt: these come after it, so they replace its shapes ---- */
+const HQ14 = {
+  // shop fluorescent fittings in colour: a white metal pan, round tubes with grey end caps and pins, lit
+  neon_open: () => { const f = [];
+    ['nr','ny','nc','np'].forEach((c, i) => { const x = -.27 + i*.18;
+      f.push(...Br(x - .032, -.25, 0, x + .032, .25, .024, 'w', .006));
+      for (const y of [-.235, .235]) f.push(...Br(x - .02, y - .015, .022, x + .02, y + .015, .05, 'g', .004));
+      f.push(...P(x, .042, .014, .014, -.22, .22, 10, c));
+      for (const y of [-.25, .25]) for (const dx of [-.006, .006]) f.push(...B0(x + dx - .002, y - .006, .04, x + dx + .002, y + .006, .044, 'k')); });
+    return f; },
+  // a canvas in one colour on a deep stretcher, cut open in three long slits whose edges curl back, black behind
+  neon_heart: () => { const f = Z(Br(-.36,-.24,0,.36,.24,.035,'rd',.004), B0(-.33,-.21,-.004,.33,.21,0,'bk'));
+    for (const [cx, cy, h, a] of [[-.15, .03, .2, .2], [.02, -.01, .24, -.05], [.18, .04, .18, .1]]){
+      const w = .014, pts = Array.from({length:8}, (_, i) => { const t = i/7*Math.PI; return [Math.sin(t)*w, -Math.cos(t)*h/2]; }), back = pts.map(([x, y]) => [-x, y]).reverse();
+      const ring = [...pts, ...back].map(([x, y]) => { const q = rotZ(a)([x, y, 0]); return [q[0] + cx, q[1] + cy, .0355]; });
+      const fc = {c:'k', p:ring}; if (dot(newell(fc.p), [0,0,1]) < 0) fc.p.reverse(); f.push(fc);
+      for (const sd of [-1, 1]) f.push(...tf(B0(-.004, -h/2*.9, 0, .004, h/2*.9, .008, 'rd'), p => { const q = rotZ(a)([p[0] + sd*(w + .003), p[1], p[2]]); return [q[0] + cx, q[1] + cy, q[2] + .035]; })); }
+    return f; },
+  // neon bent by hand into two loops and a line, black electrode caps at the ends, loose wire to a small transformer at the foot
+  neon_bolt: () => { const f = [], path = (pts, c) => { for (let i=1;i<pts.length;i++) f.push(...rodAB([pts[i-1][0], pts[i-1][1], .035], [pts[i][0], pts[i][1], .035], .009, c, 6)); f.push(...Ba0(pts[0][0], pts[0][1], .035, .016, 'k', 6, 4), ...Ba0(pts[pts.length-1][0], pts[pts.length-1][1], .035, .016, 'k', 6, 4)); };
+    const arc = (cx, cy, r, a0, a1) => Array.from({length:17}, (_, i) => { const t = a0 + (a1 - a0)*i/16; return [cx + Math.cos(t)*r, cy + Math.sin(t)*r]; });
+    path(arc(-.16, .02, .16, Math.PI*.1, Math.PI*1.25), 'np'); path(arc(.12, -.04, .19, -Math.PI*.15, Math.PI*.95), 'nc'); path([[-.38,-.2],[-.22,-.2],[-.1,-.06]], 'ny');
+    const wire = pts => { for (let i=1;i<pts.length;i++) f.push(...rodAB([pts[i-1][0], pts[i-1][1], .03], [pts[i][0], pts[i][1], .03], .003, 'k', 4)); };
+    wire([[-.38,-.2],[-.36,-.26],[-.2,-.3],[.0,-.27]]); wire([[.3,-.1],[.32,-.22],[.12,-.29],[.0,-.27]]); wire([[-.29,.14],[-.34,.25]]); wire([[.07,.15],[.1,.27]]);
+    f.push(...Br(-.05,-.31,.01,.06,-.24,.06,'k',.008), ...B0(-.03,-.27,.06,.04,-.255,.062,'w'));
+    return f; },
+  // four open boxes of plywood with the plies showing on every front edge, one box backed in a single strong colour
+  flatshelf: () => { const f = [];
+    for (let i=0;i<2;i++) for (let j=0;j<2;j++){ const x0 = -.42 + i*.42, y0 = j*.42, x1 = x0 + .42, y1 = y0 + .42, c = (i + j) % 2 ? 'fw' : 'fpq', t = .022;
+      f.push(...B0(x0, y0, -.2, x1, y0 + t, .2, c), ...B0(x0, y1 - t, -.2, x1, y1, .2, c), ...B0(x0, y0 + t, -.2, x0 + t, y1 - t, .2, c), ...B0(x1 - t, y0 + t, -.2, x1, y1 - t, .2, c), ...B0(x0 + t, y0 + t, -.2, x1 - t, y1 - t, -.18, i === 1 && j === 1 ? 'rd' : c));
+      for (let k=1;k<4;k++){ const d = k*t/4; f.push(...quadZ(x0, y0 + d - .0015, x1, y0 + d + .0015, .2005, 'bk'), ...quadZ(x0, y1 - d - .0015, x1, y1 - d + .0015, .2005, 'bk'), ...quadZ(x0 + d - .0015, y0 + t, x0 + d + .0015, y1 - t, .2005, 'bk'), ...quadZ(x1 - d - .0015, y0 + t, x1 - d + .0015, y1 - t, .2005, 'bk')); } }
+    return f; },
+  // an oak top with a dark edge band on folded steel legs that widen towards the floor, a steel drawer with a pull, a back rail
+  plydesk: () => { const f = Z(Br(-.6,.72,-.32,.6,.76,.32,'fw',.008), B0(-.6,.72,.32,.6,.76,.323,'bk'));
+    for (const x of [-.52,.52]){ f.push(...tf(Z(Br(-.022,0,-.3,.022,.045,.3,'g',.008), Br(-.022,.04,-.07,.022,.72,.07,'g',.008)), p => [p[0] + x, p[1], p[2]*(1 - p[1]*.55)]));
+      f.push(...tf(Z(B0(-.024,.04,-.072,.024,.72,-.06,'k')), p => [p[0] + x, p[1], p[2]*(1 - p[1]*.55)])); }
+    f.push(...Br(-.52,.62,-.29,.52,.68,-.24,'g',.006), ...Br(-.3,.6,-.28,.3,.72,.28,'g',.008), ...B0(-.29,.66,.28,.29,.665,.284,'k'), ...Br(-.07,.625,.28,.07,.645,.31,'k',.006));
+    return f; },
+  // a table of thick clear acrylic: the top and the two sides as slabs, their cut edges glowing, faint lines where the sheets were bonded, small pads under the feet
+  glasstable: () => { const f = Z(Br(-.5,.38,-.28,.5,.42,.28,'wtl',.006), Br(-.5,0,-.28,-.46,.38,.28,'wtl',.006), Br(.46,0,-.28,.5,.38,.28,'wtl',.006));
+    f.push(...B0(-.5,.418,.278,.5,.422,.282,'nc'), ...B0(-.5,.38,.278,.5,.384,.282,'nc'));
+    for (const x of [-.5, .46]) f.push(...B0(x,0,.278,x + .04,.38,.282,'nc'), ...B0(x,.004,.278,x + .04,.008,.282,'nc'));
+    for (const z of [-.14, 0, .14]) f.push(...B0(-.46, .4205, z - .002, .46, .4215, z + .002, 'wtl^'));
+    for (const [x, z] of [[-.48,-.25],[-.48,.25],[.48,-.25],[.48,.25]]) f.push(...Br(x - .02, -.008, z - .02, x + .02, .002, z + .02, 'k', .004));
+    return f; },
+  // a soft seat of uneven lumps in loud colours, the seams between them stitched, a shine on the biggest
+  beanbag: () => { const f = [], lump = (x, y, z, r, c, sy) => f.push(...tf(Ba(0,0,0,r,c,14,8), p => { const w = 1 + .08*Math.sin(p[0]*17 + p[2]*11) + .06*Math.cos(p[1]*13); return [x + p[0]*w, Math.max(0, y + p[1]*(sy || 1)*w), z + p[2]*w]; }));
+    lump(0, .2, 0, .36, 'o', .62); lump(-.2, .3, -.14, .2, 'pk'); lump(.18, .34, -.16, .19, 'yl'); lump(0, .46, -.24, .17, 'tq'); lump(.24, .16, .2, .12, 'pk'); lump(-.26, .14, .18, .1, 'tq'); lump(.3, .26, -.02, .09, 'b');
+    for (let i=0;i<10;i++){ const a = -.6 + i*.13; f.push(...Ba0(Math.sin(a)*.3, .34 + Math.cos(a*2)*.02, -.12 + Math.cos(a)*.05, .008, 'w', 4, 3)); }
+    f.push(...Ba0(-.1, .41, .12, .05, 'o^', 8, 5, .3));
+    return f; },
+  // a wall of open black boxes packed with found wood, all painted the same black: turned spindles, wheels, slats, mouldings, a chair back
+  stepshelf: () => { const r = (k => () => (k = (k*9301 + 49297) % 233280)/233280)(9), f = [];
+    for (let i=0;i<3;i++) for (let j=0;j<3;j++){ const x0 = -.54 + i*.36, y0 = j*.4, x1 = x0 + .36, y1 = y0 + .4, cx = (x0 + x1)/2, cy = (y0 + y1)/2;
+      f.push(...Br(x0, y0, -.18, x1, y0 + .025, .18, 'k', .005), ...Br(x0, y1 - .025, -.18, x1, y1, .18, 'k', .005), ...Br(x0, y0, -.18, x0 + .025, y1, .18, 'k', .005), ...Br(x1 - .025, y0, -.18, x1, y1, .18, 'k', .005), ...B0(x0, y0, -.18, x1, y1, -.16, 'k'));
+      const kind = (i*3 + j*2) % 5;
+      if (kind === 0) for (let k=0;k<3;k++){ const x = x0 + .08 + k*.1; for (let s=0;s<5;s++){ const ya = y0 + .03 + s*.065, rr = .018 + (s % 2)*.012; f.push(...P(x, -.02, rr, rr*.8, ya, ya + .065, 8, 'k')); } }
+      else if (kind === 1){ f.push(...tf(P(0,0,.12,.12,-.03,.03,14,'k'), p => [p[0] + cx, p[2] + cy, p[1] - .02])); f.push(...tf(P(0,0,.03,.03,-.05,.05,8,'k'), p => [p[0] + cx, p[2] + cy, p[1] + .02])); for (let k=0;k<6;k++){ const a = k/6*Math.PI*2; f.push(...rodAB([cx, cy, .0], [cx + Math.cos(a)*.11, cy + Math.sin(a)*.11, .0], .008, 'k', 4)); } }
+      else if (kind === 2) for (let k=0;k<5;k++) f.push(...Br(x0 + .04 + k*.058, y0 + .04, -.12 + r()*.08, x0 + .08 + k*.058, y1 - .05 - r()*.1, .06 + r()*.06, 'k', .006));
+      else if (kind === 3) for (let k=0;k<4;k++){ const ya = y0 + .05 + k*.075; f.push(...Br(x0 + .04, ya, -.1, x1 - .04, ya + .03, .02 + k*.03, 'k', .008), ...tf(P(0,0,.015,.015,x0 + .04,x1 - .04,8,'k'), p => [p[1], ya + .04 + p[0], p[2] + .04 + k*.03])); }
+      else { f.push(...Br(cx - .1, y0 + .04, -.1, cx - .08, y1 - .04, .1, 'k', .005), ...Br(cx + .08, y0 + .04, -.1, cx + .1, y1 - .04, .1, 'k', .005)); for (let k=0;k<3;k++) f.push(...Br(cx - .08, y0 + .1 + k*.08, -.02, cx + .08, y0 + .12 + k*.08, .06, 'k', .005)); f.push(...tf(Ba(0,0,0,.06,'k',8,5,.6), p => [p[0] + cx, p[1] + y1 - .08, p[2] + .02])); }
+    }
+    return f; },
+  // a mobile of bent wire: arms that curve a little, loops where they hang, flat leaves of uneven shape in red, black, yellow and blue, a small weight at one end
+  mobile: () => { const f = [], w = (pts) => { for (let i=1;i<pts.length;i++) f.push(...rodAB([pts[i-1][0], pts[i-1][1], 0], [pts[i][0], pts[i][1], 0], .004, 'k', 4)); };
+    const arm = (x0, y0, x1, y1, sag) => w(Array.from({length:7}, (_, i) => { const t = i/6; return [x0 + (x1 - x0)*t, y0 + (y1 - y0)*t - Math.sin(t*Math.PI)*sag]; }));
+    const leaf = (x, y, r, c, sx, rot) => { const n = 9, pts = Array.from({length:n}, (_, i) => { const a = i/n*Math.PI*2, rr = r*(1 + .18*Math.sin(i*2.3 + r*40)); return [Math.cos(a)*rr*(sx || 1), Math.sin(a)*rr]; });
+      const ring = pts.map(([px, py]) => { const q = rotZ(rot || 0)([px, py, 0]); return [q[0] + x, q[1] + y]; }), front = ring.map(([px, py]) => [px, py, .005]), backF = ring.map(([px, py]) => [px, py, -.005]).reverse();
+      const a = {c, p:front}, b = {c, p:backF}; if (dot(newell(a.p), [0,0,1]) < 0) a.p.reverse(); if (dot(newell(b.p), [0,0,-1]) < 0) b.p.reverse(); f.push(a, b);
+      for (let i=0;i<n;i++){ const j = (i + 1)%n, q = {c, p:[[ring[i][0], ring[i][1], -.005], [ring[j][0], ring[j][1], -.005], [ring[j][0], ring[j][1], .005], [ring[i][0], ring[i][1], .005]]}; const mid = [(ring[i][0] + ring[j][0])/2 - x, (ring[i][1] + ring[j][1])/2 - y, 0]; if (dot(newell(q.p), mid) < 0) q.p.reverse(); f.push(q); } };
+    const loop = (x, y) => f.push(...tf(ringH(.012, 0, .003, 'k', 8), p => [p[0] + x, y + p[2], p[1]]));
+    w([[0,.5],[0,.43]]); loop(0, .43); arm(-.4, .42, .3, .44, .015); w([[-.4,.42],[-.4,.3]]); leaf(-.4, .23, .075, 'rd', 1.3, .3);
+    w([[.3,.44],[.3,.35]]); loop(.3, .35); arm(.05, .34, .5, .32, .012); w([[.05,.34],[.05,.23]]); leaf(.05, .16, .065, 'k', 1.2, -.2);
+    w([[.5,.32],[.5,.21]]); leaf(.5, .15, .055, 'yl', .9, .5); w([[-.12,.43],[-.12,.31]]); leaf(-.12, .25, .05, 'b', 1.4, -.4); f.push(...Ba0(.3, .44, 0, .012, 'k', 6, 4));
+    return f; },
+};
+for (const id in HQ14){ if (BYID[id]) BYID[id].b = HQ14[id]; }
 AX_IDS = ITEMS.filter(it => it.ax).map(it => it.id);
 const CAT_LIST = {}; for (const it of ITEMS){ if (it.ax) continue; (CAT_LIST[it.cat] = CAT_LIST[it.cat] || []).push(it.id); }   // the artists' finds come only from their own rare roll
 
@@ -7047,7 +7381,7 @@ if (document.addEventListener){ let lastEnd = 0;
 $('titleBtn') && $('titleBtn').addEventListener('click', () => { save(); try{ location.reload(); }catch(e){} });
 /* moving a save to another browser: everything (the game and the minigame records) as one line of text.
    CO2SAVE1: then base64 of {app, v, s, mg}. A save from any earlier version loads, and load() brings it up to date */
-const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 100;
+const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 105;
 function saveCode(){ save(); let mg = {}; try{ mg = JSON.parse(localStorage.getItem(KEY + '_mg') || '{}') || {}; }catch(e){}
   const json = JSON.stringify({ app:'co2', v:SAVE_V, s:S, mg }); return SAVE_TAG + btoa(unescape(encodeURIComponent(json))); }
 function readSaveCode(t){
