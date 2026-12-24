@@ -779,9 +779,9 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="howto" id="titleNote"></div>
   <div class="outside" id="outside"><i class="dot"></i><span class="k">OUTSIDE CO2</span><span class="v num" id="outsideVal">41,206.38</span><span class="u">PPM</span><span class="no">NO ENTRY<span class="ja">外出不可</span></span></div>
   <div class="tapgo">TAP TO START / タップで開始</div>
-  <div class="sndnote">SOUND ON<span class="ja">音が出ます。鳴らないときはマナーモードを確認</span></div>
+  <div class="sndnote">SOUND ON<span class="ja">音が出ます。消音モードでも鳴ります</span></div>
   <div class="proto">PROTOTYPE — 試作版</div>
-  <div class="ver" id="verTag"><i></i>BUILD <b>v106</b><span class="ja">版</span></div>
+  <div class="ver" id="verTag"><i></i>BUILD <b>v107</b><span class="ja">版</span></div>
 </div>
 
 <!-- JOB BOARD -->
@@ -7383,7 +7383,7 @@ if (document.addEventListener){ let lastEnd = 0;
 $('titleBtn') && $('titleBtn').addEventListener('click', () => { save(); try{ location.reload(); }catch(e){} });
 /* moving a save to another browser: everything (the game and the minigame records) as one line of text.
    CO2SAVE1: then base64 of {app, v, s, mg}. A save from any earlier version loads, and load() brings it up to date */
-const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 106;
+const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 107;
 function saveCode(){ save(); let mg = {}; try{ mg = JSON.parse(localStorage.getItem(KEY + '_mg') || '{}') || {}; }catch(e){}
   const json = JSON.stringify({ app:'co2', v:SAVE_V, s:S, mg }); return SAVE_TAG + btoa(unescape(encodeURIComponent(json))); }
 function readSaveCode(t){
