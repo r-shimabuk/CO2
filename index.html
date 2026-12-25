@@ -781,7 +781,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="tapgo">TAP TO START / タップで開始</div>
   <div class="sndnote">SOUND ON<span class="ja">音が出ます。消音モードでも鳴ります</span></div>
   <div class="proto">PROTOTYPE — 試作版</div>
-  <div class="ver" id="verTag"><i></i>BUILD <b>v107</b><span class="ja">版</span></div>
+  <div class="ver" id="verTag"><i></i>BUILD <b>v109</b><span class="ja">版</span></div>
 </div>
 
 <!-- JOB BOARD -->
@@ -2702,13 +2702,16 @@ const pxW = s => s.length ? s.length*6 - 1 : 0;
 function pxText(c, str, x, y, d, color, align){
   str = String(str).toUpperCase();
   const w = pxW(str)*d; x = Math.round(align === 'c' ? x - w/2 : align === 'r' ? x - w : x); y = Math.round(y);
-  c.save(); c.setTransform(1,0,0,1,0,0); c.fillStyle = color;
-  for (let i=0;i<str.length;i++){
-    const g = PXF[str[i]] || PXF['?'];
-    for (let r=0;r<7;r++) for (let q=0;q<5;q++) if (g.charCodeAt(r*5+q) === 49) c.fillRect(x + (i*6+q)*d, y + r*d, d, d);
-  }
-  c.restore(); return w;
+  // drawn dot by dot once, then kept as a small picture: the same words every frame cost one copy, not hundreds of dots (v108)
+  const key = str + '|' + d + '|' + color; let im = PXC.get(key);
+  if (!im){ im = document.createElement('canvas'); im.width = Math.max(1, w); im.height = 7*d; const ic = im.getContext('2d'); ic.fillStyle = color;
+    for (let i=0;i<str.length;i++){ const g = PXF[str[i]] || PXF['?'];
+      for (let r=0;r<7;r++) for (let q=0;q<5;q++) if (g.charCodeAt(r*5+q) === 49) ic.fillRect((i*6+q)*d, r*d, d, d); }
+    if (PXC.size > 400) PXC.clear(); PXC.set(key, im); }
+  if (w > 0){ c.save(); c.setTransform(1,0,0,1,0,0); c.drawImage(im, x, y); c.restore(); }
+  return w;
 }
+var PXC = new Map();
 /* any font (Japanese too), drawn once with hard edges: smoothing is thresholded away, then cached */
 const CRISP = new Map();
 function crispText(txt, font, color){
@@ -2935,9 +2938,9 @@ function paintBg(c, w, h){
   if (THEME.bg2){ const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, THEME.bg); g.addColorStop(1, THEME.bg2); c.fillStyle = g; } else c.fillStyle = THEME.bg;
   c.fillRect(0, 0, w, h);
 }
-function present(time){
+function present(time, noPost){
   bx.setTransform(1,0,0,1,0,0);
-  camPost(TNOW);
+  if (!noPost) camPost(TNOW);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.imageSmoothingEnabled = false;
   paintBg(ctx, W, H);
@@ -2971,7 +2974,7 @@ function clipHalf(poly, k, v, keepLess){
 }
 
 /* ---------- ROOM (fixed security camera in the ceiling corner, fisheye) ---------- */
-const R = 3.5, ROOM_SC = .9, WALL_SC = 1.15, ITEM_SC = .7;   // ITEM_SC: things you bring home are drawn a little smaller
+const R = 3.5, ROOM_SC = .9, WALL_SC = 1.15, ITEM_SC = .8;   // .7 until v107: things looked small and far apart (user 12-25)   // ITEM_SC: things you bring home are drawn a little smaller
 const cross = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
 const RC = { pos:[0, 1.7, 3.1], tgt:[0, 1.7, -3.5], K:200, cx:0, cy:0, vx0:0, vy0:0, vx1:0, vy1:0 };
 let rcF = norm(sub(RC.tgt, RC.pos)), rcR = norm(cross(rcF, [0,1,0])), rcU = cross(rcR, rcF);
@@ -2999,11 +3002,15 @@ const CELLS = []; for (let i=0;i<7;i++) for (let j=0;j<7;j++) CELLS.push([-3+i, 
 // (-3,-3) oxygen maker, (-3,-2)(-3,-1) bed, (-1,-3) terminal desk, (-1,-2) its chair
 const RESERVED = new Set([0, 1, 2, 7, 14, 15, 42]);   // 7 also holds the oxygen tank   // 7: radio, 42: television
 // the two rows nearest the camera stay clear, so nothing sits right in front of the lens
-for (let i=0;i<7;i++){ RESERVED.add(i*7+5); RESERVED.add(i*7+6); if (i > 0 && i < 6) RESERVED.add(i*7+4); }
+// (v108: the row behind that is open again, and the second row at the sides, so the room does not look empty in front)
+for (let i=0;i<7;i++){ if (i < 6) RESERVED.add(i*7+5); }   // (v108: the strip along the wall behind CAM 01 is a wall like the others)
+RESERVED.add(6);
+RESERVED.add(5);   // the door on the left wall
 /* cells against a wall are filled first */
-const NEARWALL = new Set(); for (let i=0;i<CELLS.length;i++){ const [x, z] = CELLS[i]; if (x === -3 || x === 3 || z === -3) NEARWALL.add(i); }
+const NEARWALL = new Set(); for (let i=0;i<CELLS.length;i++){ const [x, z] = CELLS[i]; if (x === -3 || x === 3 || z === -3 || z === 3) NEARWALL.add(i); }
 const WALL_SLOTS = [];
 for (const v of [1.3, 2.35]){ for (const u of [-.5]) WALL_SLOTS.push(['b',u,v]); for (const u of [-2.6,-1.35,.9]) WALL_SLOTS.push(['l',u,v]); for (const u of [-2.6,-1.3,0,1.3]) WALL_SLOTS.push(['r',u,v]); }
+for (const v of [1.3, 2.2]) for (const u of [-2.3,-1.1,1.1,2.3]) WALL_SLOTS.push(['f',u,v]);   // the wall behind CAM 01 (added at the end, so saved places keep their numbers)
 const WIN = { x0:.55, x1:2.75, y0:1.05, y1:2.65 };   // window on the back wall
 const WIN_PTS = [[WIN.x0,WIN.y0,-3.5],[WIN.x1,WIN.y0,-3.5],[WIN.x1,WIN.y1,-3.5],[WIN.x0,WIN.y1,-3.5]];
 const toFloor = p => { const t = p[1]/LK[1]; return [p[0]-LK[0]*t, 0, p[2]-LK[2]*t]; };
@@ -3061,6 +3068,7 @@ function buildRoomBase0(){
   L0(B(WIN.x0,WIN.y0,-3.7,WIN.x1,WIN.y1,-3.62,'e'));
   LW(B(-3.62,0,-3.5,-3.5,3.2,3.62,wallM));
   LW(B(3.5,0,-3.62,3.62,3.2,3.62,wallM));
+  LW(B(-3.62,0,3.5,3.62,3.2,3.62,wallM));   // the wall behind the usual camera: seen when the camera is turned
   L0(B(-3.62,3.2,-3.62,3.62,3.34,3.62,ceilM));
   if (hasFix('fx_ceil')){
     for (let x=-2.4; x<3.5; x+=1.2) L1(B(x-.012,3.185,-3.5,x+.012,3.2,3.5,'k'));
@@ -3079,6 +3087,7 @@ function buildRoomBase0(){
     }
     L1(B(-3.5,0,-3.5,WIN.x0,.12,-3.45,'k')); L1(B(WIN.x1,0,-3.5,3.5,.12,-3.45,'k')); L1(B(WIN.x0,0,-3.5,WIN.x1,.12,-3.45,'k'));
     L1(B(-3.5,0,-3.45,-3.45,.12,3.5,'k'));
+    L1(B(-3.5,0,3.45,3.5,.12,3.5,'k')); L2(B(.42,1.1,3.47,.54,1.26,3.5,'w')); L2(B(.46,1.15,3.46,.5,1.21,3.47,'k'));
   }
   // rugs: every rug and floor mat you own lies on the plain floor at once, each in its own spot (SHUFFLE moves them)
   { const own = ['fx_rug','fx_rug2','fx_rug3','fx_floor','fx_floor2','fx_floor3','fx_floor4'].filter(hasFix);
@@ -3105,6 +3114,12 @@ function buildRoomBase0(){
   if (!hasFix('fx_fan')) for (let x=-2.15;x<-1.4;x+=.11) L2(B(x,2.58,-3.46,x+.05,2.77,-3.44,'k'));
   else L2(B(-2.16,2.57,-3.46,-1.44,2.6,-3.43,'g')), L2(B(-2.16,2.75,-3.46,-1.44,2.78,-3.43,'g'));
   L2(B(-.9,.28,-3.5,-.74,.42,-3.47,'w')); L2(B(-3.5,1.1,1.0,-3.47,1.26,1.12,'w'));
+  // the security cameras: one under the ceiling above each of the four views (CAM 01 to 04), so a turned view shows the others (user 12-25)
+  { const head = tf(Z(B(-.05,-.05,-.13,.05,.05,.07,'w'), B(-.058,.05,-.17,.058,.06,.07,'w'), B(-.045,-.045,.07,.045,.045,.1,'k'),
+        disc(0,0,-.137,.036,.016,10,'k'), disc(0,0,-.148,.024,.006,10,'nc'), B(.006,.006,-.153,.015,.015,-.15,'e'), B(.028,-.034,-.132,.04,-.022,-.129,'rd')), p => { const q = rotX(-.3)(p); return [q[0], q[1] - .16, q[2]]; });
+    const rig = Z(P(0,0,.065,.065,-.016,0,8,'w'), P(0,0,.03,.03,-.03,-.016,8,'k'), B(-.012,-.16,-.012,.012,-.03,.012,'k'), head);
+    for (let k=0;k<4;k++){ const a = k*Math.PI/2, c = Math.cos(a), sn = Math.sin(a);
+      L2(tf(rig, p => { const x = p[0]*2, y = p[1]*2 + 3.2, z = p[2]*2 + 3.22; return [x*c + z*sn, y, -x*sn + z*c]; })); } }   // twice the modelled size, so it reads from across the room
   // door on the left wall
   L2(B(-3.5,0,1.75,-3.44,2.25,2.85,'k')); L2(B(-3.44,.05,1.82,-3.4,2.18,2.78,'tq'));
   L2(B(-3.4,1.4,1.95,-3.38,1.95,2.25,'e')); L2(B(-3.4,.95,2.6,-3.34,1.05,2.7,'o'));
@@ -3228,7 +3243,7 @@ function commitPlacement(def, pl, idx){
   if (pl.k === 's'){ const sl = shelfSlots.get(pl.o), q = sl && sl[pl.j]; if (q) q.used = true; return; }
   cellH[pl.c] = def.id === 'ax_mon_rug' ? Math.max(cellH[pl.c], .02) : pl.y + def.h*ITEM_SC;
   if (def.cat === 'shelf' && idx != null){
-    const [X, Z0] = CELLS[pl.c], rot = (pl.r || 0)*Math.PI/2, c = Math.cos(rot), sn = Math.sin(rot), SC = ITEM_SC;
+    const X = CELLS[pl.c][0] + (pl.ox || 0), Z0 = CELLS[pl.c][1] + (pl.oz || 0), rot = (pl.r || 0)*Math.PI/2 + (pl.rj || 0), c = Math.cos(rot), sn = Math.sin(rot), SC = ITEM_SC;
     shelfSlots.set(idx, def.slots.map(([sx, sy, sz]) => ({ x:sx*SC*c + sz*SC*sn + X, y:pl.y + sy*SC, z:-sx*SC*sn + sz*SC*c + Z0, rot, used:false, book:!!def.books })));
   }
 }
@@ -3245,10 +3260,11 @@ function placeXf(def, pl){
     const sc = WALL_SC*.8;
     if (w === 'b') return {sc, rot:0, x:u, y:v, z:-3.5 + o};
     if (w === 'r') return {sc, rot:-Math.PI/2, x:3.5 - o, y:v, z:u};
+    if (w === 'f') return {sc, rot:Math.PI, x:u, y:v, z:3.5 - o};
     return {sc, rot:Math.PI/2, x:-3.5 + o, y:v, z:u};
   }
-  const [x,z] = CELLS[pl.c];
-  return {sc:ITEM_SC, rot:(pl.r || 0)*Math.PI/2, x, y:pl.y, z};
+  const x = CELLS[pl.c][0] + (pl.ox || 0), z = CELLS[pl.c][1] + (pl.oz || 0);
+  return {sc:ITEM_SC, rot:(pl.r || 0)*Math.PI/2 + (pl.rj || 0), x, y:pl.y, z};
 }
 function facesForPlaced(def, pl){
   const t = placeXf(def, pl); if (!t) return [];
@@ -3294,7 +3310,7 @@ const SPOTS = [
   [ 0, 0,0,'table rug any',1.2], [-1,-1,0,'any seat',1.25], [ 2, 0,3,'any seat',1.3], [-1, 0,1,'any seat',1.35], [-2, 0,0,'any',1.6], [ 3,-2,3,'tall any',1.5], [ 3,-1,3,'tall sofa any',1.55],
   [-3, 0,1,'tall sofa any',1.5], [-3, 1,1,'tall any',1.9], [ 3, 0,3,'tall any',1.85], [ 3, 1,3,'tall any',2.2], [ 0, 1,0,'any',2.0], [ 1, 1,0,'any',2.05], [-1, 1,0,'any',2.1], [ 2, 1,0,'any',2.15], [-2, 1,1,'any',2.4],
   [-3, 2,1,'tall any',3.0], [ 3, 2,3,'tall any',3.0], [-2, 2,0,'any',3.5], [-1, 2,0,'any',3.4], [ 0, 2,0,'any',3.3], [ 1, 2,0,'any',3.3], [ 2, 2,0,'any',3.5],
-  [-3, 3,1,'any',4.5], [-2, 3,0,'any',4.4], [-1, 3,0,'any',4.2], [ 0, 3,0,'any',4.1], [ 1, 3,0,'any',4.1], [ 2, 3,0,'any',4.3], [ 3, 3,3,'any',4.5]
+  [-2, 3,2,'tall low any',2.75], [-1, 3,2,'tall low any',2.65], [ 0, 3,2,'low tall any',2.9], [ 1, 3,2,'tall low any',2.65], [ 2, 3,2,'tall low any',2.75], [ 3, 3,3,'tall any',2.8]
 ].map(([x, z, r, roles, pri]) => ({x, z, r, c:CELL_AT(x, z), roles:new Set(roles.split(' ')), pri, low:z === -3 && x >= 1 && x <= 2}));   // low: under the window
 const SURF = new Set(['table','glasstable','terrazzo','zigtable','plydesk','drawer','trolley','stool','cubestools','slabbench','flatshelf','gridcab','ax_mem_shelf','cubeshelf','crate']);
 function roleOf(def){ if (def.cat === 'shelf' && (def.h > 1)) return 'tall'; return ROLE_OF[def.id] || (isSmall(def) ? 'small' : 'big'); }
@@ -3333,7 +3349,18 @@ function planRoom(){
   capRoom();
   cellH = CELLS.map(()=>0); wallUsed = new Set(); wallExtra = 0; shelfSlots = new Map([['w', wallShelfSlots()]]); ceilUsed = new Set(); ceilExtra = 0;
   const seed = S.rugSeed || 7, hash = s => { let h = seed*131; for (let i=0;i<s.length;i++) h = (h*31 + s.charCodeAt(i)) % 1000003; return (h % 1000)/1000; };
-  const used = new Map(), tops = new Map(); let L = 0, Rt = 0;
+  const used = new Map(), tops = new Map(), offAt = new Map(); let L = 0, Rt = 0;
+  /* nothing sits exactly on the grid: each thing is nudged and turned a little, by its own name and the room's seed,
+     so the gaps differ and things in front can hide part of what is behind. Against a wall it only moves out from the wall. */
+  const nudge = (id, sp, role) => { const u = k => hash(id + k)*2 - 1, a = u('ox'), b = u('oz'), t = u('rj');
+    if (role === 'rug') return {ox:0, oz:0, rj:t*.06};
+    const calm = role === 'sofa' || role === 'table' || role === 'tall', mx = calm ? .14 : .28, mz = calm ? .16 : sp.z >= 0 ? .34 : .28;
+    let ox = a*mx, oz = b*mz, rj = t*(role === 'seat' ? .38 : calm ? .07 : .22);
+    if (sp.z === -3){ oz = Math.abs(b)*.2; if (role === 'tall') rj = t*.05; }
+    if (sp.z >= 1 && sp.z <= 2) oz = -.12 - Math.abs(b)*.3;   // the front rows lean back toward the rest, so they overlap what is behind and are less cut by the frame
+    if (sp.z === 3){ oz = -Math.abs(b)*.2; if (role === 'tall') rj = t*.05; }
+    if (Math.abs(sp.x) === 3){ ox = -Math.sign(sp.x)*Math.abs(a)*.2; if (role === 'tall') rj = t*.05; }
+    return {ox, oz, rj}; };
   const order = [], floor = [], rest = [];
   S.items.forEach((it, idx) => { const def = BYID[it.id]; if (!def || it.box) return; if (def.wall || def.cat === 'hang') rest.push(idx); else floor.push(idx); });
   // walls and ceiling keep the places they were given
@@ -3341,8 +3368,9 @@ function planRoom(){
   const ordOf = idx => S.items[idx].ord ?? idx;
   floor.sort((a, b) => ROLE_ORDER.indexOf(roleOf(BYID[S.items[a].id])) - ROLE_ORDER.indexOf(roleOf(BYID[S.items[b].id])) || ((ROLE_RANK.indexOf(S.items[a].id) + 1 || 99) - (ROLE_RANK.indexOf(S.items[b].id) + 1 || 99)) || ordOf(a) - ordOf(b));
   const put = (idx, sp, r, onTop) => { const it = S.items[idx], def = BYID[it.id], cv = it.pl && it.pl.cv != null ? it.pl.cv : Math.floor(hash(it.id + 'c')*5);
-    it.pl = {k:'f', c:sp.c, y:cellH[sp.c], r, cv}; commitPlacement(def, it.pl, idx); order.push(idx);
-    if (!onTop){ used.set(sp.c, def.id); if (SURF.has(def.id)) tops.set(sp.c, 0); if (sp.x < .5) L++; else Rt++; } };
+    const off = onTop ? (offAt.get(sp.c) || {ox:0, oz:0, rj:0}) : nudge(it.id + sp.c, sp, roleOf(def));
+    it.pl = {k:'f', c:sp.c, y:cellH[sp.c], r, cv, ox:off.ox, oz:off.oz, rj:off.rj + (onTop ? (hash(it.id + 't') - .5)*.5 : 0)}; commitPlacement(def, it.pl, idx); order.push(idx);
+    if (!onTop){ offAt.set(sp.c, off); used.set(sp.c, def.id); if (SURF.has(def.id)) tops.set(sp.c, 0); if (sp.x < .5) L++; else Rt++; } };
   for (const idx of floor){
     const it = S.items[idx], def = BYID[it.id], role = roleOf(def), hh = def.h*ITEM_SC;
     // small things: shelves first (books in order), then a free table top
@@ -3351,15 +3379,15 @@ function planRoom(){
       const tc = [...tops.keys()].filter(c => tops.get(c) < 1 && cellH[c] + hh < 2.4).sort((a, b) => cellH[a] - cellH[b] || hash(it.id + a) - hash(it.id + b));
       if (tc.length){ const c = tc[0]; tops.set(c, tops.get(c) + 1); put(idx, SPOTS.find(s => s.c === c) || {c, x:CELLS[c][0], z:CELLS[c][1]}, Math.floor(hash(it.id)*4), true); continue; }
     }
-    const fits = sp => !used.has(sp.c) && !RESERVED.has(sp.c) && !(BOX_N && BOX_CELLS.has(sp.c)) && !(sp.low && hh > .75) && !(role === 'tall' && sp.x === 0 && sp.z === -3 && hh > 1.6 && false);
+    const fits = sp => !used.has(sp.c) && !RESERVED.has(sp.c) && !(sp.z >= 1 && sp.z <= 2 && hh > (Math.abs(sp.x) < 3 || sp.z >= 2 ? .5 : 9)) && !(BOX_N && BOX_CELLS.has(sp.c)) && !(sp.low && hh > .75) && !(role === 'tall' && sp.x === 0 && sp.z === -3 && hh > 1.6 && false);
     // every spot is open to everything, but a thing's own kind of spot comes first; tall things stay on the walls
-    const onWall = sp => sp.z === -3 || Math.abs(sp.x) === 3;
+    const onWall = sp => Math.abs(sp.z) === 3 || Math.abs(sp.x) === 3;
     let cand = SPOTS.filter(fits); if (role === 'tall' && cand.some(onWall)) cand = cand.filter(onWall);
     if (cand.length){
       const score = sp => sp.pri - (sp.roles.has(role) ? 2 : 0) + (role === 'small' && !onWall(sp) ? 1.2 : 0) + Math.abs((L + (sp.x < .5 ? 1 : 0)) - (Rt + (sp.x < .5 ? 0 : 1)))*.25 + hash(it.id + sp.c)*.3;
       cand.sort((a, b) => score(a) - score(b)); const sp = cand[0];
-      let r = sp.roles.has(role) || Math.abs(sp.x) === 3 ? sp.r : 0; if (role === 'flamp' && sp.x > 1) r = 2;
-      if (role === 'rug'){ it.pl = {k:'f', c:sp.c, y:0, r:0, cv:it.pl && it.pl.cv != null ? it.pl.cv : 0}; commitPlacement(def, it.pl, idx); order.push(idx); continue; }
+      let r = sp.roles.has(role) || Math.abs(sp.x) === 3 || sp.z === 3 ? sp.r : 0; if (role === 'flamp' && sp.x > 1) r = 2;
+      if (role === 'rug'){ const off = nudge(it.id, sp, 'rug'); it.pl = {k:'f', c:sp.c, y:0, r:0, cv:it.pl && it.pl.cv != null ? it.pl.cv : 0, rj:off.rj}; commitPlacement(def, it.pl, idx); order.push(idx); continue; }
       put(idx, sp, r); continue;
     }
     // every spot is taken: pile on the lowest top that still has room
@@ -3546,10 +3574,23 @@ function liveFaces(t){
 let roomDark = 0, darkNoise = null;
 let camFocus = null, camZoom = 0, camStep = 0, viewBlack = 0, lightOnSnd = 0, jiriSaid = 0, flyerDue = 0;
 const ZOOM_MAX = 5.2;
+/* the camera can be turned round the room: tap the left or right edge of the picture (user 12-25). yawI counts quarter turns */
+let yawI = 0, yaw = 0;
+const yawCan = () => S.introSeen && S.tutDone && !opQ && !(opMsg && opMsg.hold) && !(END && END.on) && !flyerAnim;
+function tickYaw(dt){
+  if (!yawCan() && !(roomZ && roomZ.to > 0)) yawI = 0;   // the opening, the tutorial and the ending are seen from the usual corner
+  const to = yawI*Math.PI/2; if (yaw === to) return;
+  yaw += (to - yaw)*Math.min(1, dt*9); if (Math.abs(to - yaw) < .002) yaw = to;
+}
+function turnRoom(dir){ yawI += dir; beep(dir > 0 ? 760 : 640, .035, 'square', .03); setTimeout(() => beep(dir > 0 ? 980 : 520, .04, 'square', .025), 50); }
+const yawRot = p => { const c = Math.cos(yaw), s = Math.sin(yaw); return [p[0]*c + p[2]*s, p[1], -p[0]*s + p[2]*c]; };
+const yawOff = () => true;   // every view hides what is too close to its lens the same way (v108)
 function applyCam(){
   if (RC.K0 == null) return;
   const k = clamp(camZoom, 0, 1), tc = camFocus || tvLocal(-.055, .66, .29);
-  RC.tgt = [tc[0]*k, 1.7, -3.5 + (tc[2] + 3.5)*k];
+  RC.pos = yawRot([0, 1.7, 3.1]);
+  const base = yawRot([0, 1.7, -3.5]);
+  RC.tgt = [base[0] + (tc[0] - base[0])*k, 1.7, base[2] + (tc[2] - base[2])*k];
   rcF = norm(sub(RC.tgt, RC.pos)); rcR = norm(cross(rcF, [0,1,0])); rcU = cross(rcR, rcF);
   RC.K = RC.K0*Math.pow(ZOOM_MAX, k); RC.cx = RC.cx0; RC.cy = RC.cy0;   // zooming in log steps feels even
   if (k > 0){
@@ -3560,7 +3601,7 @@ function applyCam(){
   }
 }
 function wallAnchor(o){ const it = S.items[o.idx], tr = it && it.pl && it.pl.k === 'w' ? placeXf(o.def, it.pl) : null; if (!tr) return null;
-  const p = [tr.x, tr.y, tr.z], n = tr.rot === 0 ? [0,0,1] : tr.rot < 0 ? [-1,0,0] : [1,0,0]; return { p, n, d:Math.hypot(p[0]-RC.pos[0], p[1]-RC.pos[1], p[2]-RC.pos[2]) }; }
+  const p = [tr.x, tr.y, tr.z], n = tr.rot === 0 ? [0,0,1] : tr.rot < 0 ? [-1,0,0] : tr.rot > 3 ? [0,0,-1] : [1,0,0]; return { p, n }; }
 /* tap a thing in the room and the camera moves in on it, with its name and note; tap again and it pulls back */
 /* the artists' notes in short, plain Japanese, with full names as they are usually written in Japan (user 12-24) */
 const AX_NOTE_JA = {"tv": "古いテレビの箱を積んだロボット。ナムジュン・パイクは、古いテレビやラジオでロボットの家族を作った", "head": "デッサン用の石膏像。元の大理石の頭部は、今はルーヴル美術館にある", "cap": "デッサン用の石膏像。元の像は、ミケランジェロがメディチ家の礼拝堂のために彫った", "mug": "踊る人を、白い線でさっと描いたマグ。キース・ヘリングの絵は、太い線だけで楽しい動きが伝わる", "sofa": "まっすぐな線だけの、すっきりしたソファ。フローレンス・ノルは、整った家具やオフィスをデザインした", "chair": "持ち上げると驚くほど軽い椅子。ジオ・ポンティは、重さ約1.7kgの椅子をデザインした", "table": "チーク材の素朴なテーブル。ピエール・ジャンヌレは、インドの新しい街のために木の家具を作った", "lamp": "細い黒いアームの先に、小さなシェード。セルジュ・ムイユのランプは、虫の脚のような関節が美しい", "shelf": "簡素な木の棚。シャルロット・ペリアンは、木や籐のような身近な素材で家具を作った", "stool": "曲げた木の脚のスツール。アルヴァ・アアルトは、木をL字に曲げて脚にする方法を考えた", "drawer": "黒い引き出しのチェスト。倉俣史朗は、変わった形の引き出しの家具をいくつも作った", "books": "色紙を切り抜いたページだけの、文字のない本。ブルーノ・ムナーリは、目と手で読む本を作った", "comics": "人や動物や波を刷った木版のページ。葛飾北斎の「北斎漫画」は、絵の手本として広く読まれた", "paint1": "正方形の中に正方形を重ねた絵。ジョセフ・アルバースの絵は、となりの色で同じ色が違って見える", "paint2": "家電や家具の切り抜きを、ひとつの部屋に貼ったもの。リチャード・ハミルトンのコラージュ風", "portrait": "給水塔の白黒写真を9枚並べたもの。ベルント＆ヒラ・ベッヒャーは、同じ種類の建物を並べて見せた", "mountain": "朝に赤く染まった富士山の木版画。葛飾北斎の「冨嶽三十六景」の一枚のような絵", "stilllife": "暗い赤の地に、2つの色の面。マーク・ロスコの絵は、色の面がぼんやり光って見える", "clock": "棒の目盛りだけの、白い文字盤。マックス・ビルは、むだのない掛け時計をデザインした", "poster": "ひとつの顔を、派手な色で4回刷ったもの。アンディ・ウォーホル風だが、この顔は誰でもない", "shirt": "あざやかな円と面のシャツ。ソニア・ドローネーは、強い色が重なる布や服を作った", "jacket": "派手なピンクのジャケット。「ショッキングピンク」は、エルザ・スキャパレリを代表する色になった", "ax_paik_ticket": "ナムジュン・パイク展の半券。テレビを作品にした作家", "ax_paik_tv": "古いテレビと磁石。ナムジュン・パイクは、磁石でテレビの映像をゆがめて作品にした", "ax_buddha": "小さな仏像。ナムジュン・パイクの《TVブッダ》では、仏像が自分の映るテレビを見つめる", "ax_koons_cat": "ジェフ・クーンズの図録。表紙は文字だけ", "ax_koons_ticket": "ジェフ・クーンズ展の半券。ぴかぴかの《ラビット》が有名", "ax_fw_card": "落水荘の絵はがき。フランク・ロイド・ライトが設計した、滝の上の家", "ax_wr_lamp": "木と色ガラスのランプ。フランク・ロイド・ライト風の、あたたかい光", "ax_wr_chair": "背の高いオークの椅子。フランク・ロイド・ライト風の、まっすぐな背もたれ", "ax_lounger": "体にそって寝そべれる寝椅子。ル・コルビュジエ、ピエール・ジャンヌレ、シャルロット・ペリアンの寝椅子の風", "ax_corbu_book": "ル・コルビュジエの作品集。近代建築を代表する建築家", "ax_mon_rug": "赤・青・黄と黒い線のラグ。ピエト・モンドリアン風", "ax_boogie": "ブギウギのレコード。ピエト・モンドリアンは、ブギウギの音楽を絵にした", "ax_bauhaus_nb": "バウハウスのノート。ラースロー・モホイ＝ナジは、ここで教えていた", "ax_light_toy": "回って光を散らすおもちゃ。ラースロー・モホイ＝ナジは、光を動かす装置を作った", "ax_iron": "古いアイロン。マン・レイは、アイロンの底に鋲を並べて《贈り物》という作品にした", "ax_photo_paper": "印画紙の箱。マン・レイは、カメラを使わずにこれで写真を作った", "ax_mem_shelf": "にぎやかな色と形の棚。メンフィス風", "ax_mem_board": "くねくね柄の化粧板。メンフィス風", "ax_mem_flyer": "メンフィスのショールームのチラシ。派手な家具で世界を驚かせたグループ", "ax_gia_poster": "アルベルト・ジャコメッティ展のポスター。文字だけ", "ax_gia_cat": "アルベルト・ジャコメッティの図録。細く歩く人のブロンズで知られる", "crt": "取っ手のついた小さなテレビ。マルコ・ザヌーソ＆リチャード・サッパーの、持ち運べるテレビ風", "aquarium": "ガラスの箱に、拾った小さな物。ジョゼフ・コーネルの箱は、小さな物語が詰まっている", "lavalamp": "色のついた水の中で、ろうが上がったり下がったりする。エドワード・クレイヴン・ウォーカーの「アストロ」", "clock2": "あざやかな色の掛け時計。アレッサンドロ・メンディーニの、遊びのあるデザイン風", "bigcase": "派手な樹脂板の本棚。メンフィスの家具は、明るくて少し変", "cubeshelf": "白い開いた立方体を組んだもの。ソル・ルウィットは、同じ形のくり返しで作品を作った", "glasscase": "丁寧なスチールの台に載ったガラスのケース。カルロ・スカルパは、美術館の展示をデザインした", "crate": "梱包用の木箱の板。ヘリット・リートフェルトは、木箱の板で家具を作った", "paperback": "2色の帯の文庫本。ヤン・チヒョルトは、ペンギン・ブックスの表紙のルールを作った", "hardcover": "きっちりしたグリッドで組んだ3冊の本。ヨゼフ・ミューラー＝ブロックマンは、グリッドで知られる", "figure": "表面がざらざらした、細い人の像。アルベルト・ジャコメッティの人は、重さがないように見える", "trophy": "デッサン用の石膏像。ローマ時代の軍神の頭部で、飾りのある兜をかぶっている", "pendant": "シェードが電球を隠し、まぶしくない光にする。ポール・ヘニングセンのランプは、光がやさしい", "lantern": "竹の骨に和紙を張った明かり。イサム・ノグチの「AKARI」は、光が和紙ごしにやわらかく広がる", "mobile": "針金の腕に平たい形がつき、少しの風で回る。「モビール」という名前は、アレクサンダー・カルダーの動く作品から生まれた", "discoball": "光の点を散らす金属の球。オットー・ピーネは、穴に光を通して動く光の作品を作った", "birdcage": "曲げた針金で描いた鳥かご。アレクサンダー・カルダーは、針金で動物や人を作った", "chandelier": "細いアームに裸の電球。ジノ・サルファッティは、ミラノで照明の会社を作った", "neon_open": "市販の色つきの蛍光灯だけ。ダン・フレイヴィンは、蛍光灯の光で作品を作った", "neon_heart": "一色の画面を、刃で切り開いたもの。ルーチョ・フォンタナは、キャンバスを切って空間を見せた", "neon_bolt": "手で曲げたネオン管を、ゆるい針金で吊るしたもの。キース・ソニエは、ネオンを主な素材にした", "stringlights": "裸電球を連ねたひも。フェリックス・ゴンザレス＝トレスは、裸電球を連ねた作品を作った", "gridcab": "白地に小さな黒い四角のキャビネット。ヨーゼフ・ホフマンは四角が好きで、「四角のホフマン」と呼ばれた", "totem": "ぶつかり合う色の形を積んだもの。メンフィスの家具は、明るくて少し変", "tubechair": "曲げたスチールパイプと張った布。マルセル・ブロイヤーは、自転車のハンドルを見てパイプの家具を作った", "zigtable": "色がぶつかるジグザグの脚のテーブル。メンフィスの家具は、明るくて少し変", "flatshelf": "何も足さない合板の箱。ドナルド・ジャッドは、簡素な板で自分の家具を作った", "wavelamp": "派手な色と曲線のランプ。ヴェルナー・パントンは、あざやかな色が大好きだった", "cubechair": "黄色の枠に、太いピンクのクッション。メンフィスの家具は、明るくて少し変", "arclamp": "長いスチールの腕のランプ。カスティリオーニ兄弟は、既製の部品を上手に使った", "cubestools": "原色がぶつかる3つのスツール。メンフィスの家具は、明るくて少し変", "plydesk": "折り曲げたスチールの脚に、オークの天板。ジャン・プルーヴェは、曲げた鋼板で丈夫な家具を作った", "plychairs": "曲線に曲げた合板。チャールズ＆レイ・イームズは、合板を立体に曲げる実験を重ねた", "terrazzo": "まだら模様のテラゾーのテーブル。メンフィスの家具は、明るくて少し変", "divider": "黒い漆のついたて。アイリーン・グレイは、漆のついたてや家具を作った", "squiggle": "あちこちに傾く本棚。メンフィスの家具は、明るくて少し変", "tubesofa": "曲げたスチールパイプの骨組みのソファ。マルセル・ブロイヤーは、パイプの家具を最初に作った一人", "gridcabinet": "小さな四角の抜きのある扉。チャールズ・レニー・マッキントッシュは、家具を四角と格子で組み立てた", "mushlamp": "丸くつやのあるランプ。ヴェルナー・パントンは、丸い形とあざやかなプラスチックを好んだ", "glasstable": "向こうが透けて見えるテーブル。倉俣史朗は、アクリルやガラスで浮いているような家具を作った", "beanbag": "ぐにゃっとした、色あざやかな柔らかい椅子。ガエターノ・ペッシェの形は、遊び心にあふれている", "trolley": "車輪つきのプラスチックのワゴン。ジョエ・コロンボは、あざやかなプラスチックの家具をデザインした", "slabbench": "木の縁をそのまま残した厚い一枚板。ジョージ・ナカシマは、木の自然な形を生かした", "stepshelf": "端材を詰めた木の箱を、すべて黒く塗ったもの。ルイーズ・ネヴェルソンは、廃材で大きな黒い壁を作った"};
@@ -3605,85 +3646,167 @@ let RCACHE = null, rcT = -9, rcKey = '', rcMs = 0;
 const ROOM_STEP = 1/12;   // on a phone that takes long over a full picture, the picture is redrawn less often (down to 4 a second)
 let rcSlow = false;   // once a phone is found slow it stays in reuse mode until it is clearly quick again, so the picture does not switch back and forth
 const roomStep = () => { if (!rcSlow && rcMs > 16) rcSlow = true; else if (rcSlow && rcMs && rcMs < 9) rcSlow = false; return !rcSlow ? 0 : rcMs > 60 ? 1/4 : rcMs > 30 ? 1/6 : ROOM_STEP; };
-function renderRoom(time){
-  sunTick(time);
-  applyCam();
-  const rKey = [RC.K, RC.cx, RC.cy, RC.tgt && RC.tgt.join(), roomObjs.length, BW, BH, S.theme].join('|');
-  const rAnim = roomDirty || (END && END.on) || roomZ || camZoom > 0 || roomDark > 0 || tvPow > 0 || viewBlack > 0 || flyerAnim || (wev && wev.t > 0) || roomObjs.some(o => o.delay > 0 || o.dy > 0 || o.vy !== 0);
-  if (RCACHE && !rAnim && rKey === rcKey && time - rcT < roomStep() && time >= rcT && RCACHE.width === buf.width && RCACHE.height === buf.height){
-    bx.setTransform(1,0,0,1,0,0); bx.globalCompositeOperation = 'source-over'; bx.globalAlpha = 1; bx.drawImage(RCACHE, 0, 0); ROOM_STATS.reused++;
-  } else { ROOM_STATS.full++; const rc0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0;
-  beginBuf(0);
-  const list = [];
-  const addFaces = (faces, dy, obj) => {
-    for (const f of faces){
-      const p0 = dy ? [f.p[0][0], f.p[0][1]+dy, f.p[0][2]] : f.p[0];
-      if (dot(f.n, sub(RC.pos, p0)) <= 0) continue;
-      const ps = dy ? f.p.map(p => [p[0], p[1]+dy, p[2]]) : f.p;
-      const m = dy ? [f.m[0], f.m[1]+dy, f.m[2]] : f.m;
-      let d = Math.hypot(m[0]-RC.pos[0], m[1]-RC.pos[1], m[2]-RC.pos[2]);
-      if (obj && obj.def && obj.def.wall){ const wa = obj._wa || (obj._wa = wallAnchor(obj)); if (wa) d = wa.d - dot(sub(m, wa.p), wa.n); }   // pictures: the layers stacked on a board always come in front of it
-      list.push({L:f.L, d, ps, m, l:f.l, c:f.c, n:f.n, sh:f.sh, obj, w:f.w});
-    }
-  };
-  addFaces(roomBase, 0, null);
-  if (hasFix('fx_curtain')) addFaces(curtainFaces(time), 0, null);
-  addFaces(liveFaces(time), 0, null);
-  for (const o of roomObjs) if (o.shadow && o.delay <= 0 && !o.dy) addFaces(o.shadow, 0, null);
+/* redraw only the patches where something moved since the last frame */
+function roomPartial(time, pc){
+  const F = RFULL, dyn = [];
+  for (const [faces, obj] of roomDyn(time)) roomEntries(faces, 0, obj, dyn, true);
+  for (const e of dyn) e.sig = sigOf(e);
+  const now = new Set(dyn.map(e => e.sig)), was = new Set(F.prev.map(e => e.sig)), boxes = [];
+  for (const e of dyn) if (!was.has(e.sig)) boxes.push([e.x0, e.y0, e.x1, e.y1]);
+  for (const e of F.prev) if (!now.has(e.sig)) boxes.push([e.x0, e.y0, e.x1, e.y1]);
+  const lk = lampK(time); if (lk !== F.lk){ for (const e of F.lamps) boxes.push([e.x0, e.y0, e.x1, e.y1]); F.lk = lk; }
+  F.prev = dyn;
+  if (!boxes.length) return;
+  // join boxes that touch or sit close, so each changed place is one patch
+  const pad = 2, R = boxes.map(b => [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad]);
+  for (let joined = true; joined;){ joined = false;
+    for (let i=0;i<R.length && !joined;i++) for (let j=i+1;j<R.length;j++){ const a = R[i], b = R[j];
+      if (a[0] <= b[2] + 6 && b[0] <= a[2] + 6 && a[1] <= b[3] + 6 && b[1] <= a[3] + 6){ R[i] = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]; R.splice(j, 1); joined = true; break; } } }
+  dyn.sort(byLD);
+  const vx0 = Math.max(0, Math.floor(RC.vx0/PX)), vy0 = Math.max(0, Math.floor(RC.vy0/PX)), vx1 = Math.min(BW, Math.ceil(RC.vx1/PX)), vy1 = Math.min(BH, Math.ceil(RC.vy1/PX));
+  const rc = RCACHE.getContext('2d');
+  for (const r of R){
+    const X0 = Math.max(vx0, Math.floor(r[0]/PX)), Y0 = Math.max(vy0, Math.floor(r[1]/PX)), X1 = Math.min(vx1, Math.ceil(r[2]/PX)), Y1 = Math.min(vy1, Math.ceil(r[3]/PX));
+    if (X1 - X0 < 1 || Y1 - Y0 < 1) continue;
+    const rect = {x0:X0*PX, y0:Y0*PX, x1:X1*PX, y1:Y1*PX}, hit = e => !(e.x1 < rect.x0 || e.x0 > rect.x1 || e.y1 < rect.y0 || e.y0 > rect.y1);
+    const list = F.stat.filter(hit), d2 = dyn.filter(hit);
+    // both lists are sorted: merge them
+    const all = []; let i = 0, j = 0; while (i < list.length || j < d2.length){ if (j >= d2.length || (i < list.length && byLD(list[i], d2[j]) <= 0)) all.push(list[i++]); else all.push(d2[j++]); }
+    bx.save(); bx.setTransform(1,0,0,1,0,0); bx.beginPath(); bx.rect(X0, Y0, X1 - X0, Y1 - Y0); bx.clip();
+    bx.fillStyle = grey(0); bx.fillRect(X0, Y0, X1 - X0, Y1 - Y0); bx.setTransform(1/PX,0,0,1/PX,0,0);
+    roomDraw(all, time, F.flick, rect, null);
+    roomBeams(F.t, F.flick);
+    bx.restore();
+    if (pc) camPost(time, [X0, Y0, X1, Y1]);
+    rc.setTransform(1,0,0,1,0,0); rc.globalCompositeOperation = 'source-over'; rc.globalAlpha = 1; rc.drawImage(buf, X0, Y0, X1 - X0, Y1 - Y0, X0, Y0, X1 - X0, Y1 - Y0);
+  }
+}
+/* the room picture (v108). The whole picture is drawn only when the view or the things in the room change, or when the
+   slow drift of the daylight has moved a visible step. Between those, only the parts that move on their own (curtains,
+   the tank, the smoke alarm light, clock hands, lamps, live things, something outside the window) are drawn again, each
+   in its own small patch, over a saved copy of the finished picture, and only when they have changed. */
+let RFULL = null;
+const TINY = .25;   // a face smaller than a quarter of a picture dot cannot be seen: it is not drawn
+const roomFlick = time => .95 + .03*Math.sin(time*.5);
+const SHAFTS = [[.06, .2, 0], [.34, .44, 1.7], [.62, .82, 3.1]];
+const shaftA = (time, ph, flick) => (.04 + .03*Math.sin(time*.35 + ph))*flick*SUN.I/.4;
+const lampK = time => { const k = Math.sin(time*31)*Math.sin(time*7.7); return k > .93 ? .45 : 1; };
+function nearCam(o){ const c = o._cen || (o._cen = (() => { let x = 0, y = 0, z = 0, n = 0; for (const f of o.faces){ x += f.m[0]; y += f.m[1]; z += f.m[2]; n++; } return n ? [x/n, y/n, z/n] : [0, 0, 0]; })());
+  return dot(sub(c, RC.pos), rcF) < (o.def.cat === 'hang' ? 1.9 : 1.15); }
+function roomDyn(time){
+  const g = [], off = yawOff();
+  if (hasFix('fx_curtain')) g.push([curtainFaces(time), null]);
+  g.push([liveFaces(time), null]);
   for (const o of roomObjs){
-    if (o.delay > 0) continue;
-    if (o.def.cat === 'goal' && !o.dy && o.def.id !== 'sprout'){
+    if (o.delay > 0 || o.dy || (off && nearCam(o))) continue;
+    if (o.def.cat === 'goal' && o.def.id !== 'sprout'){
       // only the one real plant sways a little, more at the top (the fakes stand stiff)
       const base = o.faces[0] ? Math.min(...o.faces.map(f => Math.min(...f.p.map(p => p[1])))) : 0;
       const sw = Math.sin(time*1.3 + o.idx*1.7)*.035;
-      addFaces(o.faces.map(f => ({...f, p:f.p.map(p => [p[0] + sw*(p[1]-base), p[1], p[2] + sw*.5*(p[1]-base)]), m:f.m})), 0, o);
-    } else addFaces(o.faces, o.dy, o);
-    if (o.def.live && !o.dy){ const tr = placeXf(o.def, S.items[o.idx].pl); if (tr) addFaces(fin(place(o.def.live(time + o.idx*1.3), tr.sc, tr.rot, tr.x, tr.y, tr.z), 2), 0, o); }
-  }
-  list.sort((a,b) => a.L - b.L || b.d - a.d);
-  const boxes = new Map();
-  let patchDone = false;
-  // the daylight drifts very slowly: the room picture may be redrawn only a few times a second, and a quicker wobble showed as flicker (v86, v87)
-  const flick = .95 + .03*Math.sin(time*.5);   // the daylight drifts very slowly, the same in every mode: a quicker wobble, or a switch between two, showed as flicker (v86 to v88)
-  for (const it of list){
-    if (it.L === 2 && !patchDone){
-      patchDone = true;
-      { const pp = fishPoly(PATCH); if (pp.length >= 6) glow(pp, SUN.I*flick, SUN.rgb); }
-      // the window frame's shadow lies across the patch of light
-      { const xm = (WIN.x0 + WIN.x1)/2, bars = [[xm - .03, xm + .03]];
-        if (decoPick('wall')[1] === 'cw') for (let x=WIN.x0+.18; x<WIN.x1-.1; x+=.24) bars.push([x - .022, x + .022]);
-        bx.save(); bx.fillStyle = 'rgba(30,28,24,' + Math.min(.8, .2 + SUN.I*.75).toFixed(2) + ')';
-        for (const [x0, x1] of bars){ const q = fishPoly([[x0, WIN.y0, -3.5], [x1, WIN.y0, -3.5], [x1, WIN.y1, -3.5], [x0, WIN.y1, -3.5]].map(sunFloor));
-          if (q.length >= 6){ bx.beginPath(); bx.moveTo(q[0], q[1]); for (let i=2;i<q.length;i+=2) bx.lineTo(q[i], q[i+1]); bx.closePath(); bx.fill(); } }
-        bx.restore(); }
-      // warm pool under the ceiling lamp, in rings
-      if (SUN.lamp > .02) for (const [r, a] of [[2.3,.05],[1.6,.06],[1.0,.07]]){ const c = []; for (let i=0;i<14;i++){ const t = i/14*Math.PI*2; c.push([LAMP[0]+Math.cos(t)*r, .01, LAMP[2]+Math.sin(t)*r]); } const cp = fishPoly(c); if (cp.length >= 6) glow(cp, a*SUN.lamp, 'rgb(255,226,170)'); }
+      g.push([o.faces.map(f => ({...f, p:f.p.map(p => [p[0] + sw*(p[1]-base), p[1], p[2] + sw*.5*(p[1]-base)]), m:f.m})), o]);
     }
-    const pts = fishPoly(it.ps); if (pts.length < 6) continue;
-    if (it.c === 'e' && it.ps[0][1] > 3.1){ const k = Math.sin(time*31)*Math.sin(time*7.7); it.l *= k > .93 ? .45 : 1; }
-    drawPolyT(pts, FPW, it.n, it.c, sunLit(it), null, .035, it.w);
-    if (it.obj){
+    if (o.def.live){ const tr = placeXf(o.def, S.items[o.idx].pl); if (tr) g.push([fin(place(o.def.live(time + o.idx*1.3), tr.sc, tr.rot, tr.x, tr.y, tr.z), 2), o]); }
+  }
+  return g;
+}
+/* faces to draw-list entries, each with its screen points and its box on screen */
+function roomEntries(faces, dy, obj, out, dyn, near){
+  const tiny = TINY*PX*PX;
+  for (const f of faces){
+    const p0 = dy ? [f.p[0][0], f.p[0][1]+dy, f.p[0][2]] : f.p[0];
+    if (dot(f.n, sub(RC.pos, p0)) <= 0) continue;
+    if (near && dot(sub(f.m, RC.pos), rcF) < near) continue;
+    const ps = dy ? f.p.map(p => [p[0], p[1]+dy, p[2]]) : f.p;
+    const m = dy ? [f.m[0], f.m[1]+dy, f.m[2]] : f.m;
+    let d = Math.hypot(m[0]-RC.pos[0], m[1]-RC.pos[1], m[2]-RC.pos[2]);
+    if (obj && obj.def && obj.def.wall){ const wa = obj._wa || (obj._wa = wallAnchor(obj)); if (wa) d = Math.hypot(wa.p[0]-RC.pos[0], wa.p[1]-RC.pos[1], wa.p[2]-RC.pos[2]) - dot(sub(m, wa.p), wa.n); }   // pictures: the layers stacked on a board always come in front of it
+    const pts = fishPoly(ps); if (pts.length < 6) continue;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, A = 0;
+    for (let i=0;i<pts.length;i+=2){ const x = pts[i], y = pts[i+1], j = (i + 2) % pts.length; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; A += x*pts[j+1] - pts[j]*y; }
+    if (!f.sh && Math.abs(A)/2 < tiny) continue;
+    out.push({L:f.L, d, ps, m, l:f.l, c:f.c, n:f.n, sh:f.sh, obj, w:f.w, pts, fpw:FPW, x0, y0, x1, y1, dyn, lamp:f.c === 'e' && ps[0][1] > 3.1});
+  }
+  return out;
+}
+const byLD = (a, b) => a.L - b.L || b.d - a.d;
+function roomPatch(flick){
+  { const pp = fishPoly(PATCH); if (pp.length >= 6) glow(pp, SUN.I*flick, SUN.rgb); }
+  // the window frame's shadow lies across the patch of light
+  { const xm = (WIN.x0 + WIN.x1)/2, bars = [[xm - .03, xm + .03]];
+    if (decoPick('wall')[1] === 'cw') for (let x=WIN.x0+.18; x<WIN.x1-.1; x+=.24) bars.push([x - .022, x + .022]);
+    bx.save(); bx.fillStyle = 'rgba(30,28,24,' + Math.min(.8, .2 + SUN.I*.75).toFixed(2) + ')';
+    for (const [x0, x1] of bars){ const q = fishPoly([[x0, WIN.y0, -3.5], [x1, WIN.y0, -3.5], [x1, WIN.y1, -3.5], [x0, WIN.y1, -3.5]].map(sunFloor));
+      if (q.length >= 6){ bx.beginPath(); bx.moveTo(q[0], q[1]); for (let i=2;i<q.length;i+=2) bx.lineTo(q[i], q[i+1]); bx.closePath(); bx.fill(); } }
+    bx.restore(); }
+  // warm pool under the ceiling lamp, in rings
+  if (SUN.lamp > .02) for (const [r, a] of [[2.3,.05],[1.6,.06],[1.0,.07]]){ const c = []; for (let i=0;i<14;i++){ const t = i/14*Math.PI*2; c.push([LAMP[0]+Math.cos(t)*r, .01, LAMP[2]+Math.sin(t)*r]); } const cp = fishPoly(c); if (cp.length >= 6) glow(cp, a*SUN.lamp, 'rgb(255,226,170)'); }
+}
+function roomBeams(t0, flick){
+  // shafts of light from the window: a soft wide one and three narrower ones that slowly brighten and fade
+  const beam = hull(WIN_PTS.concat(PATCH).map(p => fish(p).slice(0,2)));
+  glow(beam.flat(), .05*SUN.I*flick, SUN.rgb);
+  const wl = (u0, u1, y0, y1) => [[WIN.x0 + (WIN.x1 - WIN.x0)*u0, y0, -3.5], [WIN.x0 + (WIN.x1 - WIN.x0)*u1, y0, -3.5], [WIN.x0 + (WIN.x1 - WIN.x0)*u1, y1, -3.5], [WIN.x0 + (WIN.x1 - WIN.x0)*u0, y1, -3.5]];
+  for (const [u0, u1, ph] of SHAFTS){
+    const w = wl(u0, u1, WIN.y0, WIN.y1), sh = hull(w.concat(w.map(sunFloor)).map(p => fish(p).slice(0,2)));
+    glow(sh.flat(), shaftA(t0, ph, flick), SUN.rgb); }
+}
+/* draw a sorted list; with a rect, only what touches it (the caller has clipped to it) */
+function roomDraw(list, time, flick, rect, boxes){
+  let patchDone = false; const lk = lampK(time);
+  for (const it of list){
+    if (it.L === 2 && !patchDone){ patchDone = true; roomPatch(flick); }
+    if (rect && (it.x1 < rect.x0 || it.x0 > rect.x1 || it.y1 < rect.y0 || it.y0 > rect.y1)) continue;
+    let l = sunLit(it); if (it.lamp) l *= lk;
+    drawPolyT(it.pts, it.fpw, it.n, it.c, l, null, .035, it.w);
+    if (boxes && it.obj){
       let b = boxes.get(it.obj); if (!b){ b = {o:it.obj, x0:1e9,y0:1e9,x1:-1e9,y1:-1e9, d:1e9}; boxes.set(it.obj, b); }
-      for (let i=0;i<pts.length;i+=2){ b.x0=Math.min(b.x0,pts[i]); b.x1=Math.max(b.x1,pts[i]); b.y0=Math.min(b.y0,pts[i+1]); b.y1=Math.max(b.y1,pts[i+1]); }
+      if (it.x0 < b.x0) b.x0 = it.x0; if (it.x1 > b.x1) b.x1 = it.x1; if (it.y0 < b.y0) b.y0 = it.y0; if (it.y1 > b.y1) b.y1 = it.y1;
       b.d = Math.min(b.d, it.d);
     }
   }
-  // beam of light from the window
-  // shafts of light from the window: a soft wide one and three narrower ones that slowly brighten and fade
-  { const beam = hull(WIN_PTS.concat(PATCH).map(p => fish(p).slice(0,2)));
-    glow(beam.flat(), .05*SUN.I*flick, SUN.rgb);
-    const wl = (u0, u1, y0, y1) => [[WIN.x0 + (WIN.x1 - WIN.x0)*u0, y0, -3.5], [WIN.x0 + (WIN.x1 - WIN.x0)*u1, y0, -3.5], [WIN.x0 + (WIN.x1 - WIN.x0)*u1, y1, -3.5], [WIN.x0 + (WIN.x1 - WIN.x0)*u0, y1, -3.5]];
-    [[.06, .2, 0], [.34, .44, 1.7], [.62, .82, 3.1]].forEach(([u0, u1, ph]) => {
-      const w = wl(u0, u1, WIN.y0, WIN.y1), sh = hull(w.concat(w.map(sunFloor)).map(p => fish(p).slice(0,2)));
-      glow(sh.flat(), (.04 + .03*Math.sin(time*.35 + ph))*flick*SUN.I/.4, SUN.rgb); }); }
+  if (!patchDone) roomPatch(flick);
+}
+const postInCache = () => THEME.cam === 'hicon';   // the camera look is worked into the saved picture (themes whose look moves keep it per frame)
+const sigOf = e => e.c + sunLit(e).toFixed(3) + (e.w || 0).toFixed(2) + e.pts.map(v => Math.round(v*2)).join(',');
+function renderRoom(time){
+  sunTick(time);
+  applyCam();
+  const flick = roomFlick(time), pc = postInCache();
+  // the slow light: the picture is drawn whole again only when a beam or the daylight has changed by a visible step
+  const lightKey = [Math.round(SUN.I*400), Math.round(SUN.amb*400), Math.round(SUN.lamp*400), Math.round(SUN.sky*400), Math.round(flick*SUN.I*255)].concat(SHAFTS.map(([, , ph]) => Math.round(shaftA(time, ph, flick)*255))).join(',');
+  const rKey = [RC.K, RC.cx, RC.cy, RC.tgt && RC.tgt.join(), RC.pos.join(), roomObjs.length, BW, BH, S.theme, PX, lightKey, hasFix('fx_curtain') ? 1 : 0].join('|');
+  const rAnim = roomDirty || (END && END.on) || roomDark > 0 || tvPow > 0 || viewBlack > 0 || flyerAnim || roomObjs.some(o => o.delay > 0 || o.dy > 0 || o.vy !== 0);
+  if (RCACHE && RFULL && !rAnim && rKey === rcKey && RCACHE.width === buf.width && RCACHE.height === buf.height){
+    bx.setTransform(1,0,0,1,0,0); bx.globalCompositeOperation = 'source-over'; bx.globalAlpha = 1; bx.drawImage(RCACHE, 0, 0); ROOM_STATS.reused++;
+    roomPartial(time, pc);
+  } else { ROOM_STATS.full++; const rc0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0;
+  beginBuf(0);
+  const stat = [], dyn = [];
+  const off = yawOff();
+  roomEntries(roomBase, 0, null, stat, false, off ? .75 : 0);
+  for (const o of roomObjs) if (o.shadow && o.delay <= 0 && !o.dy && !(off && nearCam(o))) roomEntries(o.shadow, 0, null, stat, false);
+  for (const o of roomObjs){
+    if (o.delay > 0 || (off && nearCam(o))) continue;
+    if (o.def.cat === 'goal' && !o.dy && o.def.id !== 'sprout') continue;   // drawn swaying, with the moving things
+    roomEntries(o.faces, o.dy, o, stat, false);
+  }
+  for (const [faces, obj] of roomDyn(time)) roomEntries(faces, 0, obj, dyn, true);
+  stat.sort(byLD); dyn.sort(byLD);
+  const list = stat.concat(dyn).sort(byLD);
+  const boxes = new Map();
+  roomDraw(list, time, flick, null, boxes);
+  roomBeams(time, flick);
   roomHits = [...boxes.values()].map(b => Object.assign(b, {d:-b.d}));
   { const wp = fishPoly([[WIN.x0, WIN.y0, -3.5], [WIN.x1, WIN.y0, -3.5], [WIN.x1, WIN.y1, -3.5], [WIN.x0, WIN.y1, -3.5]]); winBox = null;
     if (wp.length >= 6){ winBox = {x0:1e9, y0:1e9, x1:-1e9, y1:-1e9}; for (let i=0;i<wp.length;i+=2){ winBox.x0 = Math.min(winBox.x0, wp[i]); winBox.x1 = Math.max(winBox.x1, wp[i]); winBox.y0 = Math.min(winBox.y0, wp[i+1]); winBox.y1 = Math.max(winBox.y1, wp[i+1]); } } }
+  if (pc) camPost(time);
   if (!RCACHE || RCACHE.width !== buf.width || RCACHE.height !== buf.height){ RCACHE = document.createElement('canvas'); RCACHE.width = buf.width; RCACHE.height = buf.height; }
   { const rc = RCACHE.getContext('2d'); rc.setTransform(1,0,0,1,0,0); rc.globalCompositeOperation = 'copy'; rc.drawImage(buf, 0, 0); rc.globalCompositeOperation = 'source-over'; }
+  for (const e of dyn) e.sig = sigOf(e);
+  RFULL = { stat, prev:dyn, t:time, flick, lk:lampK(time), lamps:stat.filter(e => e.lamp) };
   rcT = time; rcKey = rKey; if (rc0){ const ms = performance.now() - rc0; rcMs = rcMs ? rcMs*.8 + ms*.2 : ms; }
   }
-  present();
+  present(0, pc);
   if (roomDark > 0) drawDark(roomDark, time);
   if (tvPow > 0 && tvPow < 3) drawTvOnScreen(time);
   if (tvPow === 2 && Math.random() < .3){ ctx.fillStyle = 'rgba(255,255,255,' + (.08 + Math.random()*.18) + ')'; const yy = RC.vy0 + Math.random()*(RC.vy1 - RC.vy0); ctx.fillRect(RC.vx0, yy, RC.vx1 - RC.vx0, 2 + Math.random()*10); }
@@ -3736,18 +3859,28 @@ function qlut(){
   return QLUT;
 }
 const QDITH = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v => (v/16 - .47)*15);   // a fine, even dither so soft light falls in small dots, not blotches
-function quantize(d, w){
+function quantize(d, w, ox, oy){
+  ox = ox || 0; oy = oy || 0;
   const L = qlut();
-  for (let i=0, p=0;i<d.length;i+=4, p++){ const t = QDITH[((p / w | 0) & 3)*4 + (p % w & 3)], r0 = d[i] + t, g0 = d[i+1] + t, b0 = d[i+2] + t;
+  for (let i=0, p=0;i<d.length;i+=4, p++){ const t = QDITH[(((p / w | 0) + oy) & 3)*4 + ((p % w + ox) & 3)], r0 = d[i] + t, g0 = d[i+1] + t, b0 = d[i+2] + t;
     const r = r0 < 0 ? 0 : r0 > 255 ? 255 : r0, g = g0 < 0 ? 0 : g0 > 255 ? 255 : g0, b = b0 < 0 ? 0 : b0 > 255 ? 255 : b0;
     const v = L[((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3)]; d[i] = v & 255; d[i+1] = (v >> 8) & 255; d[i+2] = (v >> 16) & 255; }
 }
-function camPost(time){
+function camPost(time, rect){
   const k = THEME.cam; if (!k) return;
   if (k === 'hicon' && mode !== 'room'){
     // the warehouse keeps its own light; with the dark status look it only gets its colour turned up
     if (!THEME.vivid) return;
     bx.setTransform(1,0,0,1,0,0); const im2 = bx.getImageData(0, 0, BW, BH), q = im2.data, sv = 1 + (THEME.vivid - 1)*.7;
+    if (mode !== 'goal'){
+      // the warehouse: colour turned up and snapped to the shared colours in one pass over the picture (was two, v108)
+      const L = qlut(), w = BW;
+      for (let i=0, p=0; i<q.length; i+=4, p++){ const l = q[i]*.3 + q[i+1]*.59 + q[i+2]*.11, t = QDITH[((p / w | 0) & 3)*4 + (p % w & 3)];
+        const ra = l + (q[i] - l)*sv, ga = l + (q[i+1] - l)*sv, ba = l + (q[i+2] - l)*sv, r0 = (ra < 0 ? 0 : ra > 255 ? 255 : Math.round(ra)) + t, g0 = (ga < 0 ? 0 : ga > 255 ? 255 : Math.round(ga)) + t, b0 = (ba < 0 ? 0 : ba > 255 ? 255 : Math.round(ba)) + t;
+        const r = r0 < 0 ? 0 : r0 > 255 ? 255 : r0, g = g0 < 0 ? 0 : g0 > 255 ? 255 : g0, b = b0 < 0 ? 0 : b0 > 255 ? 255 : b0;
+        const v = L[((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3)]; q[i] = v & 255; q[i+1] = (v >> 8) & 255; q[i+2] = (v >> 16) & 255; }
+      bx.putImageData(im2, 0, 0); return;
+    }
     for (let i=0;i<q.length;i+=4){ const l = q[i]*.3 + q[i+1]*.59 + q[i+2]*.11;
       if (mode === 'goal'){                                                    // the garden hall only: the shadows go hard black
         if (l < 34){ q[i] = q[i+1] = q[i+2] = 0; continue; }
@@ -3757,6 +3890,8 @@ function camPost(time){
   }
   let x0 = 0, y0 = 0, x1 = BW, y1 = BH;
   if (mode === 'room'){ x0 = Math.max(0, Math.floor(RC.vx0/PX)); y0 = Math.max(0, Math.floor(RC.vy0/PX)); x1 = Math.min(BW, Math.ceil(RC.vx1/PX)); y1 = Math.min(BH, Math.ceil(RC.vy1/PX)); }
+  const qx = rect ? rect[0] - x0 : 0, qy = rect ? rect[1] - y0 : 0;   // a patch keeps the dither of the whole picture
+  if (rect){ x0 = Math.max(x0, rect[0]); y0 = Math.max(y0, rect[1]); x1 = Math.min(x1, rect[2]); y1 = Math.min(y1, rect[3]); }
   const w = x1 - x0, h = y1 - y0; if (w < 2 || h < 2) return;
   bx.setTransform(1,0,0,1,0,0);
   const img = bx.getImageData(x0, y0, w, h), d = img.data, cx = w/2, cy = h/2, rr = 1/(cx*cx + cy*cy);
@@ -3767,7 +3902,7 @@ function camPost(time){
       const sv = THEME.vivid || 1.3; r = l + (r - l)*sv; g = l + (g - l)*sv; b = l + (b - l)*sv;   // more colour (much more in the dark status look)
       d[i] = (r - 30)*1.22; d[i+1] = (g - 30)*1.22; d[i+2] = (b - 30)*1.22;
     }
-    if (THEME.vivid) quantize(d, w);     // one shared set of colours for the whole picture
+    if (THEME.vivid) quantize(d, w, qx, qy);     // one shared set of colours for the whole picture
   } else if (k === 'faded'){
     for (let i=0, p=0; i<d.length; i+=4, p++){
       const x = p % w - cx, y = (p / w | 0) - cy, v = 1 - (x*x + y*y)*rr*.55;
@@ -3832,7 +3967,8 @@ function camOverlay(time){
   // pixel type (current look and the night guard room); the night room uses bold dots
   const d1 = Math.max(1, Math.round(1.15*DPR)), y0 = Math.round((vy0 + 8)*DPR), xl = Math.round((vx0 + 9)*DPR), xr = Math.round((vx1 - 9)*DPR);
   const P = THEME.font === 'pxb' ? pxBold : (c, s, x, y, d, col, al) => pxText(c, s, x, y, d, col, al);
-  P(ctx, 'CAM 01  ROOM', xl, y0, d1, '#f2f2f2');
+  P(ctx, 'CAM 0' + (((yawI % 4) + 4) % 4 + 1) + '  ROOM', xl, y0, d1, '#f2f2f2');
+  if (yawCan() && !(roomZ && roomZ.to > 0)){ const ym = Math.round(((vy0 + vy1)/2 - 4)*DPR); ctx.save(); ctx.globalAlpha = .55; P(ctx, '<', xl, ym, d1*2, '#f2f2f2'); P(ctx, '>', xr, ym, d1*2, '#f2f2f2', 'r'); ctx.restore(); }
   if (Math.floor(time*1.4) % 2 === 0) { ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle = '#ff3b30'; ctx.fillRect(xl, y0 + 11*d1, 5*d1, 5*d1); ctx.restore(); }
   P(ctx, 'REC', xl + 8*d1, y0 + 10*d1, d1, '#ff3b30');
   P(ctx, 'LIFE CHECK', xl, y0 + 20*d1, d1, '#7ee06a');   // the managers' camera confirms the tenant is alive
@@ -7088,6 +7224,7 @@ cv.addEventListener('pointerdown', e => {
   if (mode === 'room'){
     if (tipEl){ tipEl.remove(); tipEl = null; }
     if (roomZ && roomZ.to > 0){ zoomOut(); beep(520, .05, 'triangle', .035); return; }   // a second tap goes back
+    { const ew = (RC.vx1 - RC.vx0)*.13; if (yawCan() && y >= RC.vy0 && y <= RC.vy1 && (x < RC.vx0 + ew || x > RC.vx1 - ew)){ turnRoom(x < RC.vx0 + ew ? -1 : 1); return; } }
     let hit = null;
     for (const b of roomHits){ if (x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1 && (!hit || b.d > hit.d)) hit = b; }
     if (!hit){
@@ -7383,7 +7520,7 @@ if (document.addEventListener){ let lastEnd = 0;
 $('titleBtn') && $('titleBtn').addEventListener('click', () => { save(); try{ location.reload(); }catch(e){} });
 /* moving a save to another browser: everything (the game and the minigame records) as one line of text.
    CO2SAVE1: then base64 of {app, v, s, mg}. A save from any earlier version loads, and load() brings it up to date */
-const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 107;
+const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 109;
 function saveCode(){ save(); let mg = {}; try{ mg = JSON.parse(localStorage.getItem(KEY + '_mg') || '{}') || {}; }catch(e){}
   const json = JSON.stringify({ app:'co2', v:SAVE_V, s:S, mg }); return SAVE_TAG + btoa(unescape(encodeURIComponent(json))); }
 function readSaveCode(t){
@@ -7530,31 +7667,30 @@ function syncCrt(){
 }
 function crtPost(t, dt){
   const W2 = cv.width, H2 = cv.height; if (!W2 || !H2) return;
+  // only the strips that are moved get copied (a copy of the whole screen every frame was slow on phones, v108)
   if (!CRT.off || CRT.off.width !== W2 || CRT.off.height !== H2){ CRT.off = document.createElement('canvas'); CRT.off.width = W2; CRT.off.height = H2; }
+  const strip = (y, h) => { y = Math.max(0, Math.min(H2 - 1, y)); h = Math.max(1, Math.min(H2 - y, h)); const oc = CRT.off.getContext('2d'); oc.setTransform(1,0,0,1,0,0); oc.clearRect(0, y, W2, h); oc.drawImage(cv, 0, y, W2, h, 0, y, W2, h); return CRT.off; };
   if (!CRT.grain){ const g = document.createElement('canvas'); g.width = g.height = 192; const gc = g.getContext('2d'), im = gc.createImageData(192, 192);
     for (let i=0;i<im.data.length;i+=4){ const v = Math.random()*255; im.data[i] = im.data[i+1] = im.data[i+2] = v; im.data[i+3] = 255; } gc.putImageData(im, 0, 0); CRT.grain = g; }
-  const o = CRT.off, oc = o.getContext('2d');
-  oc.setTransform(1,0,0,1,0,0); oc.clearRect(0, 0, W2, H2); oc.drawImage(cv, 0, 0);
   // (the picture is no longer bent; the copy is only used for the bad patches below)
   ctx.save(); ctx.setTransform(1,0,0,1,0,0);
   if (mode === 'room' && THEME.vivid){ ctx.beginPath(); ctx.rect(Math.round(RC.vx0*DPR), Math.round(RC.vy0*DPR), Math.round((RC.vx1 - RC.vx0)*DPR), Math.round((RC.vy1 - RC.vy0)*DPR)); ctx.clip(); }   // the status stays clean
-  const o2 = o;
   // now and then a bad patch
   CRT.next -= dt;
   if (CRT.next <= 0 && !CRT.glitch){ CRT.glitch = .08 + Math.random()*.25; CRT.band = Math.random(); CRT.next = 3 + Math.random()*7; }
   if (CRT.glitch > 0){
     CRT.glitch -= dt;
     const by = Math.floor(CRT.band*H2*.9), bh = Math.floor(H2*(.02 + Math.random()*.06)), sh = (Math.random() - .5)*W2*.06;
-    ctx.drawImage(o2, 0, by, W2, bh, sh, by, W2, bh);   // a band slips sideways
+    ctx.drawImage(strip(by, bh), 0, by, W2, bh, sh, by, W2, bh);   // a band slips sideways
     ctx.globalAlpha = .35; ctx.drawImage(CRT.grain, 0, Math.random()*150, 192, 6, 0, by + bh, W2, Math.max(2, bh*.4)); ctx.globalAlpha = 1;   // a strip of noise under it
     if (Math.random() < .5){ ctx.fillStyle = 'rgba(0,0,0,' + (.08 + Math.random()*.12) + ')'; ctx.fillRect(0, 0, W2, H2); }   // the picture dips
   }
   // a thin worn line that never quite goes away
-  { const ly = Math.floor(H2*(.71 + .01*Math.sin(t*.3))); ctx.globalAlpha = .18 + .1*Math.random(); ctx.drawImage(o2, 0, ly, W2, 2, (Math.random() - .5)*6, ly, W2, 2); ctx.globalAlpha = 1; }
+  { const ly = Math.floor(H2*(.71 + .01*Math.sin(t*.3))); const o2 = strip(ly, 2); ctx.globalAlpha = .18 + .1*Math.random(); ctx.drawImage(o2, 0, ly, W2, 2, (Math.random() - .5)*6, ly, W2, 2); ctx.globalAlpha = 1; }
   // grain: fine, moving
   ctx.globalAlpha = .07; ctx.globalCompositeOperation = 'overlay';
   const gx = Math.floor(Math.random()*192), gy = Math.floor(Math.random()*192), gs = Math.max(1, Math.round(DPR*.75));
-  ctx.save(); ctx.translate(-gx, -gy); ctx.scale(gs, gs); ctx.fillStyle = ctx.createPattern(CRT.grain, 'repeat'); ctx.fillRect(0, 0, (W2 + gx*2)/gs + 192, (H2 + gy*2)/gs + 192); ctx.restore();
+  ctx.save(); ctx.translate(-gx, -gy); ctx.scale(gs, gs); ctx.fillStyle = CRT.pat || (CRT.pat = ctx.createPattern(CRT.grain, 'repeat')); ctx.fillRect(0, 0, (W2 + gx*2)/gs + 192, (H2 + gy*2)/gs + 192); ctx.restore();
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   ctx.restore();
 }
@@ -7569,7 +7705,7 @@ function frame(ts){
   if (mode === 'ware' && ware){ for (let i=0;i<nStep && ware && mode === 'ware';i++) tickWare(sdt); if (ware && mode === 'ware') renderWare(t); }
   else if (mode === 'goal'){ for (let i=0;i<nStep;i++) tickGoal(sdt); renderGoal(t); }
   else if (mode === 'room'){
-    animRoom(dt); tickEnding(dt); tickOpening(dt); tickO2Disp(dt); tickTut(dt); tickRoomZoom(dt);
+    animRoom(dt); tickEnding(dt); tickOpening(dt); tickO2Disp(dt); tickTut(dt); tickRoomZoom(dt); tickYaw(dt);
     if (!shift){ renderRoom(t); roomDirty = false; }   // a recipe covers the whole screen: the room is not drawn behind it
   }
   if ((mode === 'room' && !shift) || mode === 'ware' || mode === 'goal') crtPost(t, dt);
