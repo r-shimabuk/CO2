@@ -756,6 +756,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
     <div class="o2-val"><canvas class="ctr" id="wO2"></canvas></div>
     <div class="wstats">
       <div>DEPTH / 奥行き<b class="num" id="wDepth">0.00 m</b></div>
+      <div style="text-align:center">STOCK / 入荷<b class="num" id="wStock">NORMAL</b></div>
       <div style="text-align:right">BAG / 拾った物<b class="num" id="wBag">0</b></div>
     </div>
   </div>
@@ -781,7 +782,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="tapgo">TAP TO START / タップで開始</div>
   <div class="sndnote">SOUND ON<span class="ja">音が出ます。消音モードでも鳴ります</span></div>
   <div class="proto">PROTOTYPE — 試作版</div>
-  <div class="ver" id="verTag"><i></i>BUILD <b>v109</b><span class="ja">版</span></div>
+  <div class="ver" id="verTag"><i></i>BUILD <b>v110</b><span class="ja">版</span></div>
 </div>
 
 <!-- JOB BOARD -->
@@ -2248,7 +2249,7 @@ const CAT_W = {junk:.6, furniture:.14, plant:.09, art:.07, clothes:.05, book:.05
 /* near the door the shelves hold little but junk; further in, more kinds turn up */
 function catWeights(d){
   const ramp = (from, per, cap) => d > from ? Math.min(cap, (d - from)*per) : 0;
-  return { junk:1, book:.08 + ramp(0,.01,.2), plant:ramp(12,.0015,.015), furniture:ramp(5,.03,.26), art:ramp(6,.02,.16), clothes:ramp(6,.015,.1), shelf:ramp(7,.015,.12), hang:ramp(9,.015,.12) };
+  return { junk:1 - ramp(40,.004,.5), book:.08 + ramp(0,.01,.2), plant:ramp(12,.0015,.015), furniture:ramp(5,.03,.26), art:ramp(6,.02,.16), clothes:ramp(6,.015,.1), shelf:ramp(7,.015,.12), hang:ramp(9,.015,.12) };
 }
 /* ---------- artists' finds, second set: ordinary finds turned into pieces in an artist's manner (never a copy of one real work) ---------- */
 (function(){
@@ -4438,6 +4439,22 @@ function clipNear(ps){
   return out;
 }
 const camProj = q => [W/2 + q[0]/q[2]*cam.F, H/2 - q[1]/q[2]*cam.F];
+/* how well stocked the store is right now: set by the device's date and the quarter of the day, so it changes four times a day */
+const STOCKS = [ {id:'low', en:'LOW', ja:'少なめ', mul:.55}, {id:'normal', en:'NORMAL', ja:'ふつう', mul:1}, {id:'high', en:'HIGH', ja:'多め', mul:1.8} ];
+function stockNow(when){
+  const d = when || new Date(), key = d.getFullYear()*10000 + (d.getMonth() + 1)*100 + d.getDate(), q = Math.floor(d.getHours()/6);
+  let h = (key*4 + q) >>> 0; h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0; h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0; h = (h ^ (h >>> 16)) >>> 0;
+  const r = (h % 1000)/1000;
+  return r < .3 ? STOCKS[0] : r < .75 ? STOCKS[1] : STOCKS[2];
+}
+/* where the trip's finds stand: spread evenly from the first shelves to as far as the trip can reach, one in each stretch, so the far end is never bare and even a short trip has one near the door */
+function furnSchedule(n, secs){
+  const sp = 2.6*(hasGear('sneakers') ? 1.3 : 1), door = GIANT_K*SEG;
+  const far = Math.max(2.4, Math.min(door - SEG, sp*secs + REACH*.5 - 1.4));   // what can still be grabbed in the last seconds, a few metres ahead
+  const at = [];
+  for (let i=0;i<n;i++) at.push(.2 + (far - .2)*(i + .15 + Math.random()*.7)/n);
+  return at;
+}
 function rollItem(depth){
   const fx = FIXES.filter(id => !hasFix(id));
   if (fx.length && Math.random() < Math.min(.004 + depth*.0012, .045)) return pick(fx);
@@ -4445,7 +4462,7 @@ function rollItem(depth){
   const gear = ['helmet','sneakers','dict'].filter(g => !hasGear(g));
   if (gear.length && Math.random() < Math.min(.002 + depth*.0001, .008)) return pick(gear);
   if (depth > 12 && Math.random() < .004 + (depth - 12)*.0004) return 'armor';
-  if (depth > 4 && Math.random() < Math.min(.012 + depth*.0012, .07)){ const own = new Set(S.items.map(it => it.id)), left = AX_IDS.filter(id => !own.has(id)); return pick(left.length ? left : AX_IDS); }   // finds by real artists and designers
+  if (depth > 4 && Math.random() < Math.min(.012 + depth*.0012, Math.min(.14, .07 + Math.max(0, depth - 48)*.0008))){ const own = new Set(S.items.map(it => it.id)), left = AX_IDS.filter(id => !own.has(id)); return pick(left.length ? left : AX_IDS); }   // finds by real artists and designers
   const w = catWeights(depth); let tot = 0; for (const k in w) tot += w[k];
   let r = Math.random()*tot, cat = 'junk';
   for (const k in w){ r -= w[k]; if (r <= 0){ cat = k; break; } }
@@ -4489,6 +4506,13 @@ function genSeg0(k){
   if (k%2===0) faces.push(...fin(B(-.03,0,zA-1.5,.03,.004,zA-.4,'w'),0,W2));
   // hanging lamp over the aisle
   faces.push(...fin(B(-.02,3.6,zA-1.22,.02,4.2,zA-1.18,'k'),1,W2), ...fin(P(0,zA-1.2,.32,.1,3.45,3.62,8,'k'),1,W2), ...fin(B(-.12,3.43,zA-1.32,.12,3.46,zA-1.08,'e'),1,W2));
+  // this stretch's share of the trip's finds goes on random slots of the lower three shelves
+  const quota = new Set();
+  if (ware && ware.furnAt){
+    const d0 = k*SEG, n = ware.furnAt.filter(d => d >= d0 && d < d0 + SEG).length, free = [];
+    for (const s of [-1, 1]) for (let li=0;li<3;li++) for (let slot=0;slot<2;slot++) if (!fixedFind(k, s, li, slot)) free.push(s + ':' + li + ':' + slot);
+    for (let i=0;i<n && free.length;i++) quota.add(free.splice(Math.floor(Math.random()*free.length), 1)[0]);
+  }
   for (const s of [-1, 1]){
     const xi = s*1.6, xo = s*2.5, xa = Math.min(xi,xo), xb = Math.max(xi,xo);
     faces.push(...fin(B(xi-.05,0,zA-.05,xi+.05,3.4,zA+.05,'k'),1,W2), ...fin(B(xo-.05,0,zA-.05,xo+.05,3.4,zA+.05,'k'),1,W2));
@@ -4496,12 +4520,12 @@ function genSeg0(k){
       faces.push(...fin(B(xa,y-.05,zB,xb,y,zA,'g'),1,W2));
       faces.push(...fin(B(xi-.05,y-.16,zB,xi+.05,y-.05,zA,'o'),1,W2));
       for (let slot=0; slot<2; slot++){
-        const depth = Math.max(0, -zA), fixed = fixedFind(k, s, li, slot);
-        if (!fixed && Math.random() > Math.min(.9, .04 + depth*.022)*Math.min(1, .5 + (S.runs || 0)*.06)) continue;   // sparse near the door and in the first runs, fuller further in
+        const depth = Math.max(0, -zA), fixed = fixedFind(k, s, li, slot), mine = quota.has(s + ':' + li + ':' + slot);
+        if (!fixed && !mine && Math.random() > Math.min(.9, .04 + depth*.022)*Math.min(1, .5 + (S.runs || 0)*.06)) continue;   // sparse near the door and in the first runs, fuller further in
         let id = fixed;
         if (!id){
           if (ware && ware.manualDue && depth > 4){ id = 'manual'; ware.manualDue = false; }
-          else if (ware && ware.furnLeft > 0 && Math.random() < .3){ id = rollItem(depth); ware.furnLeft--; }
+          else if (mine && ware.furnLeft > 0){ id = rollItem(depth); ware.furnLeft--; }
           else id = Math.random() < .5 ? 'sup_food' : 'sup_water';
         }
         const def = BYID[id], sc = .7, cz = zA - SEG*(slot ? .73 : .27), cv = Math.floor(Math.random()*5), pack = def.cat === 'shelf' && def.h > .8;
@@ -6628,7 +6652,9 @@ function enterWarehouse(){
   if (S.o2 < MIN_ENTRY) return;
   ware = { left:S.o2, start:S.o2, segs:[], next:0, bag:[], bagCv:[], phase:'count', cd:3, goT:0, dist:0, endT:0, food:0, water:0 };
   // what a trip can hold: one or two things for the room for every 3 s of oxygen, a recipe on about one trip in five, and food and water by the handful
-  { let n = 0; for (let i=0;i<Math.max(1, Math.floor(S.o2/3));i++) n += Math.random() < .5 ? 2 : 3; ware.furnLeft = n; ware.furnAll = n; ware.manualDue = !MG && lockedJobs().length > 0 && Math.random() < .33; }
+  { let n = 0; for (let i=0;i<Math.max(1, Math.floor(S.o2/3));i++) n += Math.random() < .5 ? 2 : 3;
+    const st = stockNow(); ware.stock = st; n = Math.max(1, Math.round(n*st.mul));
+    ware.furnLeft = n; ware.furnAll = n; ware.furnAt = furnSchedule(n, S.o2); ware.manualDue = !MG && lockedJobs().length > 0 && Math.random() < .33; }
   S.o2 = 0; S.runs++; S.offer = null; save();   // a new three of the recipes after each trip too
   cam.z = 1.4 + 3*2.3; cam.y = 1.5;
   ware.segs.push(genSeg(-1));   // the store front
@@ -6641,6 +6667,8 @@ function syncWare(){
   drawCounter($('wO2'), fmt(ware.left), {unit:'S', dot:9, lead:2});
   $('wDepth').textContent = Math.max(0, 1.4 - cam.z).toFixed(2) + ' m';
   $('wBag').textContent = ware.bag.length;
+  const st = ware.stock || STOCKS[1], el = $('wStock');
+  if (ware.stockShown !== st.id){ ware.stockShown = st.id; el.innerHTML = st.en + '<span style="font-size:7.5px;margin-left:3px">' + st.ja + '</span>'; el.style.color = st.id === 'high' ? 'var(--green, #45d65a)' : st.id === 'low' ? 'var(--ink-dim)' : ''; }
 }
 function tickWare(dt){
   if (!ware) return;
@@ -7520,7 +7548,7 @@ if (document.addEventListener){ let lastEnd = 0;
 $('titleBtn') && $('titleBtn').addEventListener('click', () => { save(); try{ location.reload(); }catch(e){} });
 /* moving a save to another browser: everything (the game and the minigame records) as one line of text.
    CO2SAVE1: then base64 of {app, v, s, mg}. A save from any earlier version loads, and load() brings it up to date */
-const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 109;
+const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 110;
 function saveCode(){ save(); let mg = {}; try{ mg = JSON.parse(localStorage.getItem(KEY + '_mg') || '{}') || {}; }catch(e){}
   const json = JSON.stringify({ app:'co2', v:SAVE_V, s:S, mg }); return SAVE_TAG + btoa(unescape(encodeURIComponent(json))); }
 function readSaveCode(t){
