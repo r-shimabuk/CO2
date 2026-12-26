@@ -783,7 +783,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="tapgo">TAP TO START / タップで開始</div>
   <div class="sndnote">SOUND ON<span class="ja">音が出ます。消音モードでも鳴ります</span></div>
   <div class="proto">PROTOTYPE — 試作版</div>
-  <div class="ver" id="verTag"><i></i>BUILD <b>v113</b><span class="ja">版</span></div>
+  <div class="ver" id="verTag"><i></i>BUILD <b>v114</b><span class="ja">版</span></div>
 </div>
 
 <!-- JOB BOARD -->
@@ -6566,13 +6566,24 @@ for (const [old, neu] of Object.entries(SWAP_IN)){
 /* taken out without a replacement (user 12-26 「3秒ぴったり　消そう」「ファンの掃除けそう」). Every recipe keeps the pay step of its old place, so taking one out
    lowers no one else's pay. Take an id out of DROP_JOBS to bring it back. */
 JOBS.forEach((j, i) => { j.tier0 = i; });
-const DROP_JOBS = ['breath', 'fan'];
+const DROP_JOBS = ['breath', 'fan', 'crust'];   // bounce breaker too (user 12-26 「跳ね返し割り面白くない　とろう」)
 for (const id of DROP_JOBS){ const i = JOBS.findIndex(j => j.id === id); if (i >= 0) RETIRED_JOBS.push(JOBS.splice(i, 1)[0]); }
+
+/* the recipes in four rough blocks by how easily they earn, read from the play records of 12-26
+   (user 「大雑把に4ブロックとかに分けて」「稼げやすい度合いで分けよう」「今回の結果は参考にして欲しい」).
+   The blocks are also the order they are learned in. PAY_FIX scales a recipe against its old pay step so that a good run
+   lands near its block's line at level 1: block 1 about 0.6 s, 2 about 1.4 s, 3 about 4 s, 4 about 12 s (O2 roulette's win is twice its line).
+   JOB_HITS was set from the same records first: a recipe that got more successes than planned pays less for each one, so the guide
+   matches what a good player gets (three quarters of the way, since single plays are noisy). Oxygen reversi sits at the start of
+   block 3 and a third above its line (user 「オセロは面白いから」「中盤とかに出て欲しい」). Move an id between blocks, and set its PAY_FIX, to change both. */
+const JOB_BLOCKS = [['scrub', 'pump', 'maxfill', 'ratio'], ['valve', 'leak', 'angle', 'vent'], ['othello', 'sort', 'electro', 'stackt'], ['count', 'cart', 'pipes']];
+const PAY_FIX = { scrub:1.62, pump:.6, maxfill:.82, ratio:.39, valve:2.53, leak:1.92, angle:.92, vent:.96, othello:1.33, sort:1.95, electro:1.39, stackt:1.88, count:1.01, cart:1.52, pipes:1 };
+{ const order = JOB_BLOCKS.flat(); JOBS.sort((a, b) => (order.indexOf(a.id) + 1 || 99) - (order.indexOf(b.id) + 1 || 99)); JOBS.forEach(j => { j.block = JOB_BLOCKS.findIndex(b => b.includes(j.id)) + 1; }); }
 
 /* ---------- balance: later CHARGEs are harder and pay more ----------
    JOB_HITS: about how many successes a good 10-12 s run of each job gets; pay per success is evened out by it,
    so a slow job (valve) pays more per success than a busy one (scrub). Combos count against the same number. */
-const JOB_HITS = { scrub:24, valve:7, leak:22, pump:38, tank:6, sort:11, fan:26, crust:4, vent:1, cart:10, stack:24, pipes:2, maxfill:6, breath:6, photo:10, stackt:12, electro:14, othello:9, sokoban:6, count:7, angle:10, ratio:12 };   // pump, stack, leak and fan tuned down and pipes up after playtest (12-22); pump x0.4, stack x0.55, fan x0.7 after the 12-24 records
+const JOB_HITS = { scrub:24, valve:7, leak:17, pump:43, tank:6, sort:20, fan:26, crust:4, vent:1, cart:15, stack:24, pipes:3, maxfill:4, breath:6, photo:10, stackt:10, electro:20, othello:40, sokoban:6, count:6, angle:7, ratio:7 };   // pump, stack, leak and fan tuned down and pipes up after playtest (12-22); pump x0.4, stack x0.55, fan x0.7 after the 12-24 records
 const TIER_STEP = 1.4;
 const NEW_TIER = { maxfill:2, breath:3, photo:4, stackt:5, electro:6, othello:7, sokoban:8, angle:4 };   // the 12-23 recipes sit in the middle of the pay scale, not past the end of it
 const tierOf = j => NEW_TIER[j.id] != null ? NEW_TIER[j.id] : j.tier0 != null ? j.tier0 : Math.max(0, JOBS.indexOf(j));
@@ -6582,7 +6593,7 @@ const LV_MAX = 5;
 const lvOf = j => Math.min(LV_MAX, Math.max(1, (S.lv && S.lv[j.id]) || 1));
 const lvNeed = j => Math.max(2, Math.ceil((JOB_HITS[j.id] || 12)*Math.min(1, .75 + .1*(lvOf(j) - 1))));   // successes in one run for the next level (raised 12-23: 75% of a good run for LV2, +10% a level, a full good run for LV5)
 const lvMult = j => 1 + .35*(lvOf(j) - 1);
-const tierMult = j => Math.pow(TIER_STEP, tierOf(j))*lvMult(j);
+const tierMult = j => Math.pow(TIER_STEP, tierOf(j))*lvMult(j)*(PAY_FIX[j.id] || 1);
 const jobSpeed = j => (1 + .05*tierOf(j))*(1 + .08*(lvOf(j) - 1));   // later recipes, and higher levels, run a little faster
 function lvGauge(j){ const L = lvOf(j); if (L >= LV_MAX) return { L, f:1, txt:'MAX LEVEL / 最高レベル' }; const b = (S.lvBest && S.lvBest[j.id]) || 0, n = lvNeed(j); return { L, f:Math.min(1, b/n), txt:'NEXT LV ' + Math.min(b, n) + '/' + n + ' / 1回で' + n + '回成功' }; }
 function comboMult(job, c){ const H = JOB_HITS[job.id] || 12; return c >= Math.max(4, H*.8) ? 3 : c >= Math.max(3, H*.5) ? 2 : c >= Math.max(2, H*.25) ? 1.5 : 1; }
@@ -7784,7 +7795,7 @@ if (document.addEventListener){ let lastEnd = 0;
 $('titleBtn') && $('titleBtn').addEventListener('click', () => { save(); try{ location.reload(); }catch(e){} });
 /* moving a save to another browser: everything (the game and the minigame records) as one line of text.
    CO2SAVE1: then base64 of {app, v, s, mg}. A save from any earlier version loads, and load() brings it up to date */
-const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 113;
+const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 114;
 function saveCode(){ save(); let mg = {}; try{ mg = JSON.parse(localStorage.getItem(KEY + '_mg') || '{}') || {}; }catch(e){}
   const json = JSON.stringify({ app:'co2', v:SAVE_V, s:S, mg }); return SAVE_TAG + btoa(unescape(encodeURIComponent(json))); }
 function readSaveCode(t){
