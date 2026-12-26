@@ -456,6 +456,7 @@ button,.ov,.mg-box,.field{touch-action:manipulation}
 .cbreak{position:absolute;right:10px;top:22px;z-index:5;pointer-events:none;font-size:11px;font-weight:700;color:#ebe3c8;opacity:.8;animation:floatUp .7s ease-out forwards}
 .grade{position:absolute;z-index:6;pointer-events:none;transform:translate(-50%,-50%);font-weight:700;font-size:26px;letter-spacing:.1em;animation:gradeIn .9s ease-out forwards}
 .grade.g-perfect{color:#fffbe8;font-size:34px;text-shadow:0 0 8px #ffd84a,0 0 18px #45d65a}
+.grade.g-excellent{color:#fffbe8;font-size:38px;text-shadow:0 0 6px #45d65a,0 0 14px #45d65a,0 0 26px #ffd84a;letter-spacing:.04em}
 .grade.g-great{color:#ffd84a;text-shadow:0 0 8px rgba(255,216,74,.7)}
 .grade.g-good{color:#45d65a;font-size:20px}
 .grade.g-miss{color:#ebe3c8;font-size:18px;opacity:.8}
@@ -782,7 +783,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="tapgo">TAP TO START / タップで開始</div>
   <div class="sndnote">SOUND ON<span class="ja">音が出ます。消音モードでも鳴ります</span></div>
   <div class="proto">PROTOTYPE — 試作版</div>
-  <div class="ver" id="verTag"><i></i>BUILD <b>v110</b><span class="ja">版</span></div>
+  <div class="ver" id="verTag"><i></i>BUILD <b>v113</b><span class="ja">版</span></div>
 </div>
 
 <!-- JOB BOARD -->
@@ -2614,6 +2615,7 @@ function load(d){
   for (const it of S.items || []) delete it.off;
   if (S.food == null) S.food = SUP.start; if (S.water == null) S.water = SUP.start;
   if (S.jobs) delete S.jobs.crank; if (S.offer) S.offer = S.offer.filter(id => id !== 'crank'); if (S.lv) delete S.lv.crank;   // the hand crank is gone, also from old saves
+  if (S.jobs){ if (S.jobs.tank) S.jobs.ratio = 1; if (S.jobs.stack) S.jobs.count = 1; if (S.jobs.photo) S.jobs.angle = 1; }   // a recipe that was known passes to the one that took its place (12-26); the old entries stay, so it can be put back
   if (S.jobs) delete S.jobs.sokoban; if (S.offer) S.offer = S.offer.filter(id => id !== 'sokoban'); if (S.lv) delete S.lv.sokoban;   // the rock path is gone too (user 12-24)
   if (!S.vol85){ if (S.bgmVol != null && S.bgmVol > 50) S.bgmVol = 50; S.vol85 = 1; }   // once: a saved music volume above the start comes back to it (the scale itself is now 0.3 of before)
   { const seen = new Set(); S.items = (S.items || []).filter(it => seen.has(it.id) ? false : (seen.add(it.id), true)); }   // one of each thing in the room   // there is no list to switch things off any more: all of it is in the room
@@ -2694,7 +2696,7 @@ const PXF = {
   '/':'00001000010001000100010001000010000','+':'00000001000010011111001000010000000','!':'00100001000010000100001000000000100',
   '?':'01110100010000100010001000000000100','#':'01010010101111101010111110101001010','>':'10000010000010000010001000100010000',
   '<':'00001000100010001000001000001000001','[':'01110010000100001000010000100001110',']':'01110000100001000010000100001001110',
-  '%':'11000110010001000100010001001100011','×':'00000100010101000100010101000100000','_':'00000000000000000000000000000011111',
+  '%':'11000110010001000100010001001100011','°':'01100100101001001100000000000000000','×':'00000100010101000100010101000100000','_':'00000000000000000000000000000011111',
   ' ':'00000000000000000000000000000000000'
 };
 /* width of a string in dots (5 per glyph + 1 gap) */
@@ -5083,7 +5085,7 @@ const fvReach = z => [FV.W/2/FV.F*z, FV.H/2/FV.F*z];
 const hslHex = (h, sa, l) => { sa /= 100; l /= 100; const k = n => (n + h/30) % 12, a = sa*Math.min(l, 1 - l), f = n => Math.round(255*(l - a*Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))); return '#' + [f(0), f(8), f(4)].map(v => v.toString(16).padStart(2, '0')).join(''); };
 /* on the bright backdrops the grey machine parts turn to clean white enamel, so the toys read */
 const JOB_BRIGHT = {};
-const PLACE_HUE = { maxfill:[8,70], breath:[200,60], photo:[95,60], stackt:[30,70], electro:[230,70], othello:[150,60], sokoban:[45,70], scrub:[176,58], valve:[352,62], leak:[212,62], pump:[42,72], tank:[268,46], sort:[138,48], fan:[196,64], crust:[22,70], vent:[236,48], cart:[322,56], stack:[50,74], pipes:[160,50] };
+const PLACE_HUE = { count:[330,72], angle:[190,72], ratio:[268,55], maxfill:[8,70], breath:[200,60], photo:[95,60], stackt:[30,70], electro:[230,70], othello:[150,60], sokoban:[45,70], scrub:[176,58], valve:[352,62], leak:[212,62], pump:[42,72], tank:[268,46], sort:[138,48], fan:[196,64], crust:[22,70], vent:[236,48], cart:[322,56], stack:[50,74], pipes:[160,50] };
 function paintPlace(c, w, h, id){
   // every job has its own bright colour: the place is painted in steps of that one hue, like a toy box
   const PH = PLACE_HUE[id] || [200, 60], hs = (l, ds, dh) => hslHex((PH[0] + (dh || 0) + 360) % 360, Math.max(0, Math.min(100, PH[1] + (ds || 0))), l);
@@ -6291,12 +6293,20 @@ JOBS.push({
         while (cx >= 0 && cy >= 0 && cx < N && cy < N && g[cy][cx] === 2){ run.push([cx, cy]); cx += dx; cy += dy; }
         if (run.length && cx >= 0 && cy >= 0 && cx < N && cy < N && g[cy][cx] === 1) out.push(...run); }
       return out; };
-    const gen = () => { for (let tries = 0; tries < 400; tries++){
+    const gen = () => { const wantAll = true, need = Math.random() < .55 ? 5 : 4; for (let tries = 0; tries < 2000; tries++){
         g = Array.from({length:N}, () => Array.from({length:N}, () => { const r = Math.random(); return r < .3 ? 2 : r < .45 ? 1 : 0; }));
         let mx = 0, cnt = 0, at = null;
         for (let y=0;y<N;y++) for (let x=0;x<N;x++){ const n = flipsAt(x, y).length; if (n > mx){ mx = n; cnt = 1; at = [x, y]; } else if (n === mx && n > 0) cnt++; }
-        if (mx >= 3 && cnt === 1){ best = { at, n:mx }; return; } }
-      best = { at:[0, 0], n:0 }; };
+        if (mx < 3 || cnt !== 1) continue;
+        // every board (user 12-26 「黒を全部ひっくり返せるところがあって欲しい」) is cleared down to the black discs that one square turns: that square turns every black disc there is (user 12-26)
+        if (wantAll && tries < 1900){
+          const keep = new Set(flipsAt(at[0], at[1]).map(([x, y]) => x + ',' + y));
+          for (let y=0;y<N;y++) for (let x=0;x<N;x++) if (g[y][x] === 2 && !keep.has(x + ',' + y)) g[y][x] = 0;
+          let m2 = 0, c2 = 0; for (let y=0;y<N;y++) for (let x=0;x<N;x++){ const n = flipsAt(x, y).length; if (n > m2){ m2 = n; c2 = 1; } else if (n === m2 && n > 0) c2++; }
+          if (m2 !== mx || c2 !== 1 || mx < (tries < 1200 ? need : 4)) continue;   // about half the boards have five or more, so it is not always the same small shape
+          best = { at, n:mx, all:true }; return; }
+        best = { at, n:mx, all:false }; return; }
+      best = { at:[0, 0], n:0, all:false }; };
     gen();
     const DISC = c => Z(P(0,0,.36,.36,0,.12,14,c), P(0,0,.3,.3,.12,.14,14,c === 'pv' ? 'lv3' : 'k'));
     let cur = [2, 2];
@@ -6309,7 +6319,9 @@ JOBS.push({
       const fl = flipsAt(hit[0], hit[1]), q = fvP(pos(hit[0], hit[1]));
       if (!fl.length){ api.miss(q[0], q[1], 'Turns nothing'); return; }
       g[hit[1]][hit[0]] = 1; fl.forEach(([fx, fy], i) => flip.push({ x:fx, y:fy, t:.08*i + .1 }));
-      if (fl.length >= best.n){ api.grade(q[0], q[1] - 40, 'PERFECT'); for (let i=0;i<3;i++) api.hit(q[0], q[1]); }
+      const blacks = g.flat().filter(v => v === 2).length;
+      if (fl.length >= blacks && best.all){ api.grade(q[0], q[1] - 40, 'EXCELLENT'); for (let i=0;i<5;i++) api.hit(q[0], q[1]); }   // every black disc on the board: EXCELLENT (user 12-26 「そこを選んだらエクセレント」)
+      else if (fl.length >= best.n){ api.grade(q[0], q[1] - 40, 'PERFECT'); for (let i=0;i<3;i++) api.hit(q[0], q[1]); }
       else { api.hit(q[0], q[1]); const p = fvP(pos(best.at[0], best.at[1])); judge(p[0], p[1], 'BEST: ' + best.n, true); hintT = .8; }
     };
     FV.cv.addEventListener('pointerdown', onDown);
@@ -6332,13 +6344,238 @@ JOBS.push({
   controls: tapHint('TAP AN EMPTY SQUARE', '空いているマスをタップ')
 });
 
+/* ---------- the three judging recipes (12-26, 本人「大量の点をみていくつあるか」「275度を作る」「48%で線を区切る」):
+   look, judge, answer by dragging and letting go. No ticks to read the answer off; the closer, the more O2.
+   Instruments are drawn in dots: the recipe's colour for the instrument, green for what you move, yellow for the right answer. */
+const SENSE = {
+  dot(c, x, y, d, col){ c.fillStyle = col; c.fillRect(Math.round(x - d/2), Math.round(y - d/2), d, d); },
+  ring(c, cx, cy, r, d, col, gap){ const n = Math.max(12, Math.round(2*Math.PI*r/gap)); for (let i=0;i<n;i++){ const a = i/n*Math.PI*2; SENSE.dot(c, cx + Math.cos(a)*r, cy + Math.sin(a)*r, d, col); } },
+  line(c, x0, y0, x1, y1, d, col, gap){ const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(L/gap)); for (let i=0;i<=n;i++) SENSE.dot(c, x0 + (x1 - x0)*i/n, y0 + (y1 - y0)*i/n, d, col); },
+  hue(id, l){ const PH = PLACE_HUE[id] || [200, 60]; return hslHex(PH[0], 85, l == null ? 62 : l); },
+  // one judgement: PERFECT three successes, GREAT two, GOOD one
+  grade(api, x, y, err, P, G, O){
+    if (err <= P){ api.grade(x, y, 'PERFECT'); for (let i=0;i<3;i++) api.hit(x, y + 40); return; }
+    if (err <= G){ api.grade(x, y, 'GREAT'); api.hit(x, y + 40); api.hit(x, y + 40); return; }
+    if (err <= O){ api.grade(x, y, 'GOOD'); api.hit(x, y + 40); return; }
+    api.miss(x, y + 40, 'Too far');
+  },
+  // drag in the field: down and move set the answer, letting go gives it
+  input(onMove, onUp){
+    let held = false;
+    const dn = e => { e.preventDefault(); held = true; try{ FV.cv.setPointerCapture(e.pointerId); }catch(er){} const [x, y] = fvXY(e); onMove(x, y, true); };
+    const mv = e => { if (!held) return; e.preventDefault(); const [x, y] = fvXY(e); onMove(x, y, false); };
+    const up = e => { if (!held) return; held = false; e.preventDefault(); onUp(); };
+    FV.cv.addEventListener('pointerdown', dn); FV.cv.addEventListener('pointermove', mv);
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) FV.cv.addEventListener(ev, up);
+    return () => { FV.cv.removeEventListener('pointerdown', dn); FV.cv.removeEventListener('pointermove', mv); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) FV.cv.removeEventListener(ev, up); };
+  },
+  // the one line of instruction over the instrument: English in pixel letters, Japanese small under it
+  head(c, en, ja, y){
+    const d = Math.max(1, Math.round(2*DPR));
+    pxText(c, en, FV.W*DPR/2, y*DPR, d, '#f2d24a', 'c');
+    c.save(); c.setTransform(DPR,0,0,DPR,0,0); try{ crispDraw(c, ja, '700 11px "Space Grotesk", sans-serif', '#f2d24a', FV.W/2, y + 7*d/DPR + 13, 'c'); }catch(e){} c.restore();
+  },
+  // the result line under a judgement: what you gave, and what it was
+  told(c, txt, y){ const d = Math.max(1, Math.round(1.5*DPR)); pxText(c, txt, FV.W*DPR/2, y*DPR, d, '#ece6d8', 'c'); },
+  bench(){ const [hw, hh] = fvReach(8); return [{ f:B(-hw - 1, -hh, -2, hw + 1, -hh + .35, 2, 'k'), p:[0,0,0], L:-1 }]; }
+};
+
+/* BUBBLE COUNT: a porthole shows the O2 bubbles in a tank for a moment. Then slide along the gauge to how many there were. */
+JOBS.push({
+  id:'count', en:'Bubble count', ja:'泡の数',
+  desc:['The tank window shows its O2 bubbles for a moment. Slide along the gauge to how many you saw, and let go.','タンクの窓に一瞬だけO2の泡が見える。いくつあったか、目盛りの上をなぞって離して答える'],
+  time:10,
+  start(api){
+    const f = api.field; f.innerHTML = ''; fvMount(f);
+    fvCam([0, .3, 8], [0, .1, 0], 50);
+    const LV = typeof shift !== 'undefined' && shift ? lvOf(shift.job) : 1;
+    const MAX = [50, 60, 70, 80, 90][LV - 1], LO = 10 + 2*LV, SHOW = Math.max(.7, 1.25 - .12*(LV - 1));
+    let phase = 'show', t = 0, n = 0, pts = [], ans = null, touched = false, res = 0;
+    const geo = () => { const W = FV.W, H = FV.H, R = Math.min(W*.36, H*.27); return { cx:W/2, cy:H*.40, R, x0:W*.1, x1:W*.9, gy:H*.80 }; };
+    const round = () => {
+      const g = geo(); n = Math.round(LO + Math.random()*(MAX*.85 - LO)); pts = [];
+      const minD = Math.max(5, g.R*.09);
+      for (let tries = 0; pts.length < n && tries < 4000; tries++){
+        const a = Math.random()*Math.PI*2, r = Math.sqrt(Math.random())*(g.R - 8), x = Math.cos(a)*r, y = Math.sin(a)*r;
+        if (pts.every(p => Math.hypot(p[0] - x, p[1] - y) >= minD)) pts.push([x, y, Math.random() < .3]);
+      }
+      n = pts.length; phase = 'show'; t = 0; ans = null; touched = false;
+      beep(660, .05, 'triangle', .03);
+    };
+    round();
+    const off = SENSE.input((x) => {
+      if (phase !== 'ask') return; const g = geo();
+      ans = Math.round(Math.max(0, Math.min(1, (x - g.x0)/(g.x1 - g.x0)))*MAX); touched = true;
+    }, () => {
+      if (phase !== 'ask' || ans == null) return;
+      const g = geo(), e = Math.abs(ans - n), rel = e <= 1 ? 0 : e/n;
+      SENSE.grade(api, g.cx, g.cy - g.R - 6, rel, .05, .12, .25);
+      phase = 'reveal'; t = 0; res = ans;
+    });
+    return {
+      tick(dt){
+        fvSize(); t += dt;
+        if (phase === 'show' && t >= SHOW){ phase = 'ask'; t = 0; }
+        if (phase === 'reveal' && t >= .85) round();
+        fvDraw(SENSE.bench());
+        const c = FV.ctx, g = geo(), D = DPR, d = Math.max(2, Math.round(2.5*D)), col = SENSE.hue('count'), dim = SENSE.hue('count', 30);
+        c.save(); c.setTransform(1,0,0,1,0,0);
+        // the window: a rim of dots, rivets, and inside either the bubbles or the fogged glass
+        SENSE.ring(c, g.cx*D, g.cy*D, g.R*D, d, dim, 6*D); SENSE.ring(c, g.cx*D, g.cy*D, (g.R + 7)*D, Math.max(1, d - 1), dim, 11*D);
+        for (let i=0;i<8;i++){ const a = i/8*Math.PI*2 + .2; SENSE.dot(c, (g.cx + Math.cos(a)*(g.R + 14))*D, (g.cy + Math.sin(a)*(g.R + 14))*D, d, col); }
+        if (phase === 'show' || phase === 'reveal'){
+          for (const p of pts){ SENSE.dot(c, (g.cx + p[0])*D, (g.cy + p[1])*D, d + D, phase === 'reveal' ? '#f2d24a' : col); if (p[2] && phase === 'show') SENSE.dot(c, (g.cx + p[0])*D - D, (g.cy + p[1])*D - D, Math.max(1, Math.round(D)), '#fffbe8'); }
+        } else {
+          for (let y = -g.R + 8; y < g.R; y += 9) for (let x = -g.R + 8; x < g.R; x += 9) if (x*x + y*y < (g.R - 6)*(g.R - 6)) SENSE.dot(c, (g.cx + x + (Math.floor(y/9) % 2 ? 4 : 0))*D, (g.cy + y)*D, Math.max(1, Math.round(D)), dim);
+        }
+        // the gauge: a dotted bar with only its two ends marked
+        if (phase !== 'show'){
+          SENSE.line(c, g.x0*D, g.gy*D, g.x1*D, g.gy*D, d, dim, 5*D);
+          for (const [x, s] of [[g.x0, '0'], [g.x1, String(MAX)]]){ SENSE.line(c, x*D, (g.gy - 7)*D, x*D, (g.gy + 7)*D, d, col, 3*D); pxText(c, s, x*D, (g.gy + 13)*D, Math.max(1, Math.round(1.5*D)), col, 'c'); }
+          const v = phase === 'reveal' ? res : ans;
+          if (v != null){ const x = g.x0 + (g.x1 - g.x0)*v/MAX; SENSE.line(c, x*D, (g.gy - 12)*D, x*D, (g.gy + 12)*D, d + D, '#45d65a', 3*D); fvTag(x, g.gy - 20, String(v), true); }
+          if (phase === 'reveal'){ const x = g.x0 + (g.x1 - g.x0)*n/MAX; SENSE.line(c, x*D, (g.gy - 10)*D, x*D, (g.gy + 10)*D, d, '#f2d24a', 3*D); SENSE.told(c, 'YOU ' + res + ' / ' + n, g.gy + 30); }
+        }
+        if (phase === 'show') SENSE.head(c, 'LOOK', '泡を見る', 10);
+        else if (phase === 'ask') SENSE.head(c, touched ? 'LET GO TO ANSWER' : 'HOW MANY?', touched ? '離して答える' : 'いくつあった？', 10);
+        c.restore();
+      },
+      end(){ off(); }
+    };
+  },
+  controls: tapHint('SLIDE AND LET GO', 'なぞって離す')
+});
+
+/* VALVE ANGLE: turn the valve handle to the angle asked for, counted from the 0 mark, anticlockwise. Only 0 is marked. */
+JOBS.push({
+  id:'angle', en:'Valve angle', ja:'弁の角度',
+  desc:['Turn the valve handle to the angle shown, counted anticlockwise from the 0 mark. Let go to set it.','表示された角度までバルブのハンドルを回す。0の印から反時計回りに数える。離すと決まる'],
+  time:10,
+  start(api){
+    const f = api.field; f.innerHTML = ''; fvMount(f);
+    fvCam([0, .3, 8], [0, .1, 0], 50);
+    const LV = typeof shift !== 'undefined' && shift ? lvOf(shift.job) : 1;
+    const P = Math.max(2, 3.5 - .4*(LV - 1)), G = Math.max(5, 8 - .7*(LV - 1)), O = Math.max(10, 15 - 1.2*(LV - 1));
+    let phase = 'ask', t = 0, tgt = 0, ang = null, res = 0;
+    const geo = () => { const W = FV.W, H = FV.H, R = Math.min(W*.38, H*.30); return { cx:W/2, cy:H*.53, R }; };
+    const round = () => {
+      do { tgt = 5 + Math.floor(Math.random()*351); } while (Math.min(...[0, 90, 180, 270, 360].map(k => Math.abs(tgt - k))) < 4);
+      phase = 'ask'; t = 0; ang = null; beep(660, .05, 'triangle', .03);
+    };
+    round();
+    const off = SENSE.input((x, y) => {
+      if (phase !== 'ask') return; const g = geo();
+      if (Math.hypot(x - g.cx, y - g.cy) < 6) return;
+      ang = Math.round(((Math.atan2(-(y - g.cy), x - g.cx)*180/Math.PI) + 360) % 360);
+    }, () => {
+      if (phase !== 'ask' || ang == null) return;
+      const g = geo(), e = Math.abs(((ang - tgt + 540) % 360) - 180);
+      SENSE.grade(api, g.cx, g.cy - g.R - 4, e, P, G, O);
+      phase = 'reveal'; t = 0; res = ang;
+    });
+    return {
+      tick(dt){
+        fvSize(); t += dt;
+        if (phase === 'reveal' && t >= .8) round();
+        fvDraw(SENSE.bench());
+        const c = FV.ctx, g = geo(), D = DPR, d = Math.max(2, Math.round(2.5*D)), col = SENSE.hue('angle'), dim = SENSE.hue('angle', 30);
+        const at = (a, r) => [(g.cx + Math.cos(a*Math.PI/180)*r)*D, (g.cy - Math.sin(a*Math.PI/180)*r)*D];
+        c.save(); c.setTransform(1,0,0,1,0,0);
+        // the valve wheel: an outer ring of dots, an inner ring, the hub; the 0 mark and which way to count
+        SENSE.ring(c, g.cx*D, g.cy*D, g.R*D, d, dim, 6*D); SENSE.ring(c, g.cx*D, g.cy*D, g.R*.55*D, Math.max(1, d - 1), dim, 8*D);
+        SENSE.ring(c, g.cx*D, g.cy*D, 7*D, d, col, 4*D);
+        { const [x0, y0] = at(0, g.R - 10), [x1, y1] = at(0, g.R + 12); SENSE.line(c, x0, y0, x1, y1, d, col, 3*D); pxText(c, '0', x1 + 6*D, y1 - 5*D, Math.max(1, Math.round(1.5*D)), col, 'l'); }
+        for (let a = 4; a <= 22; a += 3){ const [x, y] = at(a, g.R + 12); SENSE.dot(c, x, y, Math.max(1, d - 1), col); }
+        { const [x, y] = at(22, g.R + 12); SENSE.dot(c, x - 3*D, y + D, Math.max(1, d - 1), col); SENSE.dot(c, x + D, y + 4*D, Math.max(1, d - 1), col); }   // the arrow's head
+        const hand = (a, cl, w) => { const [x0, y0] = at(a, 9), [x1, y1] = at(a, g.R - 4); SENSE.line(c, x0, y0, x1, y1, w, cl, 3*D); SENSE.dot(c, x1, y1, w + 2*D, cl); };
+        if (phase === 'reveal'){ hand(tgt, '#f2d24a', d); hand(res, '#45d65a', d + D); SENSE.told(c, 'YOU ' + res + '° / ' + tgt + '°', g.cy + g.R + 24); }
+        else if (ang != null) hand(ang, '#45d65a', d + D);
+        SENSE.head(c, 'MAKE ' + tgt + '°', tgt + '°にする', 10);
+        if (phase === 'ask' && ang == null) SENSE.told(c, 'DRAG THE HANDLE ROUND', g.cy + g.R + 24);
+        c.restore();
+      },
+      end(){ off(); }
+    };
+  },
+  controls: tapHint('DRAG ROUND AND LET GO', '回して離す')
+});
+
+/* MIX RATIO: cut the gas tube where the O2 should end, as a share of the whole tube from the left. The tube changes length and place every time. */
+JOBS.push({
+  id:'ratio', en:'Mix ratio', ja:'混合比',
+  desc:['Cut the gas tube so the O2 on the left is the share shown. Slide along it and let go. The tube moves every time.','左のO2が表示の割合になる所でガス管を区切る。なぞって離す。管の長さと位置は毎回変わる'],
+  time:10,
+  start(api){
+    const f = api.field; f.innerHTML = ''; fvMount(f);
+    fvCam([0, .3, 8], [0, .1, 0], 50);
+    const LV = typeof shift !== 'undefined' && shift ? lvOf(shift.job) : 1;
+    const P = Math.max(1, 1.6 - .15*(LV - 1)), G = Math.max(2.5, 3.6 - .25*(LV - 1)), O = Math.max(5, 7 - .5*(LV - 1));
+    let phase = 'ask', t = 0, tgt = 0, cut = null, res = 0, tube = null;
+    const round = () => {
+      const W = FV.W, H = FV.H, L = W*(.5 + Math.random()*.36), x0 = W*.06 + Math.random()*(W*.88 - L);
+      tube = { x0, x1:x0 + L, y:H*(.36 + Math.random()*.3) };
+      do { tgt = 4 + Math.floor(Math.random()*93); } while (Math.min(...[25, 50, 75].map(k => Math.abs(tgt - k))) < 3);
+      phase = 'ask'; t = 0; cut = null; beep(660, .05, 'triangle', .03);
+    };
+    round();
+    const off = SENSE.input((x) => {
+      if (phase !== 'ask') return;
+      cut = Math.max(tube.x0, Math.min(tube.x1, x));
+    }, () => {
+      if (phase !== 'ask' || cut == null) return;
+      const pct = (cut - tube.x0)/(tube.x1 - tube.x0)*100, e = Math.abs(pct - tgt);
+      SENSE.grade(api, FV.W/2, tube.y - 40, e, P, G, O);
+      phase = 'reveal'; t = 0; res = Math.round(pct);
+    });
+    return {
+      tick(dt){
+        fvSize(); t += dt;
+        if (phase === 'reveal' && t >= .8) round();
+        fvDraw(SENSE.bench());
+        const c = FV.ctx, D = DPR, d = Math.max(2, Math.round(2.5*D)), col = SENSE.hue('ratio'), dim = SENSE.hue('ratio', 32), hh = 11;
+        const { x0, x1, y } = tube;
+        c.save(); c.setTransform(1,0,0,1,0,0);
+        // the tube: two dotted walls, end caps with bolts; once cut, the left fills with O2 grains, the right stays dark
+        SENSE.line(c, x0*D, (y - hh)*D, x1*D, (y - hh)*D, d, dim, 5*D); SENSE.line(c, x0*D, (y + hh)*D, x1*D, (y + hh)*D, d, dim, 5*D);
+        for (const x of [x0, x1]){ SENSE.line(c, x*D, (y - hh - 6)*D, x*D, (y + hh + 6)*D, d, col, 3*D); SENSE.dot(c, x*D, (y - hh - 9)*D, d, col); SENSE.dot(c, x*D, (y + hh + 9)*D, d, col); }
+        const cx = phase === 'reveal' ? x0 + (x1 - x0)*res/100 : cut;
+        if (cx != null){
+          for (let yy = y - hh + 5; yy <= y + hh - 5; yy += 5) for (let xx = x0 + 4; xx < cx - 2; xx += 5) SENSE.dot(c, (xx + ((yy - y)/5 % 2 ? 2 : 0))*D, yy*D, Math.max(1, Math.round(1.5*D)), col);
+          SENSE.line(c, cx*D, (y - hh - 12)*D, cx*D, (y + hh + 12)*D, d + D, '#45d65a', 3*D);
+        }
+        if (phase === 'reveal'){ const tx = x0 + (x1 - x0)*tgt/100; SENSE.line(c, tx*D, (y - hh - 8)*D, tx*D, (y + hh + 8)*D, d, '#f2d24a', 3*D); SENSE.told(c, 'YOU ' + res + '% / ' + tgt + '%', y + hh + 26); }
+        SENSE.head(c, 'O2 ' + tgt + '%', '左から' + tgt + '%で区切る', 10);
+        c.restore();
+      },
+      end(){ off(); }
+    };
+  },
+  controls: tapHint('SLIDE AND LET GO', 'なぞって離す')
+});
+
+/* the three judging recipes take the places of three that played the same way (user 12-26 「他のゲーム消そう」「一部入れ替え」):
+   Tank fill (the same as Full tank), Photosynthesis (the same drop as Electrolysis), Cartridge stack (the same as Tank stack).
+   Their code stays; take a pair out of SWAP_IN to bring the old one back. */
+const RETIRED_JOBS = [];
+const SWAP_IN = { tank:'ratio', stack:'count', photo:'angle' };
+for (const [old, neu] of Object.entries(SWAP_IN)){
+  const i = JOBS.findIndex(j => j.id === old), k = JOBS.findIndex(j => j.id === neu);
+  if (i < 0 || k < 0) continue;
+  const job = JOBS[k]; JOBS.splice(k, 1); RETIRED_JOBS.push(JOBS[i]); JOBS[i] = job;
+}
+/* taken out without a replacement (user 12-26 「3秒ぴったり　消そう」「ファンの掃除けそう」). Every recipe keeps the pay step of its old place, so taking one out
+   lowers no one else's pay. Take an id out of DROP_JOBS to bring it back. */
+JOBS.forEach((j, i) => { j.tier0 = i; });
+const DROP_JOBS = ['breath', 'fan'];
+for (const id of DROP_JOBS){ const i = JOBS.findIndex(j => j.id === id); if (i >= 0) RETIRED_JOBS.push(JOBS.splice(i, 1)[0]); }
+
 /* ---------- balance: later CHARGEs are harder and pay more ----------
    JOB_HITS: about how many successes a good 10-12 s run of each job gets; pay per success is evened out by it,
    so a slow job (valve) pays more per success than a busy one (scrub). Combos count against the same number. */
-const JOB_HITS = { scrub:24, valve:7, leak:22, pump:38, tank:6, sort:11, fan:26, crust:4, vent:1, cart:10, stack:24, pipes:2, maxfill:6, breath:6, photo:10, stackt:12, electro:14, othello:9, sokoban:6 };   // pump, stack, leak and fan tuned down and pipes up after playtest (12-22); pump x0.4, stack x0.55, fan x0.7 after the 12-24 records
+const JOB_HITS = { scrub:24, valve:7, leak:22, pump:38, tank:6, sort:11, fan:26, crust:4, vent:1, cart:10, stack:24, pipes:2, maxfill:6, breath:6, photo:10, stackt:12, electro:14, othello:9, sokoban:6, count:7, angle:10, ratio:12 };   // pump, stack, leak and fan tuned down and pipes up after playtest (12-22); pump x0.4, stack x0.55, fan x0.7 after the 12-24 records
 const TIER_STEP = 1.4;
-const NEW_TIER = { maxfill:2, breath:3, photo:4, stackt:5, electro:6, othello:7, sokoban:8 };   // the 12-23 recipes sit in the middle of the pay scale, not past the end of it
-const tierOf = j => NEW_TIER[j.id] != null ? NEW_TIER[j.id] : Math.max(0, JOBS.indexOf(j));
+const NEW_TIER = { maxfill:2, breath:3, photo:4, stackt:5, electro:6, othello:7, sokoban:8, angle:4 };   // the 12-23 recipes sit in the middle of the pay scale, not past the end of it
+const tierOf = j => NEW_TIER[j.id] != null ? NEW_TIER[j.id] : j.tier0 != null ? j.tier0 : Math.max(0, JOBS.indexOf(j));
 /* every recipe has its own level, earned by playing it well: reach the line of successes in one run and it goes up a level,
    runs a little faster and pays more. The recipe's place in the book still sets its base pay. */
 const LV_MAX = 5;
@@ -6492,7 +6729,7 @@ function startShift(job){
       if (!shift || shift.phase !== 'run') return;
       const el = document.createElement('div'); el.className = 'grade g-' + g.toLowerCase(); el.textContent = g; el.style.left = x + 'px'; el.style.top = y + 'px';
       field.appendChild(el); setTimeout(() => el.remove(), 900);
-      if (g === 'PERFECT'){ const fl = document.createElement('div'); fl.className = 'pflash'; field.appendChild(fl); setTimeout(() => fl.remove(), 260); beep(1568, .09, 'square', .05); setTimeout(() => beep(2093, .12, 'square', .05), 70); }
+      if (g === 'PERFECT' || g === 'EXCELLENT'){ const fl = document.createElement('div'); fl.className = 'pflash'; field.appendChild(fl); setTimeout(() => fl.remove(), 260); beep(1568, .09, 'square', .05); setTimeout(() => beep(2093, .12, 'square', .05), 70); }
       else if (g === 'GREAT') beep(1319, .08, 'triangle', .05);
     },
     miss(x, y, en){
@@ -7115,7 +7352,6 @@ function rollHTML(){
     H('RECIPES', '酸素のレシピ') + '<div class="er-g">' + jobs.map(j => '<div>' + esc(j.en.toUpperCase()) + '<span class="ja">' + esc(j.ja) + '</span></div>').join('') + '</div>' +
     H('THINGS FOUND', '手に入れた物') + '<div class="er-g">' + found.map(d => '<div>' + esc(d.en.toUpperCase()) + '<span class="ja">' + esc(d.ja) + '</span></div>').join('') + '</div>' +
     H('LIVING PLANTS', '生きた植物') + R('THE SPROUT', '芽', 1) +
-    '<div class="er-big">THANK YOU FOR PLAYING<span class="ja" style="display:block;font-size:11px;margin-top:3px">遊んでくれてありがとう</span></div>' +
     '<div class="er-end" id="erEnd"><div class="er-logo2">.CO<sub>2</sub></div><div class="er-the">THE END<span class="ja">おわり</span></div></div>';
 }
 function rollStart(){
@@ -7548,7 +7784,7 @@ if (document.addEventListener){ let lastEnd = 0;
 $('titleBtn') && $('titleBtn').addEventListener('click', () => { save(); try{ location.reload(); }catch(e){} });
 /* moving a save to another browser: everything (the game and the minigame records) as one line of text.
    CO2SAVE1: then base64 of {app, v, s, mg}. A save from any earlier version loads, and load() brings it up to date */
-const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 110;
+const SAVE_TAG = 'CO2SAVE1:', SAVE_V = 113;
 function saveCode(){ save(); let mg = {}; try{ mg = JSON.parse(localStorage.getItem(KEY + '_mg') || '{}') || {}; }catch(e){}
   const json = JSON.stringify({ app:'co2', v:SAVE_V, s:S, mg }); return SAVE_TAG + btoa(unescape(encodeURIComponent(json))); }
 function readSaveCode(t){
