@@ -783,7 +783,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="tapgo">TAP TO START / タップで開始</div>
   <div class="sndnote">SOUND ON<span class="ja">音が出ます。消音モードでも鳴ります</span></div>
   <div class="proto">PROTOTYPE — 試作版</div>
-  <div class="ver" id="verTag"><i></i>BUILD <b>v119</b><span class="ja">版</span></div>
+  <div class="ver" id="verTag"><i></i>BUILD <b>v120</b><span class="ja">版</span></div>
 </div>
 
 <!-- JOB BOARD -->
@@ -3486,12 +3486,12 @@ function commitPlacement(def, pl, idx){
 function placeXf(def, pl){
   if (pl.k === 's'){ const q = (shelfSlots.get(pl.o) || [])[pl.j]; if (!q) return null; return {sc:ITEM_SC*.85, rot:q.rot, x:q.x, y:q.y, z:q.z}; }
   if (pl.k === 'c'){
-    const [x, z] = pl.s >= 0 && CEIL_SLOTS[pl.s] ? CEIL_SLOTS[pl.s] : [pl.x || 0, pl.z || 0], top = 3.2 - (pl.d || .4), y0 = top - def.h*ITEM_SC;
+    const [x, z] = pl.hx != null ? [pl.hx, pl.hz] : pl.s >= 0 && CEIL_SLOTS[pl.s] ? CEIL_SLOTS[pl.s] : [pl.x || 0, pl.z || 0], top = 3.2 - (pl.hd ?? pl.d ?? .4), y0 = top - def.h*ITEM_SC;
     return {sc:ITEM_SC, rot:(pl.r || 0)*Math.PI/2, x, y:y0, z, cord:[x, top, z]};
   }
   if (pl.k === 'w'){
     let w, u, v, o = pl.o || 0;
-    if (pl.s >= 0 && WALL_SLOTS[pl.s]){ [w,u,v] = WALL_SLOTS[pl.s]; } else { w = pl.w || 'l'; u = pl.u || 0; v = pl.v || 1.5; }
+    if (pl.hw){ w = pl.hw; u = pl.hu; v = pl.hv; } else if (pl.s >= 0 && WALL_SLOTS[pl.s]){ [w,u,v] = WALL_SLOTS[pl.s]; } else { w = pl.w || 'l'; u = pl.u || 0; v = pl.v || 1.5; }
     const sc = WALL_SC*.8;
     if (w === 'b') return {sc, rot:0, x:u, y:v, z:-3.5 + o};
     if (w === 'r') return {sc, rot:-Math.PI/2, x:3.5 - o, y:v, z:u};
@@ -3580,6 +3580,106 @@ function boxFaces(n){
     out.push(...tf(F, p => { const q = rotY(rot)(p); return [q[0] - 2.2 + dx, q[1] + y0, q[2] - .05 + dz]; })); }
   return fin(out, 2);
 }
+/* walls and ceiling: not in rows. A thing keeps the place it was given (so saved rooms stay) and hangs off it by an
+   amount of its own, clear of the window and its curtains, the wall shelves, the door, the cameras and its
+   neighbours, and where it can, not behind tall furniture. Worked out once, then kept with the thing. */
+const HANG_BOX = new Map();
+function hangBox(def, cv){
+  const k = def.id + '|' + (cv || 0); let b = HANG_BOX.get(k);
+  if (!b) HANG_BOX.set(k, b = boxOf(place(facesCv(def, cv), def.cat === 'hang' ? ITEM_SC : WALL_SC*.8, 0, 0, 0, 0)));
+  return b;
+}
+/* [from, to along the wall, from, to in height] */
+function wallKeepOut(w){
+  const cam = [-.22,.22,2.62,3.2];
+  if (w === 'b') return [cam, [-3.45,-1.46,1.32,2.48], hasFix('fx_curtain') ? [-.14,3.45,.9,2.95] : [.45,2.85,.95,2.76], [-2.24,-1.36,2.52,2.84], [-3.5,3.5,2.87,3.2]];
+  if (w === 'l') return [cam, [-.66,.26,1.49,2.41], [1.7,2.92,0,2.3], [.96,1.16,1.06,1.3]];
+  if (w === 'f') return [cam, [.39,.57,1.07,1.29]];
+  return [cam];
+}
+const overlap = (a, b, g) => Math.max(0, Math.min(a[1], b[1] + g) - Math.max(a[0], b[0] - g))*Math.max(0, Math.min(a[3], b[3] + g) - Math.max(a[2], b[2] - g));
+function hangOut(order, seed){
+  const rng = a => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0)/4294967296; };
+  // what stands on the floor, as boxes [x0, y0, z0, x1, y1, z1]
+  const stand = [[-3.45,0,-3.45,-2.6,1.5,-2.6], [-3.45,0,-2.45,-2.55,.8,-.55]];
+  if (hasFix('fx_tv')) stand.push([2.45,0,-3.4,3.45,1.45,-2.55]);
+  if (hasFix('fx_radio')) stand.push([-2.35,0,-3.3,-1.65,.8,-2.7]);
+  if (hasFix('fx_pc')) stand.push([-1.45,0,-3.4,-.55,1.25,-2.7]);
+  const walls = [], ceil = [];
+  for (const idx of order){ const it = S.items[idx], def = BYID[it.id], pl = it.pl; if (!def || !pl) continue;
+    if (pl.k === 'w') walls.push({it, def, pl, idx});
+    else if (pl.k === 'c') ceil.push({it, def, pl, idx});
+    else if (pl.k === 'f'){ const c = CELLS[pl.c], x = c[0] + (pl.ox || 0), z = c[1] + (pl.oz || 0); stand.push([x - .4, pl.y, z - .4, x + .4, pl.y + def.h*ITEM_SC, z + .4]); } }
+  // things that already hang where they were put come first, so a new find never moves an old one
+  const byAge = (a, b) => (a.pl.hs === seed ? 0 : 1) - (b.pl.hs === seed ? 0 : 1) || (a.it.ord ?? a.idx) - (b.it.ord ?? b.idx);
+  const put = { b:[], l:[], r:[], f:[] };
+  const behind = { b:[], l:[], r:[], f:[] };
+  for (const s of stand){
+    if (s[2] < -2.75) behind.b.push([s[0], s[3], s[1], s[4]]);
+    if (s[5] > 2.75) behind.f.push([s[0], s[3], s[1], s[4]]);
+    if (s[0] < -2.75) behind.l.push([s[2], s[5], s[1], s[4]]);
+    if (s[3] > 2.75) behind.r.push([s[2], s[5], s[1], s[4]]);
+  }
+  for (const o of walls.sort(byAge)){
+    const {def, pl} = o, B = hangBox(def, pl.cv), hw = Math.max(-B[0], B[3]), slot = pl.s >= 0 ? WALL_SLOTS[pl.s] : null;
+    const own = slot ? slot[0] : pl.w || 'l', u0 = slot ? slot[1] : pl.u || 0, v0 = slot ? slot[2] : pl.v || 1.5;
+    const ul = -3.42 + hw, uh = 3.42 - hw, vl = .68 - B[1], vh = 2.98 - B[4];
+    const rect = (u, v) => [u - hw, u + hw, v + B[1], v + B[4]];
+    const free = (w, u, v) => { const R = rect(u, v); return !wallKeepOut(w).some(k => overlap(R, k, 0) > 0) && !put[w].some(q => overlap(R, q.R, .08) > 0); };
+    let best = null;
+    if (pl.hs === seed && pl.hw && free(pl.hw, pl.hu, pl.hv)) best = {w:pl.hw, u:pl.hu, v:pl.hv};
+    if (!best){
+      const r = rng(seed*977 + o.idx*7919 + (pl.s + 2)*31);
+      // its own wall first; only when that wall is full, another one
+      for (const w of [own, ...['r','l','b','f'].filter(w => w !== own)]){
+        let bs = 1e9;
+        for (let k=0;k<300;k++){
+          const near = w === own && k < 90, u = near ? u0 + (r() - .5)*2.2 : ul + r()*(uh - ul), v = near ? v0 + (r() - .5)*1.6 : vl + r()*(vh - vl);
+          if (u < ul || u > uh || v < vl || v > vh || !free(w, u, v)) continue;
+          const R = rect(u, v);
+          const m = Math.hypot(u - u0, v - v0); let s = m*.12 + Math.max(0, .55 - m)*1.4 + r()*.35 + Math.max(0, .34 - Math.abs(v - v0))*2;
+          for (const h of behind[w]) s += overlap(R, h, 0)/((R[1] - R[0])*(R[3] - R[2]))*3;
+          for (const q of put[w]){ const dv = Math.abs(v - q.v), du = Math.abs(u - q.u); if (dv < .34) s += .7*(1 - dv/.34) + .15; if (du < .28) s += .25; }
+          if (s < bs){ bs = s; best = {w, u, v}; }
+        }
+        if (best) break;
+      }
+    }
+    if (!best) best = {w:own, u:u0, v:v0};
+    pl.hw = best.w; pl.hu = +best.u.toFixed(3); pl.hv = +best.v.toFixed(3); pl.hs = seed;
+    put[pl.hw].push({ u:pl.hu, v:pl.hv, R:rect(pl.hu, pl.hv) });
+  }
+  const light = hasFix('fx_ceil') ? [-.72,.72,-2.42,-.98] : [-.4,.4,-2.1,-1.3];
+  const up = [light, [-.22,.22,-3.5,-2.85], [-.22,.22,2.85,3.5], [-3.5,-2.85,-.22,.22], [2.85,3.5,-.22,.22]], hung = [];
+  for (const o of ceil.sort(byAge)){
+    const {def, pl} = o, B = hangBox(def, pl.cv), hw = Math.max(-B[0], B[3], .1), hd = Math.max(-B[2], B[5], .1), h = def.h*ITEM_SC;
+    const slot = pl.s >= 0 ? CEIL_SLOTS[pl.s] : null, x0 = slot ? slot[0] : pl.x || 0, z0 = slot ? slot[1] : pl.z || 0;
+    const xl = -3.35 + hw, xh = 3.35 - hw, zl = -3.35 + hd, zh = .7;
+    const rect = (x, z) => [x - hw, x + hw, z - hd, z + hd];
+    const free = (x, z, d) => { const R = rect(x, z), y = 3.2 - d - h;
+      return y >= 1.95 && !up.some(k => overlap(R, k, 0) > 0) && !hung.some(q => overlap(R, q.R, .1) > 0)
+        && !stand.some(s => s[4] > y - .1 && overlap(R, [s[0], s[3], s[2], s[5]], 0) > 0); };
+    let best = null;
+    if (pl.hs === seed && pl.hx != null && free(pl.hx, pl.hz, pl.hd)) best = {x:pl.hx, z:pl.hz, d:pl.hd};
+    if (!best){
+      const r = rng(seed*613 + o.idx*3571 + (pl.s + 2)*17); let bs = 1e9;
+      for (let k=0;k<260;k++){
+        const near = k < 100, x = near ? x0 + (r() - .5)*1.8 : xl + r()*(xh - xl), z = near ? z0 + (r() - .5)*1.8 : zl + r()*(zh - zl), d = .08 + r()*1.05;
+        if (x < xl || x > xh || z < zl || z > zh || !free(x, z, d)) continue;
+        // as the main camera (0, 1.7, 3.1) sees it against the back wall: better not over the window or the shelves
+        const y = 3.2 - d - h, pr = [1e9, -1e9, 1e9, -1e9];
+        for (const zz of [z - hd, z + hd]){ const t = 6.6/(3.1 - zz); pr[0] = Math.min(pr[0], (x - hw)*t); pr[1] = Math.max(pr[1], (x + hw)*t); pr[2] = Math.min(pr[2], 1.7 + (y - 1.7)*t); pr[3] = Math.max(pr[3], 1.7 + (3.2 - d - 1.7)*t); }
+        const hide = (overlap(pr, [.45,2.85,1.05,2.65], 0) + overlap(pr, [-3.4,-1.5,1.35,2.45], 0))/((pr[1] - pr[0])*(pr[3] - pr[2]));
+        const m = Math.hypot(x - x0, z - z0); let s = hide*5 + m*.12 + Math.max(0, .5 - m)*1.4 + r()*.35 + Math.max(0, .25 - Math.abs(d - (pl.d || .4)))*1.5;
+        for (const q of hung){ if (Math.abs(x - q.x) < .3) s += .4; if (Math.abs(z - q.z) < .3) s += .4; const dd = Math.abs(d - q.d); if (dd < .28) s += .6*(1 - dd/.28); }
+        if (s < bs){ bs = s; best = {x, z, d}; }
+      }
+    }
+    if (!best) best = {x:x0, z:z0, d:pl.d || .4};
+    pl.hx = +best.x.toFixed(3); pl.hz = +best.z.toFixed(3); pl.hd = +best.d.toFixed(3); pl.hs = seed;
+    hung.push({ x:pl.hx, z:pl.hz, d:pl.hd, R:rect(pl.hx, pl.hz) });
+  }
+}
 function planRoom(){
   capRoom();
   cellH = CELLS.map(()=>0); wallUsed = new Set(); wallExtra = 0; shelfSlots = new Map([['w', wallShelfSlots()]]); ceilUsed = new Set(); ceilExtra = 0;
@@ -3629,6 +3729,7 @@ function planRoom(){
     const piles = SPOTS.filter(sp => !RESERVED.has(sp.c) && cellH[sp.c] + hh < 2.9).sort((a, b) => cellH[a.c] - cellH[b.c] || a.pri - b.pri);
     const sp = piles[0] || SPOTS[0]; put(idx, sp, 0, true);
   }
+  hangOut(order, seed);
   return order;
 }
 function rebuildRoom(){
