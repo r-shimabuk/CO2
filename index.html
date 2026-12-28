@@ -783,7 +783,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="tapgo">TAP TO START / タップで開始</div>
   <div class="sndnote">SOUND ON<span class="ja">音が出ます。消音モードでも鳴ります</span></div>
   <div class="proto">PROTOTYPE — 試作版</div>
-  <div class="ver" id="verTag"><i></i>BUILD <b>v114</b><span class="ja">版</span></div>
+  <div class="ver" id="verTag"><i></i>BUILD <b>v117</b><span class="ja">版</span></div>
 </div>
 
 <!-- JOB BOARD -->
@@ -2635,6 +2635,241 @@ const BAYER = (() => { const m = [0]; let n = 1; let a = [[0]];
   while (n < 8){ const b = []; for (let y=0;y<n*2;y++){ b.push([]); for (let x=0;x<n*2;x++){ const q = a[y%n][x%n]*4; b[y].push(q + [0,2,3,1][(y<n?0:2)+(x<n?0:1)]); } } a = b; n *= 2; }
   const out = new Float32Array(64); for (let y=0;y<8;y++) for (let x=0;x<8;x++) out[y*8+x] = (a[y][x] + .5)/64*255; return out; })();
 const buf = document.createElement('canvas'), bx = buf.getContext('2d');
+
+/* ---------- the finds as light 3D models, drawn by the same camera as the room (v116) ----------
+   Each find has mesh/<id>.js: the rebuilt model thinned out to a few thousand triangles. It is fetched the first
+   time the find is shown; until it arrives, or where the browser has no 3D drawing, the old flat model is drawn
+   instead. Layout, shadows, lamps and taps still use the old model.
+   (v115 used photographs taken from one height: they could not follow the room's lens, so things looked tilted.) */
+const MESH = {}, SPR_ASK = {}, SPR_WAIT = {}, ATLAS = {};
+const SPR_FLAT = new Set(['ax_mon_rug','ax_paik_ticket','ax_koons_ticket','shell']);   // lying flat on the floor: kept as floor drawing
+let SPR_OFF = typeof location !== 'undefined' && /[?&]old3d\b/.test(location.search || '');
+let GLS = null;
+const b64u8 = s => { const t = atob(s), a = new Uint8Array(t.length); for (let i=0;i<t.length;i++) a[i] = t.charCodeAt(i); return a; };
+function meshAdd(id, d){
+  const v = b64u8(d.v), ib = b64u8(d.i), dv = new DataView(v.buffer);
+  const m = { id, lo:d.lo, hi:d.hi, no:d.no, v, i:new Uint16Array(ib.buffer), w:d.hi[0]-d.lo[0], h:d.hi[1]-d.lo[1], d:d.hi[2]-d.lo[2], rr:0, img:null, ready:false, gl:null };
+  // how far the model reaches from its upright middle line (for turning it on the card and in the book)
+  for (let o=0;o<v.length;o+=20){ const x = (dv.getInt16(o, true) + 32768)/65535*m.w - m.w/2, z = (dv.getInt16(o+4, true) + 32768)/65535*m.d - m.d/2; const r = Math.hypot(x, z); if (r > m.rr) m.rr = r; }
+  MESH[id] = m;
+  if (d.t){ const im = new Image(); im.onload = () => { m.img = im; m.ready = true; sprArrived(id); }; im.src = d.t; }
+  else { m.ready = true; sprArrived(id); }
+}
+if (typeof window !== 'undefined') window.CO2MESH = meshAdd;
+function sprArrived(id){
+  roomDirty = true;
+  const w = SPR_WAIT[id]; if (w){ delete SPR_WAIT[id]; for (const fn of w) try{ fn(); }catch(e){} }
+}
+/* the drawing surface for 3D, made once; null where the browser cannot */
+const MESH_VS = [
+  'attribute vec3 aPos; attribute vec2 aMR; attribute vec4 aNE; attribute vec4 aCol; attribute vec2 aUV;',
+  'uniform mat4 uMVP; uniform mat3 uN; uniform vec3 uLo; uniform vec3 uSpan;',
+  'varying vec3 vN; varying vec4 vC; varying vec2 vUV; varying vec3 vMRE;',
+  'void main(){',
+  '  gl_Position = uMVP*vec4(uLo + (aPos*0.5 + 0.5)*uSpan, 1.0);',
+  '  vN = uN*aNE.xyz; vC = aCol; vUV = aUV; vMRE = vec3(aMR, aNE.w);',
+  '}'].join('\n');
+const MESH_FS = [
+  'precision mediump float;',
+  'uniform sampler2D uTex; uniform float uK; uniform float uWarm;',
+  'varying vec3 vN; varying vec4 vC; varying vec2 vUV; varying vec3 vMRE;',
+  'void main(){',
+  '  vec3 n = normalize(vN);',
+  '  float rough = vMRE.x; float metal = vMRE.y; float emis = clamp(vMRE.z, 0.0, 1.0);',
+  '  vec3 lin = pow(texture2D(uTex, vUV).rgb*vC.rgb, vec3(2.2));',
+  '  vec3 L1 = normalize(vec3(-0.6, 0.8, 0.7)); vec3 L2 = normalize(vec3(0.8, 0.2, 0.4)); vec3 L3 = normalize(vec3(0.3, 0.6, -0.8));',
+  '  vec3 light = vec3(0.41, 0.43, 0.47) + vec3(0.76, 0.73, 0.68)*max(dot(n, L1), 0.0) + vec3(0.19, 0.20, 0.22)*max(dot(n, L2), 0.0) + vec3(0.38)*max(dot(n, L3), 0.0);',
+  '  vec3 H = normalize(L1 + vec3(0.0, 0.0, 1.0));',
+  '  float sp = pow(max(dot(n, H), 0.001), mix(80.0, 6.0, rough))*(1.0 - rough)*0.6;',
+  '  float env = mix(0.08, 0.75, clamp(n.z*n.y*1.4 + 0.45, 0.0, 1.0));',
+  '  vec3 col = lin*light*(1.0 - 0.35*metal) + metal*lin*env*0.6 + (1.0 - rough)*env*0.07 + (1.0 - metal)*0.016 + sp*mix(vec3(1.0), lin, metal);',
+  '  col = mix(col, lin*1.15, emis);',
+  '  col = pow(clamp(col, 0.0, 1.0), vec3(0.4545));',
+  '  col *= mix(uK, 1.0, emis);',
+  '  col = mix(col, vec3(1.0, 0.502, 0.141), uWarm);',
+  '  float al = vC.a;',
+  '  if (al < 0.99){ float rim = pow(max(1.0 - abs(n.z), 0.0), 2.0); al = max(al, mix(al, 0.6, rim*0.45)); col = mix(col, vec3(0.62, 0.78, 0.78)*uK, rim*0.35); }',
+  '  gl_FragColor = vec4(col*al, al);',
+  '}'].join('\n');
+function meshGL(){
+  if (GLS) return GLS.lost ? null : GLS;
+  if (SPR_OFF) return null;
+  try{
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+    const gl = c.getContext('webgl', { alpha:true, antialias:true, premultipliedAlpha:true, preserveDrawingBuffer:true });
+    if (!gl) throw 0;
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw 0; return s; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, MESH_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, MESH_FS)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw 0;
+    gl.useProgram(pr);
+    const at = ['aPos','aMR','aNE','aCol','aUV'].map(n => gl.getAttribLocation(pr, n)); at.forEach(a => gl.enableVertexAttribArray(a));
+    const un = {}; for (const n of ['uMVP','uN','uLo','uSpan','uTex','uK','uWarm']) un[n] = gl.getUniformLocation(pr, n);
+    const white = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, white); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255,255,255,255]));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.uniform1i(un.uTex, 0);
+    const G = GLS = { c, gl, at, un, white, lost:false, bufs:new Map() };
+    if (c.addEventListener){
+      c.addEventListener('webglcontextlost', e => { e.preventDefault(); G.lost = true; roomDirty = true; });
+      c.addEventListener('webglcontextrestored', () => { if (GLS === G) GLS = null; roomDirty = true; });
+    }
+    return GLS;
+  } catch(e){ SPR_OFF = true; GLS = null; return null; }
+}
+/* the model, asking for the file the first time */
+function sprInfo(id){
+  if (SPR_OFF || !meshGL()) return null;
+  const m = MESH[id]; if (m) return m.ready ? m : null;
+  if (!SPR_ASK[id] && typeof document !== 'undefined' && document.head){
+    SPR_ASK[id] = 1; const t = document.createElement('script'); t.src = 'mesh/' + id + '.js'; t.async = true; document.head.appendChild(t); }
+  return null;
+}
+function meshBufs(G, m){
+  let b = G.bufs.get(m.id); if (b) return b;
+  const gl = G.gl; b = { v:gl.createBuffer(), i:gl.createBuffer(), t:G.white };
+  gl.bindBuffer(gl.ARRAY_BUFFER, b.v); gl.bufferData(gl.ARRAY_BUFFER, m.v, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.i, gl.STATIC_DRAW);
+  if (m.img){ b.t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, b.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, m.img);
+    gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
+  G.bufs.set(m.id, b); return b;
+}
+/* draw every waiting model into one surface (each in its own rectangle); returns that surface */
+function meshRender(jobs){
+  const G = meshGL(); if (!G) return null;
+  const gl = G.gl;
+  let AW = 1024; for (const j of jobs) AW = Math.max(AW, j.w);
+  let x = 0, y = 0, row = 0;
+  for (const j of jobs){ if (x + j.w > AW){ y += row + 2; x = 0; row = 0; } j.sx = x; j.sy = y; x += j.w + 2; row = Math.max(row, j.h); }
+  const AH = y + row;
+  if (G.c.width < AW) G.c.width = AW;
+  if (G.c.height < AH) G.c.height = Math.ceil(AH/256)*256;
+  gl.disable(gl.SCISSOR_TEST); gl.depthMask(true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.SCISSOR_TEST); gl.disable(gl.CULL_FACE);
+  for (const j of jobs){
+    const m = j.m, b = meshBufs(G, m), vy = G.c.height - j.sy - j.h;
+    gl.viewport(j.sx, vy, j.w, j.h); gl.scissor(j.sx, vy, j.w, j.h);
+    gl.bindBuffer(gl.ARRAY_BUFFER, b.v); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.i); gl.bindTexture(gl.TEXTURE_2D, b.t);
+    gl.vertexAttribPointer(G.at[0], 3, gl.SHORT, true, 20, 0); gl.vertexAttribPointer(G.at[1], 2, gl.UNSIGNED_BYTE, true, 20, 6);
+    gl.vertexAttribPointer(G.at[2], 4, gl.BYTE, true, 20, 8); gl.vertexAttribPointer(G.at[3], 4, gl.UNSIGNED_BYTE, true, 20, 12);
+    gl.vertexAttribPointer(G.at[4], 2, gl.UNSIGNED_SHORT, true, 20, 16);
+    gl.uniformMatrix4fv(G.un.uMVP, false, j.mvp); gl.uniformMatrix3fv(G.un.uN, false, j.nm);
+    gl.uniform3f(G.un.uLo, m.lo[0], m.lo[1], m.lo[2]); gl.uniform3f(G.un.uSpan, m.w, m.h, m.d);
+    gl.uniform1f(G.un.uK, j.k); gl.uniform1f(G.un.uWarm, j.warm);
+    gl.disable(gl.BLEND); gl.depthMask(true);
+    if (m.no) gl.drawElements(gl.TRIANGLES, m.no, gl.UNSIGNED_SHORT, 0);
+    if (m.i.length > m.no){ gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      gl.drawElements(gl.TRIANGLES, m.i.length - m.no, gl.UNSIGNED_SHORT, m.no*2); }
+  }
+  return G.c;
+}
+/* the same, copied aside so that the picture stays while the surface is used for something else */
+function meshFlush(name, list){
+  const jobs = []; for (const e of list) if (e.pic && e.pic.job) jobs.push(e.pic.job);
+  if (!jobs.length) return;
+  const src = meshRender(jobs); if (!src) return;
+  const a = ATLAS[name] || (ATLAS[name] = document.createElement('canvas'));
+  if (a.width < src.width || a.height < src.height){ a.width = src.width; a.height = src.height; }
+  const g = a.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation = 'copy'; g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-over';
+  for (const j of jobs) j.atlas = a;
+}
+function boxOf(faces){
+  const b = [1e9,1e9,1e9,-1e9,-1e9,-1e9];
+  for (const f of faces) for (const q of f.p){ for (let i=0;i<3;i++){ if (q[i] < b[i]) b[i] = q[i]; if (q[i] > b[i+3]) b[i+3] = q[i]; } }
+  return b;
+}
+const BOXL = new WeakMap();
+const boxLocal = def => { let b = BOXL.get(def); if (!b){ b = boxOf(facesOf(def)); BOXL.set(def, b); } return b; };
+/* where a find stands: its placing (turn, size, spot) and the middle of its box in the room */
+function sprPose(def, t){
+  const b = boxLocal(def), lx = (b[0]+b[3])/2*t.sc, lz = (b[2]+b[5])/2*t.sc, c = Math.cos(t.rot), s = Math.sin(t.rot);
+  return { b, rot:t.rot, sc:t.sc, t, c:[lx*c + lz*s + t.x, t.y + (b[1]+b[4])/2*t.sc, -lx*s + lz*c + t.z], base:t.y + b[1]*t.sc };
+}
+const sprCan = def => def && def.cat !== 'goal' && !def.live && !SPR_FLAT.has(def.id) && def.id !== '__boxes';
+/* lay the model over the old one: same size, same footing (hanging things keep the same top, wall things the same back) */
+function meshFit(m, b, def){
+  const s = ((b[3]-b[0]) + (b[4]-b[1]) + (b[5]-b[2])) / Math.max(.01, m.w + m.h + m.d);
+  return { s, off:[ (b[0]+b[3])/2 - s*(m.lo[0]+m.hi[0])/2,
+    def && def.cat === 'hang' ? b[4] - s*m.hi[1] : b[1] - s*m.lo[1],
+    def && def.wall ? b[2] - s*m.lo[2] : (b[2]+b[5])/2 - s*(m.lo[2]+m.hi[2])/2 ] };
+}
+/* model space to room space: p -> A p + o */
+function meshPlace(fit, t, dy){
+  const c = Math.cos(t.rot), s = Math.sin(t.rot), k = t.sc*fit.s, ox = fit.off[0]*t.sc, oy = fit.off[1]*t.sc, oz = fit.off[2]*t.sc;
+  return { A:[[c*k, 0, s*k], [0, k, 0], [-s*k, 0, c*k]], o:[ox*c + oz*s + t.x, oy + t.y + (dy || 0), -ox*s + oz*c + t.z], c, s };
+}
+/* the matrices for a camera at pos looking along F (R right, U up), lens K, centre (cx, cy), picture w by h */
+function meshLens(P, pos, R, U, F, K, cx, cy, w, h, near, far){
+  const B = [R, U, F], C = B.map(r => [0,1,2].map(j => r[0]*P.A[0][j] + r[1]*P.A[1][j] + r[2]*P.A[2][j])), d = B.map(r => dot(r, sub(P.o, pos)));
+  const ax = 2*K/w, bx_ = 2*cx/w - 1, ay = 2*K/h, by = 1 - 2*cy/h, za = (far + near)/(far - near), zb = -2*far*near/(far - near);
+  const rows = [[0,1,2].map(j => ax*C[0][j] + bx_*C[2][j]).concat(ax*d[0] + bx_*d[2]), [0,1,2].map(j => ay*C[1][j] + by*C[2][j]).concat(ay*d[1] + by*d[2]),
+    [za*C[2][0], za*C[2][1], za*C[2][2], za*d[2] + zb], [C[2][0], C[2][1], C[2][2], d[2]]];
+  const mvp = new Float32Array(16); for (let r=0;r<4;r++) for (let j=0;j<4;j++) mvp[j*4 + r] = rows[r][j];
+  // normals: turned with the thing, then seen from the camera (x right, y up, z towards the lens)
+  const c = P.c, s = P.s, rot = [[c, 0, s], [0, 1, 0], [-s, 0, c]], V = [R, U, [-F[0], -F[1], -F[2]]], nm = new Float32Array(9);
+  for (let r=0;r<3;r++) for (let j=0;j<3;j++) nm[j*3 + r] = V[r][0]*rot[0][j] + V[r][1]*rot[1][j] + V[r][2]*rot[2][j];
+  return { mvp, nm };
+}
+/* a model on its own, seen a little from above and turned by a: ppu picture dots to one model unit */
+function meshStill(m, a, ppu, w, h, dx, dy){
+  const pitch = (dy === undefined ? 18 : dy)*Math.PI/180, cp = Math.cos(pitch), sp = Math.sin(pitch), c = Math.cos(a), s = Math.sin(a);
+  const V = [[1,0,0], [0,cp,-sp], [0,sp,cp]], rot = [[c,0,s], [0,1,0], [-s,0,c]], T = V.map(r => [0,1,2].map(j => r[0]*rot[0][j] + r[1]*rot[1][j] + r[2]*rot[2][j]));
+  const mid = [(m.lo[0]+m.hi[0])/2, (m.lo[1]+m.hi[1])/2, (m.lo[2]+m.hi[2])/2], far = Math.hypot(m.w, m.h, m.d) + 1;
+  const sc = [2*ppu/w, 2*ppu/h, -1/far], mvp = new Float32Array(16), nm = new Float32Array(9);
+  for (let r=0;r<3;r++){ for (let j=0;j<3;j++){ mvp[j*4 + r] = sc[r]*T[r][j]; nm[j*3 + r] = T[r][j]; } mvp[12 + r] = -sc[r]*(T[r][0]*mid[0] + T[r][1]*mid[1] + T[r][2]*mid[2]); }
+  mvp[15] = 1;
+  return { m, mvp, nm, w, h, k:1, warm:0 };
+}
+/* how lit the thing is where it stands, from the faces of its old model */
+function sprLight(faces){
+  let a = 0, b = 0, w = 0, n = 0;
+  for (const f of faces){ if (f.sh || dot(f.n, sub(RC.pos, f.m)) <= 0) continue; a += sunLit(f); b += f.l0 != null ? f.l0 : f.l; w += f.w || 0; n++; }
+  return n && b > .01 ? [a/b*.88, w/n] : [.85, 0];
+}
+/* a thing in the room as one entry in the draw list; false = draw its faces instead */
+function sprRoomEntry(o, out, near){
+  const P = o.spr; if (!P) return false;
+  const m = sprInfo(P.id); if (!m) return false;
+  const dy = o.dy || 0, c = [P.c[0], P.c[1] + dy, P.c[2]];
+  if (near && dot(sub(c, RC.pos), rcF) < near) return true;
+  const fit = P.fit || (P.fit = meshFit(m, P.b, o.def)), M = meshPlace(fit, P.t, dy);
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, front = 0, behind = 0, z0 = 1e9, z1 = -1e9;
+  for (let k=0;k<8;k++){ const p = [k&1 ? m.hi[0] : m.lo[0], k&2 ? m.hi[1] : m.lo[1], k&4 ? m.hi[2] : m.lo[2]];
+    const q = camRoom([0,1,2].map(i => M.A[i][0]*p[0] + M.A[i][1]*p[1] + M.A[i][2]*p[2] + M.o[i])); z0 = Math.min(z0, q[2]); z1 = Math.max(z1, q[2]);
+    if (q[2] < .1){ behind++; continue; } front++;
+    const x = RC.cx + q[0]/q[2]*RC.K, y = RC.cy - q[1]/q[2]*RC.K; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (!front) return true;
+  if (behind){ x0 = 0; y0 = 0; x1 = BW*PX; y1 = BH*PX; }
+  const q = camRoom(c); if (q[2] < .15) return true;
+  let d = Math.hypot(c[0]-RC.pos[0], c[1]-RC.pos[1], c[2]-RC.pos[2]);
+  if (o.def && o.def.wall){ const wa = o._wa || (o._wa = wallAnchor(o)); if (wa) d = Math.hypot(wa.p[0]-RC.pos[0], wa.p[1]-RC.pos[1], wa.p[2]-RC.pos[2]) - .03; }
+  if (o.host){ const h = o.host._d; if (h != null) d = Math.min(d, h - .002); }
+  o._d = d;
+  const px0 = Math.max(0, Math.floor(x0/PX) - 1), py0 = Math.max(0, Math.floor(y0/PX) - 1), px1 = Math.min(BW, Math.ceil(x1/PX) + 1), py1 = Math.min(BH, Math.ceil(y1/PX) + 1), w = px1 - px0, h = py1 - py0;
+  if (w <= 0 || h <= 0) return true;
+  let [lk, warm] = sprLight(o.faces);
+  if (LAMP_IDS.has(o.id || (o.def && o.def.id))) lk = Math.max(lk, .85);
+  const job = meshLens(M, RC.pos, rcR, rcU, rcF, RC.K/PX, RC.cx/PX - px0, RC.cy/PX - py0, w, h, Math.max(.05, z0 - .05), Math.max(.2, z1 + .05));
+  job.m = m; job.w = w; job.h = h; job.k = clamp(lk, .1, 1); job.warm = clamp(warm, 0, 1)*.3;
+  out.push({ L:2, obj:o.hit === false ? null : o, x0, y0, x1, y1, d, pic:{ job, x:px0*PX, y:py0*PX, w:w*PX, h:h*PX } });
+  return true;
+}
+function sprDraw(it){
+  const p = it.pic, j = p.job; if (j.atlas) bx.drawImage(j.atlas, j.sx, j.sy, j.w, j.h, p.x, p.y, p.w, p.h);
+}
+/* the fixed furniture that has models: oxygen maker, bed, desk chair (where the room puts them) */
+const FIXSPR = { fx_o2maker:{rot:0, x:-3, z:-3}, fx_bed:{rot:0, x:-3, z:-1.5}, fx_bedbare:{rot:0, x:-3, z:-1.5}, fx_chair:{rot:Math.PI*.9, x:-1, z:-2.1} };
+const tagFix = (name, faces) => { for (const f of faces) f.fix = name; return faces; };
+let FIXOBJ = null, FIXFOR = null;
+function sprFixtures(){
+  if (FIXFOR !== roomBase){
+    FIXFOR = roomBase; const by = {}; for (const f of roomBase) if (f.fix) (by[f.fix] = by[f.fix] || []).push(f);
+    FIXOBJ = Object.keys(by).map(name => { const faces = by[name], w = boxOf(faces), at = FIXSPR[name], co = Math.cos(at.rot), sn = Math.sin(at.rot);
+      // the old model's box in its own space, undoing the turn and the move
+      const b = boxOf(faces.map(f => ({ p:f.p.map(q => { const x = q[0] - at.x, z = q[2] - at.z; return [(x*co - z*sn)/ROOM_SC, q[1]/ROOM_SC, (x*sn + z*co)/ROOM_SC]; }) })));
+      return { id:name, faces, hit:false, spr:{ id:name, b, t:{rot:at.rot, sc:ROOM_SC, x:at.x, y:0, z:at.z}, c:[(w[0]+w[3])/2, (w[1]+w[4])/2, (w[2]+w[5])/2] } }; });
+  }
+  return FIXOBJ;
+}
 let BW = 1, BH = 1;
 const GREY = [];
 const MAT_IX = { w:1, g:2, o:3, k:4, e:5, d:6, f:7, p:8, c:9, v:10, b:11, y:12 };
@@ -3144,7 +3379,7 @@ function buildRoomBase0(){
   L1(tf(Z(disc(0,0,.03,.42,.06,14,'yl'),disc(0,0,.07,.33,.02,14,'b')), p => [-3.5+p[2], p[1]+1.95, -p[0]-.2]));
   // oxygen maker (cell 0) with a pipe into the wall
   DETAIL = 1;
-  L2(place(Z(Br(-.4,.04,-.4,.4,.92,.4,'tq',.04), Br(-.36,0,-.36,.36,.05,.36,'k',.015),
+  L2(tagFix('fx_o2maker', place(Z(Br(-.4,.04,-.4,.4,.92,.4,'tq',.04), Br(-.36,0,-.36,.36,.05,.36,'k',.015),
     Br(-.31,.5,.38,.31,.84,.43,'o',.02), Br(-.26,.56,.42,.06,.78,.44,'k',.01), B(-.24,.58,.44,.04,.76,.445,'e'),
     cylZ(.4,.44,.18,.67,.055,12,'w'), B(.175,.66,.44,.185,.71,.445,'k'),
     ...[0,1,2,3,4,5].map(i => quadZ(-.3,.12 + i*.045,.3,.14 + i*.045,.401,'k')),
@@ -3153,23 +3388,23 @@ function buildRoomBase0(){
     // finer: vent ribs down the side that faces the room, a round pressure gauge, a row of status lights, feet, and a band round the tank's waist
     ...[0,1,2,3,4].map(i => B(.4,.2 + i*.12,-.3,.418,.245 + i*.12,.3,'k')), cylZ(.4,.43,.18,.42,.06,12,'yl'), cylZ(.43,.44,.18,.42,.045,12,'w'), B(.176,.42,.44,.184,.465,.447,'rd'),
     ...[0,1,2,3].map(i => quadZ(-.27 + i*.07,.455,-.23 + i*.07,.475,.432,['nc','nc','ny','nr'][i])),
-    ...[[-.34,-.34],[.34,-.34],[-.34,.34],[.34,.34]].map(([x, z]) => Br(x - .04,0,z - .04,x + .04,.04,z + .04,'k',.01)), P(0,0,.198,.198,1.1,1.13,16,'k')),ROOM_SC,0,-3,0,-3));
+    ...[[-.34,-.34],[.34,-.34],[-.34,.34],[.34,.34]].map(([x, z]) => Br(x - .04,0,z - .04,x + .04,.04,z + .04,'k',.01)), P(0,0,.198,.198,1.1,1.13,16,'k')),ROOM_SC,0,-3,0,-3)));
   // bed (cells 1-2): grey and white until bedding is found
   const blanket = hasFix('fx_bedding') ? 'o' : 'pk';
-  L2(place(Z(Br(-.45,.08,-.93,.45,.28,.93,'b',.02), tleg(-.4,-.88,0,.08,.03,.03,'k'), tleg(.4,-.88,0,.08,.03,.03,'k'), tleg(-.4,.88,0,.08,.03,.03,'k'), tleg(.4,.88,0,.08,.03,.03,'k'),
+  L2(tagFix(blanket === 'o' ? 'fx_bed' : 'fx_bedbare', place(Z(Br(-.45,.08,-.93,.45,.28,.93,'b',.02), tleg(-.4,-.88,0,.08,.03,.03,'k'), tleg(.4,-.88,0,.08,.03,.03,'k'), tleg(-.4,.88,0,.08,.03,.03,'k'), tleg(.4,.88,0,.08,.03,.03,'k'),
     Br(-.42,.28,-.9,.42,.45,.9,'w',.05), Br(-.46,.29,-.22,.46,.5,.93,blanket,.06), Br(-.45,.44,-.2,.45,.52,.05,blanket,.04),
     Br(-.32,.44,-.88,.3,.58,-.56,'w',.06), Br(-.45,0,-.99,.45,.82,-.92,'b',.03), Br(-.43,.82,-.99,.43,.86,-.93,'yl',.015),
     // finer: a turned-down sheet, three soft folds across the blanket, a second flat pillow, piping round the mattress, a drawer under the bed
     Br(-.465,.495,-.24,.465,.53,-.12,'w',.02), ...[.12,.36,.6].map(z => Br(-.47,.5,z - .05,.47,.535,z + .05,blanket,.03)), Br(-.3,.52,-.9,.28,.6,-.68,'wpl',.05),
     B(-.425,.27,-.905,-.415,.29,.905,'yl'), B(.415,.27,-.905,.425,.29,.905,'yl'), Br(.45,.1,-.5,.462,.24,.5,'yl',.005), B(.462,.15,-.07,.474,.18,.07,'k'),
-    ...[-.3,-.1,.1,.3].map(x => B(x - .015,.45,-.98,x + .015,.8,-.94,'yl')), Br(-.45,0,.92,.45,.48,.99,'b',.03)),ROOM_SC,0,-3,0,-1.5));
+    ...[-.3,-.1,.1,.3].map(x => B(x - .015,.45,-.98,x + .015,.8,-.94,'yl')), Br(-.45,0,.92,.45,.48,.99,'b',.03)),ROOM_SC,0,-3,0,-1.5)));
   const sh = [[-3.45,-3.45,-2.6,-2.6],[-3.45,-2.45,-2.55,-.55]];
   if (hasFix('fx_pc')){
     // terminal desk with a glowing monitor (cell 14) and its chair (cell 15)
     L2(place(Z(B(-.46,.66,-.42,.46,.72,.3,'wpl'),legs(.4,.66,.025,'rd'),B(-.3,.72,-.38,.3,.76,-.18,'k'),B(-.04,.76,-.3,.04,.88,-.22,'k'),
       B(-.34,.88,-.38,.34,1.32,-.2,'k'),B(-.29,.93,-.2,.29,1.27,-.18,'e'),B(-.24,.72,-.05,.22,.75,.14,'k'),B(.27,.72,0,.34,.76,.08,'w'),
       B(.3,0,-.35,.44,.5,-.05,'k'),B(.32,.1,-.05,.42,.18,-.03,'e')),ROOM_SC,0,-1,0,-3));
-    L2(place(Z(P(0,0,.2,.2,.42,.48,8,'b'),P(0,0,.04,.04,.06,.42,6,'k'),P(0,0,.22,.22,0,.06,5,'k'),B(-.2,.48,.16,.2,.95,.22,'b')),ROOM_SC,Math.PI*.9,-1,0,-2.1));
+    L2(tagFix('fx_chair', place(Z(P(0,0,.2,.2,.42,.48,8,'b'),P(0,0,.04,.04,.06,.42,6,'k'),P(0,0,.22,.22,0,.06,5,'k'),B(-.2,.48,.16,.2,.95,.22,'b')),ROOM_SC,Math.PI*.9,-1,0,-2.1)));
     sh.push([-1.46,-3.42,-.54,-2.68]);
   }
   if (hasFix('fx_radio')){
@@ -3414,8 +3649,13 @@ function rebuildRoom(){
     const faces = facesForPlaced(def, it.pl);
     let shadow = null;
     if (it.pl.k === 'f' && it.pl.y < .01){ let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9; for (const fc of faces) for (const q of fc.p){ x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]); z0=Math.min(z0,q[2]); z1=Math.max(z1,q[2]); } shadow = shadowQuad(x0-.05, z0-.05, x1+.05, z1+.05); }
-    roomObjs.push({idx, def, faces, shadow, dy:0, vy:0, delay:0});
+    const o = {idx, def, faces, shadow, dy:0, vy:0, delay:0};
+    if (sprCan(def)){ const t = placeXf(def, it.pl); if (t){ o.spr = sprPose(def, t); o.spr.id = def.id; } }
+    roomObjs.push(o);
   });
+  for (const o of roomObjs){ if (!o.spr) continue; const B8 = o._bx || (o._bx = boxOf(o.faces)), cx = (B8[0]+B8[3])/2, cz = (B8[2]+B8[5])/2;
+    for (const q of roomObjs){ if (q === o || !q.faces.length) continue; const H8 = q._bx || (q._bx = boxOf(q.faces));
+      if (cx > H8[0] && cx < H8[3] && cz > H8[2] && cz < H8[5] && H8[1] < B8[1] - .05 && H8[4] > B8[1] - .08 && B8[1] > .05){ o.host = q; break; } } }
   if (BOX_N){ const faces = boxFaces(BOX_N); roomObjs.push({idx:-1, def:BOX_DEF, faces, shadow:shadowQuad(-2.45, -.3, -1.52, .63), dy:0, vy:0, delay:0, box:1}); }
   // every lamp and neon sign lights what is near it
   LIGHTS = [];
@@ -3759,8 +3999,9 @@ function roomDraw(list, time, flick, rect, boxes){
   for (const it of list){
     if (it.L === 2 && !patchDone){ patchDone = true; roomPatch(flick); }
     if (rect && (it.x1 < rect.x0 || it.x0 > rect.x1 || it.y1 < rect.y0 || it.y0 > rect.y1)) continue;
-    let l = sunLit(it); if (it.lamp) l *= lk;
-    drawPolyT(it.pts, it.fpw, it.n, it.c, l, null, .035, it.w);
+    if (it.pic || it.mesh) sprDraw(it);
+    else { let l = sunLit(it); if (it.lamp) l *= lk;
+      drawPolyT(it.pts, it.fpw, it.n, it.c, l, null, .035, it.w); }
     if (boxes && it.obj){
       let b = boxes.get(it.obj); if (!b){ b = {o:it.obj, x0:1e9,y0:1e9,x1:-1e9,y1:-1e9, d:1e9}; boxes.set(it.obj, b); }
       if (it.x0 < b.x0) b.x0 = it.x0; if (it.x1 > b.x1) b.x1 = it.x1; if (it.y0 < b.y0) b.y0 = it.y0; if (it.y1 > b.y1) b.y1 = it.y1;
@@ -3786,14 +4027,18 @@ function renderRoom(time){
   beginBuf(0);
   const stat = [], dyn = [];
   const off = yawOff();
-  roomEntries(roomBase, 0, null, stat, false, off ? .75 : 0);
+  { const fixes = sprFixtures().filter(q => sprRoomEntry(q, stat, off ? .75 : 0)), done = new Set(fixes.map(q => q.id));
+    roomEntries(done.size ? roomBase.filter(f => !done.has(f.fix)) : roomBase, 0, null, stat, false, off ? .75 : 0); }
   for (const o of roomObjs) if (o.shadow && o.delay <= 0 && !o.dy && !(off && nearCam(o))) roomEntries(o.shadow, 0, null, stat, false);
+  for (const o of roomObjs) o._d = o.spr ? Math.hypot(o.spr.c[0]-RC.pos[0], o.spr.c[1]-RC.pos[1], o.spr.c[2]-RC.pos[2]) : null;
   for (const o of roomObjs){
     if (o.delay > 0 || (off && nearCam(o))) continue;
     if (o.def.cat === 'goal' && !o.dy && o.def.id !== 'sprout') continue;   // drawn swaying, with the moving things
+    if (o.spr && sprRoomEntry(o, stat, 0)) continue;
     roomEntries(o.faces, o.dy, o, stat, false);
   }
   for (const [faces, obj] of roomDyn(time)) roomEntries(faces, 0, obj, dyn, true);
+  meshFlush('room', stat);
   stat.sort(byLD); dyn.sort(byLD);
   const list = stat.concat(dyn).sort(byLD);
   const boxes = new Map();
@@ -4533,10 +4778,16 @@ function genSeg0(k){
         const def = BYID[id], sc = .7, cz = zA - SEG*(slot ? .73 : .27), cv = Math.floor(Math.random()*5), pack = def.cat === 'shelf' && def.h > .8;
         const FF = pack ? FLATPACK : facesCv(def, cv), dh = pack ? .62 : def.h;
         if (li===3 && dh*sc > .8) continue;
-        let f, cy;
+        let f, cy, turn = 0, cxAt = 0;
         if (def.wall){ f = place(FF, sc, s>0 ? -Math.PI/2 : Math.PI/2, s*2.15, y + .42*sc, cz); cy = y + .42*sc; }
-        else { const cx = s*rnd(1.95, 2.1); f = place(FF, sc, pack ? (s > 0 ? -Math.PI/2 : Math.PI/2) : rnd(0, Math.PI*2), cx, y, cz); cy = y + dh*sc/2; }
-        items.push({ def, cv, faces:fin(f,1,W2), c:[s*2.05, cy, cz], r:Math.max(.32, (def.wall?.8:dh)*sc*.6), picked:false, special:['manual','helmet','sneakers','dict','ticket'].includes(id) || def.cat === 'fix' });
+        else { const cx = s*rnd(1.95, 2.1); cxAt = cx; turn = rnd(0, Math.PI*2); f = place(FF, sc, pack ? (s > 0 ? -Math.PI/2 : Math.PI/2) : turn, cx, y, cz); cy = y + dh*sc/2; }
+        const pid = pack ? 'fx_flatpack' : def.id, pdef = pack ? {b:() => FLATPACK} : def;
+        let spr = null; if (pack || sprCan(def)){
+          const wall = def.wall && !pack, t = wall ? {sc, rot:s>0 ? -Math.PI/2 : Math.PI/2, x:s*2.15, y:y + .42*sc, z:cz}
+            : {sc, rot:pack ? (s > 0 ? -Math.PI/2 : Math.PI/2) : turn, x:cxAt, y, z:cz};
+          const b0 = boxOf(f);
+          spr = { id:pid, def:pack ? null : def, b:boxLocal(pdef), t, c:[(b0[0]+b0[3])/2, (b0[1]+b0[4])/2, (b0[2]+b0[5])/2] }; }
+        items.push({ def, cv, spr, faces:fin(f,1,W2), c:[s*2.05, cy, cz], r:Math.max(.32, (def.wall?.8:dh)*sc*.6), picked:false, special:['manual','helmet','sneakers','dict','ticket'].includes(id) || def.cat === 'fix' });
       }
     });
   }
@@ -4555,6 +4806,26 @@ function genSeg0(k){
     ware.doorZ = zd;
   }
   return { k, zA, faces, items };
+}
+function wareSpr(it, list){
+  const P = it.spr, m = sprInfo(P.id); if (!m) return false;
+  const c = P.c; if (c[2] > cam.z + 1.5 || c[2] < cam.z - VIEW) return true;
+  const qc = camSpace(c); if (qc[2] < NEAR + .25) return true;
+  const fit = P.fit || (P.fit = meshFit(m, P.b, P.def)), M = meshPlace(fit, P.t, 0);
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9, front = 0, behind = 0;
+  for (let k=0;k<8;k++){ const p = [k&1 ? m.hi[0] : m.lo[0], k&2 ? m.hi[1] : m.lo[1], k&4 ? m.hi[2] : m.lo[2]];
+    const q = camSpace([0,1,2].map(i => M.A[i][0]*p[0] + M.A[i][1]*p[1] + M.A[i][2]*p[2] + M.o[i])); z0 = Math.min(z0, q[2]); z1 = Math.max(z1, q[2]);
+    if (q[2] < NEAR){ behind++; continue; } front++;
+    const x = W/2 + q[0]/q[2]*cam.F, y = H/2 - q[1]/q[2]*cam.F; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (!front) return true;
+  if (behind){ x0 = 0; y0 = 0; x1 = W; y1 = H; }
+  const px0 = Math.max(0, Math.floor(x0/PX) - 1), py0 = Math.max(0, Math.floor(y0/PX) - 1), px1 = Math.min(BW, Math.ceil(x1/PX) + 1), py1 = Math.min(BH, Math.ceil(y1/PX) + 1), w = px1 - px0, h = py1 - py0;
+  if (w <= 0 || h <= 0) return true;
+  const fog = clamp((qc[2]-FOG0)/(FOG1-FOG0), 0, 1), ca = Math.cos(cam.pitch), sa = Math.sin(cam.pitch);
+  const job = meshLens(M, [cam.x, cam.y, cam.z], [1,0,0], [0,ca,-sa], [0,-sa,-ca], cam.F/PX, W/2/PX - px0, H/2/PX - py0, w, h, Math.max(.05, z0 - .05), Math.max(.2, z1 + .05));
+  job.m = m; job.w = w; job.h = h; job.k = clamp((1 - fog*.9)*.95, .1, 1); job.warm = 0;
+  list.push({ L:it.faces.length ? it.faces[0].L : 1, d:qc[2], pic:{ job, x:px0*PX, y:py0*PX, w:w*PX, h:h*PX }, fog });
+  return true;
 }
 function renderWare(time){
   beginBuf(.02);
@@ -4589,10 +4860,11 @@ function renderWare(time){
   };
   for (const sg of ware.segs){
     for (const f of sg.faces) add(f);
-    for (const it of sg.items){ if (!it.picked) for (const f of it.faces) add(f, it); }
+    for (const it of sg.items){ if (!it.picked && !(it.spr && wareSpr(it, list))) for (const f of it.faces) add(f, it); }
   }
+  meshFlush('ware', list);
   list.sort((a,b) => a.L - b.L || b.d - a.d);
-  for (const it of list) drawPolyT(it.pts, it.fog < .75 ? it.wp : null, it.n, it.c, it.l, null, .045);
+  for (const it of list){ if (it.pic) sprDraw(it); else drawPolyT(it.pts, it.fog < .75 ? it.wp : null, it.n, it.c, it.l, null, .045); }
   present();
   // rings on rare finds + aisle signs, drawn crisp on top
   ctx.textAlign = 'center'; WARE_HITS.length = 0;
@@ -4862,7 +5134,8 @@ function showGot(def, cv, hold){
   el.classList.remove('out'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   const faces = facesCv(def, cv || 0); let lo = 1e9, hi = -1e9, rr = 0;
   for (const f of faces) for (const q of f.p){ lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); rr = Math.max(rr, Math.hypot(q[0], q[2])); }
-  GOT = { faces, t0:TNOW, mid:(lo + hi)/2, k:50/Math.max(.2, rr, (hi - lo)/2), wall:!!def.wall };
+  GOT = { faces, t0:TNOW, mid:(lo + hi)/2, k:50/Math.max(.2, rr, (hi - lo)/2), wall:!!def.wall, def };
+  if (def.cat !== 'goal') sprInfo(def.id);
   if (typeof clearTimeout === 'function') clearTimeout(showGot.tm); if (!hold) showGot.tm = setTimeout(() => { el.classList.add('out'); setTimeout(() => { if (el.classList.contains('out')) el.classList.remove('show', 'out'); GOT = null; }, 300); }, 2600);
 }
 function drawGot(){
@@ -4880,6 +5153,14 @@ function drawGot(){
     g.fillStyle = i % 2 ? '#45d65a' : '#fff6d8'; g.fillRect(Math.round(sx) - 3, Math.round(sy), 7, 1); g.fillRect(Math.round(sx), Math.round(sy) - 3, 1, 7); }
   }
   // the find itself, turning
+  if (GOT.def && GOT.def.cat !== 'goal'){
+    const m = sprInfo(GOT.def.id);
+    if (m){
+      const grow = GOT.plain ? 1 : 1 - Math.max(0, .5 - t)*.8, ppu = 50*(W2/132)/Math.max(.2, m.rr, m.h/2)*grow;
+      const src = meshRender([meshStill(m, t*(GOT.plain ? 1.6 : 2.4), ppu, W2, H2, 0, GOT.def.cat === 'hang' ? -6 : 18)]);
+      if (src){ g.drawImage(src, 0, 0, W2, H2, 0, 0, W2, H2); return; }
+    }
+  }
   const a = t*(GOT.plain ? 1.1 : 2.4), ca = Math.cos(a), sa = Math.sin(a), tx = .32, ct = Math.cos(tx), st = Math.sin(tx), k = GOT.k*(W2/132)*(GOT.plain ? 1 : 1 - Math.max(0, .5 - t)*.8);
   const L = norm([.4, .8, .7]), list = [];
   for (const f of GOT.faces){
@@ -4897,6 +5178,15 @@ const THUMB = new Map();
 function thumbOf(def, sil){
   const key = def.id + (sil ? '#' : ''); if (THUMB.has(key)) return THUMB.get(key);
   const c = document.createElement('canvas'), N = 112; c.width = c.height = N; const g = c.getContext && c.getContext('2d'); if (!g){ THUMB.set(key, c); return c; }
+  if (def.cat !== 'goal'){
+    const paint = () => { const m = sprInfo(def.id); if (!m) return false;
+      const src = meshRender([meshStill(m, .7, N*.42/Math.max(.2, m.rr, m.h/2), N, N, 0, def.cat === 'hang' ? -6 : 18)]); if (!src) return false;
+      g.clearRect(0, 0, N, N); g.globalCompositeOperation = 'source-over'; g.drawImage(src, 0, 0, N, N, 0, 0, N, N);
+      if (sil){ g.globalCompositeOperation = 'source-in'; g.fillStyle = '#2c2923'; g.fillRect(0, 0, N, N); g.globalCompositeOperation = 'source-over'; }
+      return true; };
+    if (paint()){ THUMB.set(key, c); return c; }
+    (SPR_WAIT[def.id] = SPR_WAIT[def.id] || []).push(() => { if (!paint()) (SPR_WAIT[def.id] = SPR_WAIT[def.id] || []).push(paint); });
+  }
   const faces = facesCv(def, 0); let lo = 1e9, hi = -1e9, rr = 0;
   for (const f of faces) for (const q of f.p){ lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); rr = Math.max(rr, Math.hypot(q[0], q[2])); }
   const mid = (lo + hi)/2, k = N*.42/Math.max(.2, rr, (hi - lo)/2), a = .75, ca = Math.cos(a), sa = Math.sin(a), tx = .32, ct = Math.cos(tx), st = Math.sin(tx), L = norm([.4, .8, .7]), list = [];
@@ -7659,7 +7949,8 @@ function openDexView(ids, i, all){
     $('dexClose').addEventListener('click', close);
     const faces = facesCv(def, 0); let lo = 1e9, hi = -1e9, rr = 0;
     for (const f of faces) for (const q of f.p){ lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); rr = Math.max(rr, Math.hypot(q[0], q[2])); }
-    GOT = { faces, t0:TNOW, mid:(lo + hi)/2, k:50/Math.max(.2, rr, (hi - lo)/2), cv:'dexCv', plain:true, wall:!!def.wall };
+    GOT = { faces, t0:TNOW, mid:(lo + hi)/2, k:50/Math.max(.2, rr, (hi - lo)/2), cv:'dexCv', plain:true, wall:!!def.wall, def };
+    if (def.cat !== 'goal') sprInfo(def.id);
   };
   ov.onpointerdown = e => { if (e.target === ov) close(); };
   go(i); show('dexView', true);
