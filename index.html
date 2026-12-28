@@ -707,6 +707,62 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
 @media (prefers-reduced-motion:reduce){body.thO .th-top .place::before{animation:none}}
 
 @media (prefers-reduced-motion:reduce){.tapgo,.panel.leak::before{animation:none}.float,.banner,.judge{animation-duration:.01s;animation-iteration-count:1}}
+
+/* v126: the first plays of a recipe. The card waits for a tap, shows the move, and a hand points at where to press */
+.cue .demo{position:relative;width:200px;height:84px;margin:4px auto 10px;border:1px dotted #45d65a55}
+.cue .demo .tg{position:absolute;left:50%;top:38px;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px dotted #45d65a;border-radius:50%}
+.cue .demo .bt{position:absolute;left:30px;right:30px;bottom:6px;height:22px;border:1px solid #45d65a;background:#45d65a;color:#14130f;font-size:10px;font-weight:700;letter-spacing:.08em;display:flex;align-items:center;justify-content:center}
+.cue .demo .bt.two{left:12px;right:auto;width:82px}.cue .demo .bt.two+.bt.two{left:auto;right:12px}
+.cue .demo .ln{position:absolute;left:30px;right:30px;top:42px;border-top:2px dotted #45d65a}
+.cue .demo .rg{position:absolute;left:50%;top:40px;width:56px;height:56px;margin:-28px 0 0 -28px;border:2px dotted #45d65a;border-radius:50%}
+.cue .demo .lb{position:absolute;left:0;right:0;top:4px;font-size:9px;letter-spacing:.1em;color:#45d65a;font-weight:700}
+.cue .demo .lb .ja{display:inline;margin-left:6px;font-size:9px;color:#8f8a78;font-weight:400}
+.ghand{position:absolute;width:36px;height:36px;pointer-events:none;z-index:9;margin:-2px 0 0 -12px;image-rendering:pixelated}
+.ghand svg{width:36px;height:36px;display:block;shape-rendering:crispEdges}
+.cue .demo .ghand.d-tap{left:50%;top:38px;animation:dTap 1s steps(6) infinite}
+.cue .demo .ghand.d-btn{left:62%;top:64px;animation:dTap 1s steps(6) infinite}
+.cue .demo .ghand.d-btn2{left:70px;top:64px;animation:dTap2 2s steps(12) infinite}
+.cue .demo .ghand.d-hold{left:62%;top:64px;animation:dHold 2s steps(12) infinite}
+.cue .demo .ghand.d-drag{left:34px;top:42px;animation:dDrag 2s steps(16) infinite}
+.cue .demo .ghand.d-turn{left:50%;top:40px;animation:dTurn 2s steps(16) infinite}
+@keyframes dTap{0%,40%{transform:translateY(8px)}55%,100%{transform:translateY(0)}}
+@keyframes dTap2{0%,20%{transform:translate(0,8px)}25%,45%{transform:translate(0,0)}50%,70%{transform:translate(94px,8px)}75%,100%{transform:translate(94px,0)}}
+@keyframes dHold{0%,10%{transform:translateY(8px)}15%,80%{transform:translateY(0)}85%,100%{transform:translateY(8px)}}
+@keyframes dDrag{0%{transform:translate(0,0)}70%,100%{transform:translate(110px,0)}}
+@keyframes dTurn{0%{transform:translate(28px,0)}25%{transform:translate(0,-28px)}50%{transform:translate(-28px,0)}75%,100%{transform:translate(0,28px)}}
+.cue .go{margin-top:14px;padding:10px 22px;border:2px solid #45d65a;background:#45d65a;color:#14130f;font-size:15px;font-weight:700;letter-spacing:.12em;animation:goBlink 1s steps(2) infinite}
+.cue .go .ja{display:block;font-size:10px;font-weight:600;letter-spacing:0}
+@keyframes goBlink{50%{background:#14130f;color:#45d65a}}
+.cue.wait{cursor:pointer}
+.grule{position:absolute;left:8px;right:8px;top:8px;z-index:8;pointer-events:none;background:rgba(10,10,8,.82);border:1px dotted #45d65a;padding:5px 8px;font-size:10px;font-weight:700;letter-spacing:.06em;color:#45d65a;line-height:1.35;text-align:left}
+.grule.low{top:46px}
+.grule .ja{display:block;font-size:9px;font-weight:500;letter-spacing:0;color:#ebe3c8}
+.gpoint{position:fixed;z-index:60;pointer-events:none;transition:opacity .3s}
+.gpoint .gring{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border:2px dotted #45d65a;border-radius:50%;animation:gRing 1s steps(4) infinite}
+.gpoint .ghand{left:0;top:0;animation:dTap 1s steps(6) infinite}
+.gpoint .gtag{position:absolute;left:26px;top:22px;white-space:nowrap;background:#45d65a;color:#14130f;font-size:10px;font-weight:700;letter-spacing:.08em;padding:2px 6px}
+.gpoint .gtag .ja{display:block;font-size:9px;font-weight:600;letter-spacing:0}
+.gpoint.flip .gtag{left:auto;right:16px}
+.gpoint.onbtn .gtag{top:-46px}
+.cue .demo .ghand{width:28px;height:28px}.cue .demo .ghand svg{width:28px;height:28px}
+@keyframes gRing{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.4);opacity:.2}}
+.big-btn.gflash,.pad-b.gflash{outline:3px dotted #f3eee2;outline-offset:-6px}
+.opfocus{position:fixed;z-index:30;pointer-events:none;border:3px dotted #45d65a;animation:goBlink2 .8s steps(2) infinite}
+@keyframes goBlink2{50%{border-color:#f3eee2}}
+.tool{position:fixed;z-index:13;background:#14130f;border:1px solid #45d65a;display:flex;flex-direction:column;color:#ebe3c8;font-family:"IBM Plex Mono",ui-monospace,monospace}
+.tool-h{flex:none;padding:4px 8px 3px;border-bottom:1px dotted rgba(69,214,90,.5);font-size:11px;line-height:1.25}
+.tool-h b{color:#45d65a;font-size:12px;letter-spacing:.06em}
+.tool-h .ja{font-family:"Space Grotesk",sans-serif;font-size:10px;margin-left:6px;opacity:.85}
+.tool-h i{display:block;font-style:normal;font-size:9px;opacity:.7;letter-spacing:.04em}
+.tool-h i .ja{margin-left:6px}
+.tool canvas{flex:1;width:100%;min-height:0;display:block;touch-action:none}
+.tool-f{flex:none;display:flex;gap:4px;padding:4px}
+.tbtn{flex:1;background:#14130f;border:1px solid #45d65a;color:#ebe3c8;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:10px;padding:3px 2px;min-height:34px;line-height:1.15;cursor:pointer}
+.tbtn b{display:block;font-weight:700;letter-spacing:.04em}
+.tbtn .ja{display:block;font-size:9px;opacity:.8;font-family:"Space Grotesk",sans-serif}
+.tbtn.on,.tbtn.use{background:#45d65a;color:#14130f}
+.tbtn.back{flex:.8;border-color:#6f6a5c}
+.zuse{position:fixed;z-index:14;transform:translate(-100%,-100%);min-width:70px;flex:none;pointer-events:auto;animation:mailBlink 1s steps(2) infinite}
 </style>
 </head>
 <body>
@@ -782,7 +838,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="tapgo">TAP TO START / タップで開始</div>
   <div class="sndnote">SOUND ON<span class="ja">音が出ます。消音モードでも鳴ります</span></div>
   <div class="proto">PROTOTYPE — 試作版</div>
-  <div class="ver" id="verTag"><i></i>BUILD <b>v125</b><span class="ja">版</span></div>
+  <div class="ver" id="verTag"><i></i>BUILD <b>v128</b><span class="ja">版</span></div>
 </div>
 
 <!-- JOB BOARD -->
@@ -1118,7 +1174,7 @@ ITEMS.push(
   {id:'fx_curtain', en:'Curtains', ja:'カーテン', cat:'fix', h:.18, fx:['Curtains for the window, kept open','窓のカーテン。開けたまま左右に寄せる'], b:()=>Z(B(-.35,0,-.25,.35,.09,.25,'c'),B(-.33,.09,-.23,.33,.18,.23,'c'))},
   {id:'fx_bedding', en:'Bedding', ja:'布団', cat:'fix', h:.28, fx:['A colourful blanket for the bed','ベッドに色のある布団'], b:()=>Z(B(-.4,0,-.3,.4,.2,.3,'o'),B(-.25,.2,-.15,.25,.28,.15,'w'))},
   {id:'fx_tv', en:'Old television', ja:'古いテレビ', cat:'fix', h:.6, fx:['A TV that still gets one channel','ひとつだけ映るテレビ'], b:()=>Z(B(-.32,0,-.26,.32,.5,.22,'k'),B(-.26,.08,.22,.18,.44,.24,'e'),B(.22,.3,.22,.28,.36,.25,'g'),B(.22,.16,.22,.28,.22,.25,'g'),B(-.02,.5,-.02,.02,.6,.02,'g'))},
-  {id:'fx_radio', en:'Working radio', ja:'鳴るラジオ', cat:'fix', h:.5, fx:['A radio that plays by the bed','ベッドの横で鳴るラジオ'], b:()=>Z(B(-.26,0,-.1,.26,.3,.1,'b'),disc(-.12,.15,.1,.08,.02,8,'k'),B(.04,.1,.1,.2,.2,.12,'e'),B(.18,.3,-.02,.2,.5,.0,'g'))}
+  {id:'fx_radio', en:'Working radio', ja:'鳴るラジオ', cat:'fix', h:.5, fx:['A radio you can tune','選局できるラジオ'], b:()=>Z(B(-.26,0,-.1,.26,.3,.1,'b'),disc(-.12,.15,.1,.08,.02,8,'k'),B(.04,.1,.1,.2,.2,.12,'e'),B(.18,.3,-.02,.2,.5,.0,'g'))}
 );
 ITEMS.push(
   {id:'fx_wall2', en:'Sage wallpaper', ja:'セージの壁紙', cat:'fix', h:.5, fx:['Soft sage walls','淡いセージ色の壁'], b:()=>Z(P(0,0,.1,.1,0,.5,8,'wsg'),P(0,0,.04,.04,.5,.53,6,'w'))},
@@ -2931,6 +2987,7 @@ const PXF = {
   '?':'01110100010000100010001000000000100','#':'01010010101111101010111110101001010','>':'10000010000010000010001000100010000',
   '<':'00001000100010001000001000001000001','[':'01110010000100001000010000100001110',']':'01110000100001000010000100001001110',
   '%':'11000110010001000100010001001100011','°':'01100100101001001100000000000000000','×':'00000100010101000100010101000100000','_':'00000000000000000000000000000011111',
+  ',':'00000000000000000000000110001000100',
   ' ':'00000000000000000000000000000000000'
 };
 /* width of a string in dots (5 per glyph + 1 gap) */
@@ -3378,7 +3435,7 @@ function buildRoomBase0(){
   L1(tf(Z(disc(0,0,.03,.42,.06,14,'yl'),disc(0,0,.07,.33,.02,14,'b')), p => [-3.5+p[2], p[1]+1.95, -p[0]-.2]));
   // oxygen maker (cell 0) with a pipe into the wall
   DETAIL = 1;
-  const shadeGroups = [], cast = (id, g) => { const n = f.length; L2(g); shadeGroups.push({ id, faces:f.slice(n) }); };
+  const shadeGroups = [], cast = (id, g) => { const n = f.length; L2(g); const fs = f.slice(n); if (id === 'fx_radio') for (const q of fs) q.tool = id; shadeGroups.push({ id, faces:fs }); };
   cast('fx_o2maker', tagFix('fx_o2maker', place(Z(Br(-.4,.04,-.4,.4,.92,.4,'tq',.04), Br(-.36,0,-.36,.36,.05,.36,'k',.015),
     Br(-.31,.5,.38,.31,.84,.43,'o',.02), Br(-.26,.56,.42,.06,.78,.44,'k',.01), B(-.24,.58,.44,.04,.76,.445,'e'),
     cylZ(.4,.44,.18,.67,.055,12,'w'), B(.175,.66,.44,.185,.71,.445,'k'),
@@ -4212,8 +4269,9 @@ function zoomTo(o){
   // fit the thing into the part of the picture the note leaves free
   { const th = zTipEl.offsetHeight || 96, vh = Math.max(1, RC.vy1 - RC.vy0), avail = Math.max(70, vh - th - 14);
     roomZ.tipH = th; roomZ.to = clamp(Math.log(Math.max(1.05, dist/(size*2.2)*avail/vh))/Math.log(ZOOM_MAX), .25, .92); }
+  toolUseBtn(def);
 }
-function zoomOut(){ if (roomZ) roomZ.to = 0; if (zTipEl){ zTipEl.remove(); zTipEl = null; } }
+function zoomOut(){ if (roomZ) roomZ.to = 0; if (zTipEl){ zTipEl.remove(); zTipEl = null; } if (zUseEl){ zUseEl.remove(); zUseEl = null; } }
 function tickRoomZoom(dt){
   if (!roomZ) return;
   if (mode !== 'room'){ roomZ = null; camZoom = 0; camFocus = null; if (zTipEl){ zTipEl.remove(); zTipEl = null; } return; }
@@ -4826,6 +4884,8 @@ const STORY_ALL = Object.values(STORY).reduce((a, b) => a + b.length, 0);
 function storyLines(){ const a = []; for (const k of Object.keys(STORY)) if (hasFix(k)) a.push(...STORY[k]); return a; }
 const JA_SAY = '#ffd84a', JA_CAST = '#8fd3ff';   // three kinds of Japanese: screen labels (plain), the protagonist's lines (yellow, in brackets), broadcasts (blue)
 function drawStory(x, y, w, h, t){
+  if (!S.introSeen){ const nl = newsIdx >= 0 && newsIdx < NEWS.length && !newsEnd ? NEWS[newsIdx] : null;   // the opening: one story at a time, the TV's
+    telWindow(x, y, w, h, nl ? 'TV CH4  LIVE' : 'STORY', [{k:nl ? 'TV CH4> ' + nl[0].slice(0, 46) : '> ...', v:'', dim:!nl}], t, nl ? TC.white : dimHex(TC.white, .6)); return; }
   const fr = storyLines(), live = fr.length > 0, per = 9;
   const [en, ja] = live ? fr[Number.isFinite(t) ? ((Math.floor(t/per) % fr.length) + fr.length) % fr.length : 0] : ['> DAY 1. NO SIGNAL.', 'ひとり暮らし1日目。ラジオかテレビがあれば外の様子が分かる'];
   const tt = Number.isFinite(t) ? ((t % per) + per) % per : 0, typed = live ? en.slice(0, Math.floor(tt*24)) : en, done = typed.length === en.length;
@@ -5172,6 +5232,38 @@ function wareSpr(it, list){
   list.push({ L:it.faces.length ? it.faces[0].L : 1, d:qc[2], pic:{ job, x:px0*PX, y:py0*PX, w:w*PX, h:h*PX }, fog });
   return true;
 }
+
+/* v127: finds glow by grade in the warehouse (本人「倉庫のアイテム グレードで光るとかあってほしい」). The grades follow the order the room
+   come from the kinds the game already has, by how rare and how useful a find is: C junk (no light), B plain things (books, clothes,
+   furniture), A the artists' pieces, S what changes the game (a recipe, gear, a ticket, a tape, a fitting for the room). The light is dots only */
+const GRADE = [
+  { k:'C', en:'JUNK', ja:'がらくた', col:null, n:0 },
+  { k:'B', en:'PLAIN', ja:'ふつうの物', col:'#ebe3c8', n:7 },
+  { k:'A', en:'ARTIST', ja:'作家もの', col:'#5cff6e', n:12 },
+  { k:'S', en:'RARE', ja:'ゲームが変わる物', col:'#ffe066', n:20 }
+];
+const G_SPECIAL = ['manual','helmet','sneakers','dict','ticket','armor','cassette'];
+const gradeOf = d => !d ? 0 : (d.cat === 'supply' || d.cat === 'goal') ? -1 : (G_SPECIAL.includes(d.id) || d.cat === 'fix') ? 3 : d.ax ? 2 : d.cat === 'junk' ? 0 : 1;
+function drawGradeLight(x, y, r, g, seed, time, alpha){
+  // grains of light around a find: they rise past it and blink out, more and brighter for a higher grade; S also throws small crosses
+  const G = GRADE[g]; if (!G || !G.n || alpha <= 0) return;
+  const d = Math.max(2, Math.round(clamp(r/11, 1.6, 4)*(g === 3 ? 1.25 : 1)*DPR)), sp = g === 3 ? .55 : g === 2 ? .4 : .28;
+  ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle = G.col;
+  for (let k=0;k<G.n;k++){
+    const u = ((time*sp + k/G.n + seed*.37) % 1 + 1) % 1, a = seed*6.28 + k*2.4;
+    const px = x + Math.cos(a)*r*(.55 + .45*((k*7 + 3) % 5)/4), py = y + r*.7 - u*r*2.1;
+    const blink = Math.floor(time*8 + k*3 + seed*11) % 5 !== 0;
+    ctx.globalAlpha = alpha*(u < .15 ? u/.15 : u > .75 ? (1 - u)/.25 : 1)*(blink ? 1 : .35);
+    ctx.fillRect(Math.round(px*DPR - d/2), Math.round(py*DPR - d/2), d, d);
+    if (g === 3 && k % 4 === 0 && blink){ const e = d; ctx.fillRect(Math.round(px*DPR - d/2 - e*1.5), Math.round(py*DPR - d/2), e, d); ctx.fillRect(Math.round(px*DPR + d/2 + e*.5), Math.round(py*DPR - d/2), e, d); ctx.fillRect(Math.round(px*DPR - d/2), Math.round(py*DPR - d/2 - e*1.5), d, e); ctx.fillRect(Math.round(px*DPR - d/2), Math.round(py*DPR + d/2 + e*.5), d, e); }
+  }
+  // S: a column of light of dots going straight up from it, like a beacon
+  if (g === 3){ const n = 9; for (let i=0;i<n;i++){ const v = ((time*1.2 + i/n) % 1), py = y - r*.2 - v*r*3.2; ctx.globalAlpha = alpha*(1 - v)*.9; ctx.fillRect(Math.round(x*DPR - d/2), Math.round(py*DPR - d/2), d, d); if (i % 2 === 0){ ctx.globalAlpha = alpha*(1 - v)*.45; ctx.fillRect(Math.round((x - r*.18)*DPR - d/2), Math.round(py*DPR), d, d); ctx.fillRect(Math.round((x + r*.18)*DPR - d/2), Math.round(py*DPR), d, d); } } }
+  // a ring of dots on the shelf under it for A and S, turning slowly
+  if (g >= 2){ const n = g === 3 ? 22 : 18, rr = r*.95; ctx.globalAlpha = alpha;
+    for (let i=0;i<n;i++){ if ((i + Math.floor(time*6)) % 3 === 0) continue; const a = i/n*Math.PI*2 + time*.8; ctx.fillRect(Math.round((x + Math.cos(a)*rr)*DPR - d/2), Math.round((y + r*.55 + Math.sin(a)*rr*.28)*DPR - d/2), d, d); } }
+  ctx.restore();
+}
 function renderWare(time){
   beginBuf(.02);
   // floor: dark at the horizon, dim near the feet
@@ -5211,6 +5303,14 @@ function renderWare(time){
   list.sort((a,b) => a.L - b.L || b.d - a.d);
   for (const it of list){ if (it.pic) sprDraw(it); else drawPolyT(it.pts, it.fog < .75 ? it.wp : null, it.n, it.c, it.l, null, .045); }
   present();
+  for (const sg of ware.segs) for (const it of sg.items){
+    if (it.picked) continue; const g = gradeOf(it.def); if (g < 1) continue;
+    const q = camSpace(it.c); if (q[2] < .6 || q[2] > FOG1) continue;
+    const [x, y] = camProj(q); if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue;
+    const fog = clamp((q[2] - FOG0)/(FOG1 - FOG0), 0, 1), rr = clamp(it.r/q[2]*cam.F, 14, 90);
+    if (it.gseed == null) it.gseed = Math.random();
+    drawGradeLight(x, y, rr, g, it.gseed, time, clamp((1 - fog)*1.4, 0, 1));
+  }
   // rings on rare finds + aisle signs, drawn crisp on top
   ctx.textAlign = 'center'; WARE_HITS.length = 0;
   for (const sg of ware.segs){
@@ -5277,6 +5377,8 @@ function renderWare(time){
     rect(x - lw/2, ty + th, lw, Math.max(0, y - r - ty - th));
     pxText(ctx, en, (tx + tw/2)*DPR, (ty + 4)*DPR, dd, fg, 'c');
     crispDraw(ctx, ja, '700 ' + fj + 'px "Space Grotesk", sans-serif', hot ? DARK : (close ? TC.white : tdim), tx + tw/2, ty + fs + fj + 1, 'c');
+    { const g = gradeOf(n.it.def); if (g >= 1){ const G = GRADE[g], tk = Math.max(1, Math.round(DPR)), bw = pxW(G.k)*tk/DPR + 6, bh = 7*tk/DPR + 4, gx = tx + 3, gy = ty - bh*.55;
+      ctx.fillStyle = G.col; rect(gx, gy, bw, bh); pxText(ctx, G.k, (gx + 3)*DPR, (gy + 2)*DPR, tk, DARK, 'l'); } }
     // a small green TAP mark on every tag, so it is clear what can be pressed
     { const tk = Math.max(1, Math.round(DPR)), tw2 = pxW('TAP')*tk/DPR + 6, th2 = 7*tk/DPR + 4, gx = tx + tw - tw2 - 3, gy = ty - th2*.55;
       const on = Math.floor(time*2.2 + n.q[2]) % 2 === 0 || close;
@@ -5400,7 +5502,7 @@ function songNode(buf, loop){
 }
 const BGM = { on:false, nodes:null, song:null, vol:.16, fallback:false, missing:null, want:null,
   start(){
-    if (this.on || muted) return; this.on = true;
+    if (this.on || muted || (RADIO && RADIO.on)) return; this.on = true;   // the radio plays in place of the room's music
     try {
       AC = AC || new (window.AudioContext || window.webkitAudioContext)();
       if (AC.state === 'suspended' && AC.resume) AC.resume();
@@ -5427,7 +5529,7 @@ const BGM = { on:false, nodes:null, song:null, vol:.16, fallback:false, missing:
       setTimeout(() => { try { n.ns.stop(); n.nl.stop(); if (s) s.src.stop(); n.out.disconnect(); } catch(e){} }, f*1000 + 100); }
     this.nodes = null; this.song = null;
   },
-  switchTo(i){ S.track = i; save(); this.fallback = false; this.missing = null; const was = this.on || !muted; this.stop(); if (was) setTimeout(() => this.start(), 250); },
+  switchTo(i){ if (RADIO && RADIO.on && S.radio){ S.radio.on = false; RADIO.stop(true); } S.track = i; save(); this.fallback = false; this.missing = null; const was = this.on || !muted; this.stop(); if (was) setTimeout(() => this.start(), 250); },
   duck(v){ if (this.nodes){ const t = AC.currentTime; this.nodes.out.gain.cancelScheduledValues(t); this.nodes.out.gain.linearRampToValueAtTime(this.vol*v, t + .8); } }
 };
 /* warehouse music: its own file, heard as if from an old store speaker (muffled, hissing, cutting out, wobbling).
@@ -5964,6 +6066,7 @@ JOBS.push({
     };
     FV.cv.addEventListener('pointerdown', onDown);
     return {
+      aim(){ let b = null; for (const g of gas) if (!g.dead && !g.o2 && g.p[1] > -hh + .6 && g.p[1] < hh - 1.2 && (!b || g.p[1] > b.p[1])) b = g; if (!b) return null; const q = fvP(b.p); return { tap:[q[0], q[1]] }; },
       tick(dt){
         if (fvSize()) build();
         t += dt; spawn -= dt;
@@ -6072,6 +6175,7 @@ JOBS.push({
     FV.cv.addEventListener('pointerdown', onDown);
     api.press = i => fixP(ps[i]);
     return {
+      aim(){ const p = ps.find(p => p.on > 0); if (!p) return null; const q = fvP([p.x, p.y, .2]); return { tap:[q[0], q[1]] }; },
       tick(dt){
         fvSize(); t += dt; next -= dt;
         ps.forEach((p, i) => api.lit && api.lit(i, p.on > 0));
@@ -6454,7 +6558,7 @@ JOBS.push({
 });
 JOBS.push({
   id:'cart', en:'Tank cart run', ja:'ボンベ運び',
-  desc:['Seen from the side, the cart keeps rolling. Tap to jump over the pipes and rubble. Each one you clear makes O2.','横から見た通路を台車が走り続ける。タップでジャンプして配管とがれきを飛び越える。越えるたびに酸素がたまる'],
+  desc:['Seen from the side, the cart keeps rolling. Press JUMP to clear the pipes and rubble. Each one you clear makes O2.','横から見た通路を台車が走り続ける。下のJUMPを押して、配管とがれきを飛び越える。越えるたびに酸素がたまる'],
   time:14,
   start(api){
     // one button, one jump: no gaps, no double jump. It slowly speeds up.
@@ -6621,6 +6725,7 @@ JOBS.push({
     const pipeFaces = (cell, c) => { const o = opens(cell); const fs = [HUB(c)]; for (const d of o) fs.push(tf(ARM(c), rotY(-d*Math.PI/2))); return Z(...fs); };
     const frame = { f:Z(B(-2.6,-.3,-2.6,2.6,-.12,2.6,'k'), P(0,0,.3,.3,-.12,.5,12,'wtl'), P(0,0,.36,.36,.5,.62,12,'o')), p:[0,0,0], L:-1 };
     return {
+      aim(){ if (flow) return null; const q = fvP(pos(0, grid.r0)); return { tap:[q[0], q[1]] }; },
       tick(dt){
         fvSize();
         if (flow){ const k0 = Math.floor(flowT/.055); flow -= dt; flowT += dt; const k1 = Math.floor(flowT/.055);
@@ -6961,6 +7066,7 @@ JOBS.push({
     };
     FV.cv.addEventListener('pointerdown', onDown);
     return {
+      aim(){ if (!g || flip.length) return null; let e = null; for (let y=0;y<N && !e;y++) for (let x=0;x<N;x++) if (!g[y][x]){ e = [x, y]; break; } if (!e) return null; const q = fvP(pos(e[0], e[1])); return { tap:[q[0], q[1]] }; },
       tick(dt){
         fvSize(); hintT = Math.max(0, hintT - dt);
         for (const fl of flip){ fl.t -= dt; if (fl.t <= 0 && !fl.done){ fl.done = true; g[fl.y][fl.x] = 1; burst(bits, pos(fl.x, fl.y), 'pv', 4); beep(700 + flip.indexOf(fl)*60, .04, 'square', .025); } }
@@ -7048,6 +7154,7 @@ JOBS.push({
       phase = 'reveal'; t = 0; res = ans;
     });
     return {
+      aim(){ if (phase !== 'ask') return null; const g = geo(); return { path:[[g.x0 + 4, g.gy], [g.x0 + (g.x1 - g.x0)*.45, g.gy]] }; },
       tick(dt){
         fvSize(); t += dt;
         if (phase === 'show' && t >= SHOW){ phase = 'ask'; t = 0; }
@@ -7109,6 +7216,7 @@ JOBS.push({
       phase = 'reveal'; t = 0; res = ang;
     });
     return {
+      aim(){ if (phase !== 'ask') return null; const g = geo(), r = g.R*.82, pt = a => [g.cx + Math.cos(a*Math.PI/180)*r, g.cy - Math.sin(a*Math.PI/180)*r]; return { path:[0, 15, 30, 45, 60].map(pt) }; },
       tick(dt){
         fvSize(); t += dt;
         if (phase === 'reveal' && t >= .8) round();
@@ -7163,6 +7271,7 @@ JOBS.push({
       phase = 'reveal'; t = 0; res = Math.round(pct);
     });
     return {
+      aim(){ if (phase !== 'ask' || !tube) return null; return { path:[[tube.x0 + 6, tube.y], [tube.x0 + (tube.x1 - tube.x0)*.5, tube.y]] }; },
       tick(dt){
         fvSize(); t += dt;
         if (phase === 'reveal' && t >= .8) round();
@@ -7345,12 +7454,91 @@ function openJobBoard(){
   }
   show('jobBoard', true);
 }
+
+/* v126, for a first-time player (「どこを押せばいいのか分からない」): the first plays of each recipe wait on the card until you tap,
+   the card shows the move with a small hand, one line of the rule stays on the picture, and a hand points at where to press */
+const GUIDE_N = 3;
+const HAND_PX = ["......11..........",".....1221.........",".....1221.........",".....1221.........",".....1221.........",".....12211........",".....122121111....",".....1221221221...","..11.12212212211..",".1221122222222221.",".1222122222222221.","..122222222222221.","...12222222222221.","...1222222222221..","....122222222221..","....12222222221...",".....122222221....",".....111111111...."];
+const HAND_SVG = (() => { let r = ''; HAND_PX.forEach((row, y) => { for (let x=0;x<row.length;x++){ const c = row[x]; if (c !== '.') r += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + (c === '1' ? '#0a0a08' : '#f3eee2') + '"/>'; } }); return '<svg viewBox="0 0 18 18">' + r + '</svg>'; })();
+const handEl = cls => '<div class="ghand ' + (cls || '') + '">' + HAND_SVG + '</div>';
+// how each recipe is played: tap the picture, drag on it, turn on it, press a button below, press one of two, or hold one
+const HOW_ACT = { scrub:'tap', leak:'tap', pipes:'tap', othello:'tap', count:'drag', angle:'turn', ratio:'drag',
+  valve:'btn', pump:'btn', cart:'btn', electro:'btn', stackt:'btn', sort:'btn2', vent:'btn2', maxfill:'hold' };
+const HOW_BTN = { valve:'SEAL', pump:'PUMP', cart:'JUMP', electro:'DROP', stackt:'LET GO', sort:['◀ CLEAN','DIRTY ▶'], vent:['◀ RED','BLACK ▶'], maxfill:'HOLD' };
+// the one line of the rule that stays on the picture during the first plays
+const RULE = {
+  scrub:['TAP THE ORANGE CO2. LEAVE THE WHITE O2.', 'オレンジのCO2をタップ。白いO2は押さない'],
+  valve:['PRESS SEAL WHEN THE LIGHT IS ON THE MARK.', '光が印のバルブに来たら、下のSEALを押す'],
+  leak:['TAP THE PANELS MARKED !LEAK!', '「!LEAK!」と出たパネルをタップ'],
+  pump:['PRESS PUMP. KEEP THE NEEDLE IN THE GREEN.', '下のPUMPを押して、針を緑の中に保つ'],
+  sort:['CLEAN TAG: LEFT BUTTON. DIRTY TAG: RIGHT.', '札がCLEANなら左、DIRTYなら右のボタン'],
+  vent:['BET WITH A BUTTON BELOW, IN 5 SECONDS.', '5秒以内に、下のボタンで赤か黒に賭ける'],
+  cart:['PRESS JUMP JUST BEFORE THE PIPES AND RUBBLE.', '配管やがれきの手前で、下のJUMPを押す'],
+  pipes:['TAP A PIECE TO TURN IT. JOIN O2 TO TANK.', 'ピースをタップで回し、O2からTANKまでつなぐ'],
+  maxfill:['HOLD THE BUTTON. LET GO JUST UNDER 100%.', '下のボタンを押し続け、100%の手前で離す'],
+  stackt:['PRESS LET GO TO DROP THE TANK ON THE STACK.', '下のLET GOで、ボンベを積んだ山の上に落とす'],
+  electro:['PRESS DROP WHEN THE ROD IS OVER THE HOLE.', '棒が穴の真上に来たら、下のDROPを押す'],
+  othello:['TAP THE SQUARE THAT TURNS THE MOST BLACK.', '黒をいちばん多く返せるマスをタップ']
+};
+const GUIDE_TAG = { tap:['TAP HERE', 'ここをタップ'], drag:['SLIDE, LET GO', 'なぞって離す'], turn:['TURN, LET GO', '回して離す'], btn:['PRESS', '押す'], btn2:['PRESS ONE', 'どちらかを押す'], hold:['HOLD', '押し続ける'] };
+let MG_SEEN = {};
+function playsOf(job){ if (MG){ const r = (typeof mgRec === 'function' ? mgRec()[job.id] : null) || {}; return (r.n || 0) + (MG_SEEN[job.id] || 0); } return (S.played && S.played[job.id]) || 0; }
+function guideDemo(job){
+  const a = HOW_ACT[job.id] || 'tap', b = HOW_BTN[job.id];
+  const lab = { tap:['TAP THE PICTURE', '画面をタップ'], drag:['SLIDE ON THE PICTURE', '画面をなぞる'], turn:['DRAG ROUND', '画面で回す'], btn:['PRESS THE BUTTON BELOW', '下のボタンを押す'], btn2:['PRESS A BUTTON BELOW', '下のボタンを押す'], hold:['HOLD THE BUTTON BELOW', '下のボタンを押し続ける'] }[a];
+  let h = '<div class="lb">' + lab[0] + '<span class="ja">' + lab[1] + '</span></div>';
+  if (a === 'tap') h += '<div class="tg"></div>';
+  if (a === 'drag') h += '<div class="ln"></div>';
+  if (a === 'turn') h += '<div class="rg"></div>';
+  if (a === 'btn' || a === 'hold') h += '<div class="bt">' + (b || 'PRESS') + '</div>';
+  if (a === 'btn2') h += '<div class="bt two">' + b[0] + '</div><div class="bt two">' + b[1] + '</div>';
+  return '<div class="demo">' + h + handEl('d-' + a) + '</div>';
+}
+let GP = null;   // the pointer shown while you play
+function guideStart(job){
+  if (!shift || !shift.guide) return;
+  const field = $('field'), r = RULE[job.id];
+  if (r && field){ const el = document.createElement('div'); el.className = 'grule' + (job.id === 'scrub' ? ' low' : ''); el.textContent = r[0]; const j = document.createElement('span'); j.className = 'ja'; j.textContent = r[1]; el.appendChild(j); field.appendChild(el); }
+  const a = HOW_ACT[job.id] || 'tap', tg = GUIDE_TAG[a];
+  const el = document.createElement('div'); el.className = 'gpoint'; el.style.opacity = '0';
+  el.innerHTML = (a === 'tap' ? '<div class="gring"></div>' : '') + handEl() + '<div class="gtag">' + tg[0] + '<span class="ja">' + tg[1] + '</span></div>';
+  document.body.appendChild(el);
+  GP = { el, a, t:0, done:false, job };
+  // a tap on the picture in a recipe played with buttons: point at the buttons again
+  if (a === 'btn' || a === 'btn2' || a === 'hold'){ const fl = field; GP.onField = () => { if (GP){ GP.t = Math.min(GP.t, .2); GP.done = false; GP.nag = 1.6; } }; fl.addEventListener('pointerdown', GP.onField); }
+}
+function guideEnd(){ if (!GP) return; GP.el.remove(); if (GP.onField){ const f = $('field'); if (f) f.removeEventListener('pointerdown', GP.onField); } GP = null; }
+function guideTick(dt){
+  if (!GP || !shift) return;
+  GP.t += dt; if (GP.nag) GP.nag = Math.max(0, GP.nag - dt);
+  const a = GP.a, field = $('field'), fr = field.getBoundingClientRect();
+  let x = null, y = null, flip = false;
+  if (a === 'btn' || a === 'btn2' || a === 'hold'){
+    const bs = [...$('controls').querySelectorAll('button')];
+    if (bs.length){ const k = a === 'btn2' ? Math.floor(GP.t/1.2) % bs.length : 0, br = bs[k].getBoundingClientRect(); x = br.left + br.width*.72; y = br.top + br.height*.42; flip = x > innerWidth*.6;
+      bs.forEach((b, i) => b.classList.toggle('gflash', i === k && Math.floor(GP.t*3) % 2 === 0)); }
+  } else {
+    const aim = shift.inst && shift.inst.aim ? shift.inst.aim() : null;
+    if (aim && aim.tap){ x = fr.left + aim.tap[0]; y = fr.top + aim.tap[1]; }
+    else if (aim && aim.path){ const pts = aim.path, u = (GP.t % 2)/1.6, k = Math.min(1, u)*(pts.length - 1), i = Math.min(pts.length - 2, Math.floor(k)), f = k - i;
+      x = fr.left + pts[i][0] + (pts[i + 1][0] - pts[i][0])*f; y = fr.top + pts[i][1] + (pts[i + 1][1] - pts[i][1])*f; }
+    flip = x != null && x > innerWidth*.6;
+  }
+  // it shows for the first seconds and until your first good move; with buttons it comes back when you tap the picture
+  const firstOk = shift.hits > 0, show = x != null && (GP.nag > 0 || (!firstOk && GP.t < 6) || GP.t < 2.5);
+  GP.el.style.opacity = show ? '1' : '0';
+  if (!show){ $('controls').querySelectorAll('.gflash').forEach(b => b.classList.remove('gflash')); }
+  if (x != null){ GP.el.style.left = Math.round(x) + 'px'; GP.el.style.top = Math.round(y) + 'px'; GP.el.classList.toggle('flip', flip); GP.el.classList.toggle('onbtn', a === 'btn' || a === 'btn2' || a === 'hold'); }
+}
 function startShift(job){
   S.offer = null;   // a new three next time
   const field = $('field'), controls = $('controls');
   const extra = hasGear('dict') ? 3 : 0;
   if (typeof FV !== 'undefined' && FV && FV.bgId !== job.id){ FV.bgId = job.id; FV.grid = null; }
+  guideEnd();
   shift = { job, total:job.time + extra, left:job.time + extra, combo:0, best:0, hits:0, miss:0, made:0, phase:'cue', cue:1.8, inst:null };
+  shift.guide = !job.endless && playsOf(job) < GUIDE_N; shift.wait = shift.guide;
+  if (MG) MG_SEEN[job.id] = (MG_SEEN[job.id] || 0); else { S.played = S.played || {}; S.played[job.id] = (S.played[job.id] || 0) + 1; }
   // now and then a CHARGE is a jackpot: everything it makes counts five times (about one in twelve)
   shift.jack = !job.endless && Math.random() < JACK_P ? JACK_X : 1;
   shift.boost = job.endless ? 1 : (S.boost || 1); if (!job.endless) S.boost = 0;   // a pressure test from the mail: this recipe makes twice the oxygen
@@ -7397,11 +7585,13 @@ function startShift(job){
   const tj = document.createElement('span'); tj.className = 'ja'; tj.textContent = job.ja; $('shiftTitle').appendChild(tj);
   field.innerHTML = ''; if (field.classList) field.classList.remove('tapf');
   const cue = document.createElement('div'); cue.className = 'cue';
-  cue.innerHTML = '<div class="play ' + (job.controls && job.controls.tap ? 'p-tap' : 'p-btn') + '">' + (job.controls && job.controls.tap ? 'TAP THE SCREEN<span class="ja">画面をタップで遊ぶ</span>' : 'USE THE BUTTONS<span class="ja">下のボタンで遊ぶ</span>') + '</div><div class="how"></div><div class="cnt"></div>';
+  cue.innerHTML = '<div class="play ' + (job.controls && job.controls.tap ? 'p-tap' : 'p-btn') + '">' + (job.controls && job.controls.tap ? 'TAP THE SCREEN<span class="ja">画面をタップで遊ぶ</span>' : 'USE THE BUTTONS<span class="ja">下のボタンで遊ぶ</span>') + '</div>' + (shift.guide ? guideDemo(job) : '') + '<div class="how"></div>' + (shift.guide ? '<div class="go">TAP TO START<span class="ja">タップではじめる</span></div>' : '') + '<div class="cnt"></div>';
   cue.querySelector('.how').textContent = job.desc[0];
   const hj = document.createElement('span'); hj.className = 'ja'; hj.textContent = job.desc[1] + (extra ? '（翻訳の本で+3秒）' : ''); cue.querySelector('.how').appendChild(hj);
   field.appendChild(cue); shift.cueEl = cue;
-  controls.innerHTML = '<div class="hint">GET READY<span class="ja">準備</span></div>';
+  controls.innerHTML = shift.wait ? '<div class="hint">TAP TO START<span class="ja">タップではじめる</span></div>' : '<div class="hint">GET READY<span class="ja">準備</span></div>';
+  if (shift.wait){ cue.classList.add('wait'); const go = e => { if (!shift || !shift.wait) return; if (e){ e.preventDefault(); e.stopPropagation(); } shift.wait = false; shift.cue = 1.2; cue.classList.remove('wait'); const g = cue.querySelector('.go'); if (g) g.remove(); controls.innerHTML = '<div class="hint">GET READY<span class="ja">準備</span></div>'; beep(880, .05, 'triangle', .04); };
+    cue.addEventListener('pointerdown', go); controls.addEventListener('pointerdown', go, { once:true }); shift.goFn = go; }
   $('shift').classList.add('show'); $('shift').classList.toggle('jack', shift.jack > 1); { const sh = $('shift'), old = sh.querySelector && sh.querySelector('.lamps'); if (old && old.remove) old.remove(); if (shift.jack > 1){ const lp = document.createElement('div'); lp.className = 'lamps'; lp.innerHTML = '<i class="lt"></i><i class="lb"></i><i class="ll"></i><i class="lr"></i>'; sh.appendChild(lp); } }
   if (shift.jack > 1){ banner('JACKPOT ×' + shift.jack, '大当たり：この回の酸素は' + shift.jack + '倍', 'Everything you make counts ' + shift.jack + ' times'); beep(1320, .12, 'square', .05); setTimeout(() => beep(1760, .2, 'square', .05), 140); }
   hide('shiftQuit', false);
@@ -7436,6 +7626,7 @@ function tickShift(dt){ const d0 = DETAIL; DETAIL = 1; try { return tickShift0(d
 function tickShift0(dt){
   if (!shift) return;
   if (shift.phase === 'cue'){
+    if (shift.wait) return;   // the first plays: the card stays until you tap
     shift.cue -= dt;
     const n = Math.ceil(shift.cue / .6);
     const cnt = shift.cueEl.querySelector('.cnt'); const txt = n > 0 ? String(n) : 'GO';
@@ -7444,16 +7635,19 @@ function tickShift0(dt){
       shift.cueEl.remove(); shift.phase = 'run';
       shift.inst = shift.job.start(shift.api);
       shift.job.controls($('controls'), shift.api);
+      guideStart(shift.job);
     }
   } else if (shift.phase === 'run'){
     if (!shift.job.endless) shift.left -= dt;
-    shift.inst.tick(dt*jobSpeed(shift.job)*(1 + Math.min(.3, Math.max(0, shift.combo - 3)*.02)));   // a long combo speeds things up a little
+    shift.inst.tick(dt*jobSpeed(shift.job)*(1 + Math.min(.3, Math.max(0, shift.combo - 3)*.02)));
+    try{ guideTick(dt); }catch(e){}   // a long combo speeds things up a little
     if (shift.left <= 0){ shift.left = 0; finishShift(false); }
     syncShift();
   }
 }
 function finishShift(quit){
   if (!shift || shift.phase === 'slip') return;
+  guideEnd(); if (MG && shift.job) MG_SEEN[shift.job.id] = 0;
   if (shift.inst) shift.inst.end();
   let made = shift.made, first = 0;
   // the tutorial: the very first CHARGE always gives enough for a first trip to the warehouse (0.5 s and a little more)
@@ -8127,6 +8321,412 @@ function animRoom(dt, rdt){
 /* =========================================================
    input
    ========================================================= */
+/* ---------- things in the room you can use (v128) ----------
+   A few finds work. The working radio tunes across the FM band: static between stations, music on one,
+   a time signal on the exact second on another, an automatic beacon in Morse on a third.
+   The globe is a world clock: every time zone's city is a dot, each city's own time comes from the device clock
+   (with its own summer time), and day and night fall where the sun really is now.
+   The window shows the town through the haze: lit windows that follow the hour, the red lights on the towers,
+   the moon behind the clouds in its real phase. Outside is still poison, the sky is never clear, and the window never opens. */
+var RADIO = null;
+const TOOL_OF = { fx_radio:'radio', globe:'globe' };
+const TOOL_TXT = {
+  radio:['WORKING RADIO', '鳴るラジオ', 'SLIDE ALONG THE DIAL TO TUNE', 'ダイヤルを左右になぞって選局'],
+  globe:['GLOBE / WORLD TIME', '地球儀・世界の時刻', 'TURN THE GLOBE TO A CITY', '地球儀を回して都市の時刻を見る'],
+  window:['THE WINDOW', '窓の外', 'THE WINDOW WILL NOT OPEN', '窓は開かない。雲の向こうに町の明かり']
+};
+let TOOL = null, zUseEl = null;
+const ZONES = (() => { const a = [425,15,253,553,345,692,413,198,402,445,-663,1105,-686,780,-676,629,-648,-641,-676,-681,-720,25,-784,1069,-346,-584,-314,-642,-248,-654,-242,-653,-268,-652,-285,-658,-294,-668,-315,-685,-329,-688,-333,-664,-516,-692,-548,-683,-143,-1707,482,163,-316,1591,-545,1590,-429,1473,-378,1450,-339,1512,-320,1414,-275,1530,-203,1490,-349,1386,-125,1308,-320,1158,-317,1289,404,498,131,-596,237,904,508,43,427,233,323,-648,-165,-682,-38,-324,-14,-485,-37,-385,-80,-349,-72,-482,-97,-357,-130,-385,-235,-466,-204,-546,-156,-561,-24,-549,-88,-639,28,-607,-31,-600,-67,-699,-100,-678,275,896,539,276,175,-882,476,-527,446,-636,462,-600,461,-648,533,-604,436,-794,637,-685,499,-972,747,-948,628,-921,504,-1046,503,-1078,536,-1135,691,-1051,683,-1337,493,-1231,558,-1202,588,-1227,607,-1350,641,-1394,474,85,53,-40,-212,-1598,-334,-707,-456,-721,-532,-709,-272,-1094,312,1215,438,876,46,-741,99,-841,231,-824,149,-235,352,334,351,340,501,144,525,134,185,-699,368,30,-22,-798,-9,-896,594,248,300,312,272,-132,404,-37,359,-53,281,-154,602,250,-181,1784,-517,-578,53,1630,620,-68,489,23,515,-1,417,448,49,-523,361,-54,642,-517,768,-187,705,-220,766,-688,380,237,-543,-365,146,-905,135,1448,118,-156,68,-582,223,1142,141,-872,185,-723,475,191,-62,1068,0,1093,-51,1194,-25,1407,533,-62,318,352,225,884,-73,724,334,444,357,514,419,125,180,-768,320,359,357,1397,-13,368,429,746,14,1730,-28,-1717,19,-1573,390,1258,376,1270,432,770,448,655,532,636,503,572,445,503,471,519,512,514,339,355,69,798,63,-108,547,253,570,241,329,132,336,-76,470,288,91,1673,168,962,479,1069,480,916,222,1135,146,-611,359,145,-202,575,42,735,194,-992,211,-868,210,-896,257,-1003,258,-975,286,-1061,317,-1065,296,-1044,232,-1064,208,-1052,291,-1110,325,-1170,16,1103,-260,326,-226,171,-223,1664,-290,1680,64,34,122,-863,277,853,-5,1669,-190,-1699,-369,1748,-440,-1766,90,-795,-120,-770,-175,-1496,-90,-1395,-231,-1350,-95,1472,-62,1556,146,1210,249,670,522,210,470,-563,-251,-1301,185,-661,315,345,315,351,387,-91,326,-169,377,-257,73,1345,-253,-577,253,515,444,261,448,205,547,205,558,376,450,341,586,496,487,444,464,480,516,460,543,484,532,502,568,606,550,734,550,829,534,838,565,850,538,871,560,928,523,1043,520,1135,620,1297,627,1356,432,1319,646,1432,596,1508,470,1427,675,1537,530,1586,648,1775,246,467,-95,1602,156,325,13,1038,58,-552,48,316,3,67,137,-892,335,363,215,-711,121,150,138,1005,386,688,-94,-1712,-86,1256,380,584,368,102,-211,-1752,410,290,250,1215,504,305,407,-740,423,-830,383,-858,368,-848,398,-862,387,-875,411,-866,384,-863,385,-873,387,-851,418,-876,380,-868,413,-866,451,-876,471,-1013,468,-1014,473,-1018,397,-1050,436,-1162,334,-1121,341,-1182,612,-1499,583,-1344,572,-1353,551,-1316,595,-1397,645,-1654,519,-1767,213,-1579,-349,-562,397,668,413,693,105,-669,108,1067,-177,1684,-138,-1717,-262,280], o = []; for (let i=0;i<a.length;i+=2) o.push([a[i]/10, a[i+1]/10]); return o; })();
+const CITIES = [
+  ['TOKYO', '東京', 'Asia/Tokyo', 35.68, 139.69], ['SYDNEY', 'シドニー', 'Australia/Sydney', -33.87, 151.21],
+  ['AUCKLAND', 'オークランド', 'Pacific/Auckland', -36.85, 174.76], ['HONOLULU', 'ホノルル', 'Pacific/Honolulu', 21.31, -157.86],
+  ['LOS ANGELES', 'ロサンゼルス', 'America/Los_Angeles', 34.05, -118.24], ['NEW YORK', 'ニューヨーク', 'America/New_York', 40.71, -74.01],
+  ['SAO PAULO', 'サンパウロ', 'America/Sao_Paulo', -23.55, -46.63], ['LONDON', 'ロンドン', 'Europe/London', 51.51, -.13],
+  ['CAIRO', 'カイロ', 'Africa/Cairo', 30.04, 31.24], ['MOSCOW', 'モスクワ', 'Europe/Moscow', 55.76, 37.62],
+  ['DUBAI', 'ドバイ', 'Asia/Dubai', 25.2, 55.27], ['DELHI', 'デリー', 'Asia/Kolkata', 28.61, 77.21],
+  ['BANGKOK', 'バンコク', 'Asia/Bangkok', 13.76, 100.5] ];
+const RAD = Math.PI/180;
+/* the sun: where it is overhead now (standard low-precision formulas, good to a small fraction of a degree) */
+function sunNow(ms){
+  const n = ms/86400000 + 2440587.5 - 2451545, L = (280.46 + .9856474*n) % 360, g = (357.528 + .9856003*n)*RAD;
+  const lam = (L + 1.915*Math.sin(g) + .02*Math.sin(2*g))*RAD, eps = (23.439 - 4e-7*n)*RAD;
+  const dec = Math.asin(Math.sin(eps)*Math.sin(lam)), ra = Math.atan2(Math.cos(eps)*Math.sin(lam), Math.cos(lam));
+  const gmst = (18.697374558 + 24.06570982441908*n) % 24;
+  let lon = (ra/RAD - gmst*15) % 360; if (lon > 180) lon -= 360; if (lon < -180) lon += 360;
+  return { dec, lon:lon*RAD, lamS:lam };
+}
+/* the moon's phase (Meeus, chapter 48, the low-precision terms): lit fraction and whether it is growing */
+function moonNow(ms){
+  const T = (ms/86400000 + 2440587.5 - 2451545)/36525;
+  const D = (297.8501921 + 445267.1114034*T)*RAD, M = (357.5291092 + 35999.0502909*T)*RAD, Mp = (134.9633964 + 477198.8675055*T)*RAD;
+  const i = (180 - D/RAD - 6.289*Math.sin(Mp) + 2.1*Math.sin(M) - 1.274*Math.sin(2*D - Mp) - .658*Math.sin(2*D) - .214*Math.sin(2*Mp) - .11*Math.sin(D))*RAD;
+  const k = (1 + Math.cos(i))/2, el = ((D/RAD) % 360 + 360) % 360;   // elongation from the sun, 0..360 (under 180 = waxing)
+  return { k, el, wax:el < 180 };
+}
+function tzNow(tz, ms){
+  const p = {}; for (const q of new Intl.DateTimeFormat('en-GB', { timeZone:tz, hourCycle:'h23', year:'numeric', month:'short', day:'2-digit', weekday:'short', hour:'2-digit', minute:'2-digit', second:'2-digit' }).formatToParts(new Date(ms))) p[q.type] = q.value;
+  const mo = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11}[p.month];
+  const off = Math.round((Date.UTC(+p.year, mo, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ms/1000)*1000)/60000);
+  const oh = Math.floor(Math.abs(off)/60), om = Math.abs(off) % 60;
+  return { hms:(p.hour % 24 + '').padStart(2,'0') + ':' + p.minute + ':' + p.second, date:(p.weekday + ' ' + p.day + ' ' + p.month).toUpperCase(), utc:'UTC' + (off < 0 ? '-' : '+') + String(oh).padStart(2,'0') + ':' + String(om).padStart(2,'0') };
+}
+const sunElev = (lat, lon, sun) => Math.asin(Math.sin(lat*RAD)*Math.sin(sun.dec) + Math.cos(lat*RAD)*Math.cos(sun.dec)*Math.cos(lon*RAD - sun.lon))/RAD;
+
+/* ---- the panel ---- */
+function toolBtn(en, ja, fn, cls){
+  const b = document.createElement('button'); b.className = 'tbtn' + (cls ? ' ' + cls : ''); b.innerHTML = '<b>' + en + '</b>' + (ja ? '<span class="ja">' + ja + '</span>' : '');
+  b.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); fn(b); }); return b;
+}
+function openTool(kind){
+  if (TOOL) closeTool(true);
+  zoomOut(); if (tipEl){ tipEl.remove(); tipEl = null; }
+  const T = TOOL_TXT[kind], el = document.createElement('div'); el.className = 'tool tool-' + kind;
+  Object.assign(el.style, { left:RC.vx0 + 'px', top:RC.vy0 + 'px', width:(RC.vx1 - RC.vx0) + 'px', height:(RC.vy1 - RC.vy0) + 'px' });
+  el.innerHTML = '<div class="tool-h"><b>' + T[0] + '</b><span class="ja">' + T[1] + '</span><i>' + T[2] + '<span class="ja">' + T[3] + '</span></i></div><canvas></canvas><div class="tool-f"></div>';
+  document.body.appendChild(el);
+  const c2 = el.querySelector('canvas'), foot = el.querySelector('.tool-f');
+  const cw = c2.clientWidth || (RC.vx1 - RC.vx0), ch = c2.clientHeight || 160;
+  c2.width = Math.round(cw*DPR); c2.height = Math.round(ch*DPR);
+  TOOL = { kind, el, cv:c2, c:c2.getContext('2d'), cw, ch, t:0, foot, drag:null };
+  c2.addEventListener('pointerdown', e => { e.preventDefault(); const r = c2.getBoundingClientRect(); TOOL.drag = { x:e.clientX - r.left, y:e.clientY - r.top, x0:e.clientX, moved:0 }; try{ c2.setPointerCapture(e.pointerId); }catch(_){} if (TOOL.down) TOOL.down(TOOL.drag.x, TOOL.drag.y); });
+  c2.addEventListener('pointermove', e => { const d = TOOL && TOOL.drag; if (!d) return; const dx = e.clientX - d.x0; d.x0 = e.clientX; d.moved += Math.abs(dx); if (TOOL.move) TOOL.move(dx); });
+  const up = e => { const d = TOOL && TOOL.drag; if (!d) return; TOOL.drag = null; if (TOOL.up) TOOL.up(d); };
+  c2.addEventListener('pointerup', up); c2.addEventListener('pointercancel', up);
+  if (kind === 'radio') radioPanel(); else if (kind === 'globe') globePanel(); else windowPanel();
+  foot.appendChild(toolBtn('BACK', '戻る', () => { closeTool(); beep(520, .05, 'triangle', .035); }, 'back'));
+  beep(880, .04, 'square', .03);
+}
+function closeTool(quiet){ if (!TOOL) return; TOOL.el.remove(); TOOL = null; }
+function tickTool(dt){
+  if (!TOOL) return;
+  if (mode !== 'room' || shift || (END && END.on)){ closeTool(true); return; }
+  TOOL.t += dt; try { TOOL.draw(TOOL.c, TOOL.cw*DPR, TOOL.ch*DPR, dt); } catch(e){}
+}
+/* the zoom card of a thing that works gets a button */
+function toolUseBtn(def){
+  if (zUseEl){ zUseEl.remove(); zUseEl = null; }
+  const k = def && TOOL_OF[def.id]; if (!k || !zTipEl) return;
+  zUseEl = toolBtn('USE', '使う', () => openTool(k), 'use');
+  zUseEl.classList.add('zuse'); document.body.appendChild(zUseEl);
+  const r = zTipEl.getBoundingClientRect(); zUseEl.style.top = Math.round(r.top - 6) + 'px'; zUseEl.style.left = Math.round(r.right - 2) + 'px';
+}
+/* the radio on its crate is part of the room, not a find: it is hit by its own box */
+let RFACES = null, RFOR = null;
+function radioHit(x, y){
+  if (!hasFix('fx_radio')) return null;
+  if (RFOR !== roomBase){ RFOR = roomBase; RFACES = roomBase.filter(f => f.tool === 'fx_radio'); }
+  if (!RFACES || !RFACES.length) return null;
+  const b = boxOf(RFACES); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, dmin = 1e9;
+  for (let k=0;k<8;k++){ const p = [k&1 ? b[3] : b[0], k&2 ? b[4] : b[1], k&4 ? b[5] : b[2]], q = camRoom(p); if (q[2] < .1) return null;
+    const sx = RC.cx + q[0]/q[2]*RC.K, sy = RC.cy - q[1]/q[2]*RC.K; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); dmin = Math.min(dmin, Math.hypot(p[0]-RC.pos[0], p[1]-RC.pos[1], p[2]-RC.pos[2])); }
+  if (x < x0 - 6 || x > x1 + 6 || y < y0 - 6 || y > y1 + 6) return null;
+  return { o:{ def:BYID.fx_radio, faces:RFACES }, d:dmin };
+}
+
+/* ---- the radio ---- */
+const MORSE = { A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',
+  '0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.' };
+const outsidePPM = () => { const el = $('outsideVal'); const v = el ? parseFloat(String(el.textContent).replace(/,/g, '')) : NaN; return isFinite(v) ? Math.round(v) : 41206; };
+const RSTA = [
+  { f:89.7, ps:'NIGHT FM', kind:'music' },
+  { f:96.3, ps:'TIME SIG', kind:'time', rt:() => 'TIME SIGNAL  ' + tzNow(Intl.DateTimeFormat().resolvedOptions().timeZone, Date.now()).hms + '  PIPS EACH MINUTE' },
+  { f:104.1, ps:'EVG BCN', kind:'beacon', rt:() => 'AUTOMATIC BEACON  EVERGREEN  OUTSIDE CO2 ' + outsidePPM().toLocaleString('en-US') + ' PPM' } ];
+const radioTrack = () => { const n = Math.max(1, tapesOwned()); return TRACKS[1 + (new Date().getHours() % n)] || TRACKS[1]; };
+function radioSig(f){ let best = null, s = 0; for (const st of RSTA){ const d = Math.abs(f - st.f), v = Math.exp(-Math.pow(d/.12, 2)); if (v > s){ s = v; best = st; } } return { st:s > .02 ? best : null, s }; }
+RADIO = { on:false, n:null, cur:null, timer:null,
+  start(){
+    if (this.on || muted) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended' && AC.resume) AC.resume();
+      this.on = true; BGM.stop(.5);
+      const t = AC.currentTime, out = AC.createGain(); out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(1, t + .25); out.connect(musicBus());
+      // a small speaker: no deep bass, no air on top
+      const hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 170;
+      const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; lp.Q.value = .6;
+      const sp = AC.createGain(); sp.gain.value = 1; sp.connect(hp); hp.connect(lp); lp.connect(out);
+      // the hiss between stations, with crackles in it
+      const nb = AC.createBuffer(1, AC.sampleRate*3, AC.sampleRate), nd = nb.getChannelData(0);
+      for (let i=0;i<nd.length;i++) nd[i] = (Math.random()*2 - 1)*.8; for (let k=0;k<70;k++){ const p = Math.floor(Math.random()*(nd.length - 40)), a = (Math.random() < .5 ? -1 : 1)*(.6 + Math.random()*.4); for (let j=0;j<30;j++) nd[p + j] += a*Math.exp(-j/5); }
+      const ns = AC.createBufferSource(); ns.buffer = nb; ns.loop = true; const nf = AC.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 2600; nf.Q.value = .45;
+      const sg = AC.createGain(); sg.gain.value = 0; ns.connect(nf); nf.connect(sg); sg.connect(sp); ns.start();
+      // a station: it gets duller and weaker as it drifts off tune
+      const stb = AC.createGain(); stb.gain.value = 0; const sl = AC.createBiquadFilter(); sl.type = 'lowpass'; sl.frequency.value = 1200; sl.Q.value = .8;
+      stb.connect(sl); sl.connect(sp);
+      this.n = { out, sp, ns, sg, stb, sl };
+      this.cur = null; this.retune(true);
+      this.timer = setInterval(() => this.sched(), 100);
+    } catch(e){ this.on = false; }
+  },
+  stop(leaving){
+    if (!this.on) return; this.on = false; clearInterval(this.timer); this.timer = null;
+    const n = this.n; this.n = null; this.endStation(); if (n){ const t = AC.currentTime; n.out.gain.cancelScheduledValues(t); n.out.gain.setValueAtTime(n.out.gain.value, t); n.out.gain.linearRampToValueAtTime(0, t + .2);
+      setTimeout(() => { try { n.ns.stop(); n.out.disconnect(); } catch(e){} }, 320); }
+    if (!leaving && mode === 'room') setTimeout(() => { if (!this.on) BGM.start(); }, 350);
+  },
+  endStation(){ const c = this.cur; this.cur = null; if (!c) return; try { for (const s of c.srcs) s.stop(); } catch(e){} try { c.g.disconnect(); } catch(e){} },
+  retune(now){
+    const n = this.n; if (!n) return;
+    const f = S.radio.f, { st, s } = radioSig(f), t = AC.currentTime, k = now ? 0 : .06;
+    n.sg.gain.setTargetAtTime(.07 + .5*Math.pow(1 - s, 1.6), t, k || .01);
+    n.stb.gain.setTargetAtTime(Math.pow(s, 1.2), t, k || .01);
+    n.sl.frequency.setTargetAtTime(900 + 9000*Math.pow(s, 3), t, k || .01);
+    if ((st && st.kind) !== (this.cur && this.cur.kind)){ this.endStation(); if (st) this.station(st); }
+  },
+  station(st){
+    const n = this.n, g = AC.createGain(); g.connect(n.stb); const c = { kind:st.kind, g, srcs:[], next:0 }; this.cur = c;
+    if (st.kind === 'music'){
+      const tr = radioTrack(); c.track = tr; if (!tr.file) return;
+      loadSong(tr.file).then(buf => { if (this.cur !== c) return; const { src, s0 } = songNode(buf, tr.loop); g.gain.value = (tr.gain || 4.5)*BGM.vol*1.15; src.connect(g); src.start(AC.currentTime, s0 + (Date.now()/1000 % (tr.loop || buf.duration))); c.srcs.push(src); }).catch(() => {});
+    } else if (st.kind === 'beacon'){
+      const o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = 700; const eg = AC.createGain(); eg.gain.value = 0; o.connect(eg); eg.connect(g); g.gain.value = .22; o.start(); c.srcs.push(o); c.eg = eg; c.next = AC.currentTime + .3;
+    } else { g.gain.value = .3; c.sec = Math.floor(Date.now()/1000) + 1; }
+  },
+  /* sounds placed on the audio clock ahead of time, so each one lands on its exact moment */
+  sched(){
+    const c = this.cur; if (!c || !this.n) return;
+    const now = AC.currentTime, lat = AC.outputLatency || AC.baseLatency || 0;
+    if (c.kind === 'time'){
+      const ms = Date.now();
+      while (c.sec*1000 < ms + 350){
+        const at = now + (c.sec*1000 - ms)/1000 - lat, s60 = c.sec % 60;
+        if (at > now - .01){
+          const o = AC.createOscillator(), e = AC.createGain(); o.type = 'sine'; o.connect(e); e.connect(c.g);
+          if (s60 === 0){ o.frequency.value = 880; e.gain.setValueAtTime(0, at); e.gain.linearRampToValueAtTime(.9, at + .004); e.gain.setValueAtTime(.9, at + .8); e.gain.exponentialRampToValueAtTime(.001, at + 2.2); o.start(at); o.stop(at + 2.3); }
+          else if (s60 >= 57){ o.frequency.value = 440; e.gain.setValueAtTime(0, at); e.gain.linearRampToValueAtTime(.9, at + .004); e.gain.setValueAtTime(.9, at + .1); e.gain.linearRampToValueAtTime(0, at + .105); o.start(at); o.stop(at + .12); }
+          else { o.frequency.value = 1000; e.gain.setValueAtTime(0, at); e.gain.linearRampToValueAtTime(.5, at + .0005); e.gain.linearRampToValueAtTime(0, at + .005); o.start(at); o.stop(at + .01); }   // a short tick on every other second
+        }
+        c.sec++;
+      }
+    } else if (c.kind === 'beacon' && c.next < now + 1.2){
+      // 12 words a minute: a dot is 0.1 s, a dash 0.3 s, 0.3 s between letters, 0.7 s between words; the message comes round every half minute
+      const msg = 'VVV DE EVG CO2 ' + outsidePPM() + ' PPM K', d = .1; let t = Math.max(c.next, now + .05);
+      for (const ch of msg){ if (ch === ' '){ t += d*4; continue; } for (const s of MORSE[ch] || ''){ const L = s === '.' ? d : d*3; c.eg.gain.setValueAtTime(0, t); c.eg.gain.linearRampToValueAtTime(1, t + .004); c.eg.gain.setValueAtTime(1, t + L - .004); c.eg.gain.linearRampToValueAtTime(0, t + L); t += L + d; } t += d*2; }
+      c.next = c.next + Math.max(30, Math.ceil(t - c.next + 2));
+    }
+  }
+};
+function radioSync(){
+  if (!RADIO) return;
+  const want = mode === 'room' && !(END && END.on) && !(typeof opQ !== 'undefined' && opQ) && S.introSeen && S.radio && S.radio.on && hasFix('fx_radio') && !muted && AC;
+  if (want && !RADIO.on) RADIO.start(); else if (!want && RADIO.on) RADIO.stop(true);
+}
+function radioPanel(){
+  if (!S.radio) S.radio = { on:false, f:92.0 };
+  const T = TOOL, tune = df => { S.radio.f = Math.round(clamp(S.radio.f + df, 87.5, 108)*10)/10; if (RADIO.on) RADIO.retune(); };
+  T.move = dx => { T.acc = (T.acc || 0) + dx*20.5/Math.max(120, T.cw - 40); const st = T.acc > 0 ? Math.floor(T.acc*10)/10 : Math.ceil(T.acc*10)/10; if (st){ T.acc -= st; tune(st); beep(1800, .006, 'square', .006); } };
+  T.up = () => { T.acc = 0; save(); };
+  T.foot.appendChild(toolBtn('◀ 0.1', '', () => { tune(-.1); save(); beep(1800, .01, 'square', .01); }));
+  T.foot.appendChild(toolBtn('0.1 ▶', '', () => { tune(.1); save(); beep(1800, .01, 'square', .01); }));
+  const pw = toolBtn(S.radio.on ? 'POWER OFF' : 'POWER ON', S.radio.on ? '切る' : 'つける', b => {
+    S.radio.on = !S.radio.on; save();
+    if (S.radio.on){ if (!muted){ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); RADIO.start(); } } else RADIO.stop();
+    b.innerHTML = '<b>' + (S.radio.on ? 'POWER OFF' : 'POWER ON') + '</b><span class="ja">' + (S.radio.on ? '切る' : 'つける') + '</span>'; b.classList.toggle('on', S.radio.on);
+  }, 'pow' + (S.radio.on ? ' on' : ''));
+  T.foot.appendChild(pw);
+  T.draw = (c, w, h) => {
+    const u = DPR, on = S.radio.on && !muted, f = S.radio.f, { st, s } = radioSig(f), W0 = w/u, H0 = h/u;
+    c.setTransform(1,0,0,1,0,0); c.fillStyle = '#1a1813'; c.fillRect(0, 0, w, h);
+    const lcdOn = on ? '#5cff6e' : '#2c3a2c', dim = '#1f2a1d', cream = '#ebe3c8', mute = '#6f6a5c';
+    const d1 = Math.max(1, Math.round(1.2*u)), d2 = Math.max(1, Math.round(1.6*u)), d4 = Math.max(2, Math.round(3.2*u));
+    const dialH = 40, top = H0 - dialH - 8;                  // everything above the dial
+    // the speaker: a round grille of holes on the left
+    const sr = Math.min(top*.42, W0*.13), sx = 12 + sr, sy = top*.5 + 4;
+    c.fillStyle = '#26231c'; for (let y=-sr - 2;y<=sr + 2;y+=1) for (let x=-sr - 2;x<=sr + 2;x+=1){ if (x*x + y*y <= (sr + 2)*(sr + 2)) c.fillRect(Math.round((sx + x)*u), Math.round((sy + y)*u), Math.ceil(u), Math.ceil(u)); }
+    c.fillStyle = '#080706'; for (let y=-sr;y<=sr;y+=4) for (let x=-sr;x<=sr;x+=4){ if (x*x + y*y > sr*sr) continue; c.fillRect(Math.round((sx + x)*u), Math.round((sy + y)*u), Math.round(2*u), Math.round(2*u)); }
+    c.fillStyle = '#6a6452'; for (let k=0;k<64;k++){ const a = k/64*Math.PI*2; c.fillRect(Math.round((sx + Math.cos(a)*(sr + 3))*u), Math.round((sy + Math.sin(a)*(sr + 3))*u), u, u); }
+    // the display: a dark glass window with the frequency, the station's name and its text (RDS)
+    const lx0 = sx + sr + 14, lx1 = W0 - 10, ly0 = 8, ly1 = ly0 + Math.min(86, top - 30), lcx = (lx0 + lx1)/2;
+    c.fillStyle = '#0b0e0a'; c.fillRect(lx0*u, ly0*u, (lx1 - lx0)*u, (ly1 - ly0)*u);
+    c.fillStyle = '#2c3a2c'; c.fillRect(lx0*u, ly0*u, (lx1 - lx0)*u, u); c.fillRect(lx0*u, (ly1 - 1)*u, (lx1 - lx0)*u, u); c.fillRect(lx0*u, ly0*u, u, (ly1 - ly0)*u); c.fillRect((lx1 - 1)*u, ly0*u, u, (ly1 - ly0)*u);
+    const fs = (f < 100 ? ' ' : '') + f.toFixed(1), fy = (ly0 + 8)*u, fx = lcx*u + 6*u;
+    pxText(c, '888.8', fx, fy, d4, dim, 'c'); pxText(c, fs, fx, fy, d4, lcdOn, 'c');
+    const fw = pxW('888.8')*d4;
+    pxText(c, 'FM', fx - fw/2 - 6*u, fy, d2, on ? cream : mute, 'r'); pxText(c, 'MHZ', fx + fw/2 + 6*u, fy + 7*d4 - 7*d2, d2, on ? cream : mute, 'l');
+    const clear = on && st && s > .45, ry = fy + 7*d4 + 7*u;
+    pxText(c, '88888888', lcx*u, ry, d2, dim, 'c'); if (clear) pxText(c, st.ps, lcx*u, ry, d2, lcdOn, 'c');
+    if (clear){ const rt = st.kind === 'music' ? 'NOW PLAYING  ' + String((RADIO.cur && RADIO.cur.track || radioTrack()).en).replace(/^TAPE \d+\s+/, '') : st.rt();
+      const tw = pxW(rt)*d1, y = ry + 7*d2 + 6*u, bx0 = (lx0 + 6)*u, bx1 = (lx1 - 6)*u;
+      c.save(); c.beginPath(); c.rect(bx0, y - u, bx1 - bx0, 8*d1 + 2*u); c.clip();
+      if (tw < bx1 - bx0) pxText(c, rt, lcx*u, y, d1, cream, 'c'); else { const off = (T.t*26*u) % (tw + 50*u); pxText(c, rt, bx1 - off, y, d1, cream, 'l'); }
+      c.restore(); }
+    // signal: ten lamps; STEREO lights for music that comes in clean
+    const my = (ly1 + 9)*u;
+    pxText(c, 'SIGNAL', lx0*u, my, d1, on ? cream : mute, 'l');
+    const lit = on ? Math.round(clamp(s + (Math.random() - .5)*.08*(1 - s), 0, 1)*10) : 0, mx = lx0*u + pxW('SIGNAL')*d1 + 6*u;
+    for (let i=0;i<10;i++){ c.fillStyle = i < lit ? (i < 7 ? '#5cff6e' : '#ffe066') : '#2a2820'; c.fillRect(Math.round(mx + i*7*u), my, Math.round(4*u), 7*d1); }
+    const stereo = on && st && st.kind === 'music' && s > .85;
+    c.fillStyle = stereo ? '#ff6a3d' : '#3a2a22'; c.fillRect(Math.round(mx + 74*u), my, Math.round(4*u), 7*d1);
+    pxText(c, 'STEREO', mx + 82*u, my, d1, stereo ? '#ff6a3d' : '#4a3a30', 'l');
+    // the dial: 87.5 to 108, a long tick every 1 MHz, numbers every 4, and the orange needle
+    const dy = (H0 - dialH/2 - 4)*u, x0 = 18*u, x1 = w - 18*u, X = q => x0 + (q - 87.5)/20.5*(x1 - x0);
+    c.fillStyle = '#0d0c09'; c.fillRect(x0 - 10*u, dy - 17*u, x1 - x0 + 20*u, 36*u);
+    for (let q=88;q<=108;q+=.5){ const big = Math.abs(q - Math.round(q)) < .01; c.fillStyle = big ? cream : '#4a4638'; c.fillRect(Math.round(X(q)), dy - (big ? 9 : 4)*u, Math.max(1, Math.round(u)), (big ? 9 : 4)*u); }
+    for (let q=88;q<=108;q+=4) pxText(c, String(q), X(q), dy + 5*u, d1, cream, 'c');
+    pxText(c, 'FM', x0 - 6*u, dy - 14*u, d1, mute, 'l'); pxText(c, 'MHZ', x1 + 6*u, dy - 14*u, d1, mute, 'r');
+    const nx = Math.round(X(f)); c.fillStyle = '#ff6a3d'; c.fillRect(nx - u, dy - 15*u, 2*u, 33*u);
+    if (on){ c.fillStyle = '#5cff6e'; c.fillRect(Math.round(sx*u - 2*u), Math.round((sy + sr + 9)*u), 4*u, 4*u); }   // the power lamp under the speaker
+  };
+}
+
+/* ---- the globe ---- */
+function globePanel(){
+  const T = TOOL, ms0 = Date.now(), loc = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  T.sel = 0; T.lon = CITIES[0][4]; T.vel = 0; T.goal = T.lon;
+  const pick = i => { T.sel = (i + CITIES.length) % CITIES.length; T.goal = CITIES[T.sel][4]; beep(1320, .03, 'square', .02); };
+  T.foot.appendChild(toolBtn('◀ CITY', '前', () => pick(T.sel - 1)));
+  T.foot.appendChild(toolBtn('CITY ▶', '次', () => pick(T.sel + 1)));
+  const gx = () => Math.min(T.ch*.5, T.cw*.27) + 6, gy = () => T.ch*.5, gr = () => Math.min(T.ch*.42, T.cw*.25);
+  T.move = dx => { T.goal = null; T.lon -= dx/gr()/RAD*.9; T.vel = -dx/gr()/RAD*.9*60; };
+  T.up = d => {
+    if (d.moved < 6){   // a tap: the city nearest the tap
+      let best = -1, bd = 1e9; for (let i=0;i<CITIES.length;i++){ const p = T.proj && T.proj(CITIES[i][3], CITIES[i][4]); if (!p) continue; const dd = Math.hypot(p[0] - d.x, p[1] - d.y); if (dd < bd){ bd = dd; best = i; } }
+      if (best >= 0 && bd < 26) pick(best); return; }
+    // let go: it turns on a little, then settles on the city nearest the front
+    let best = 0, bd = 1e9; const L = T.lon + T.vel*.35; for (let i=0;i<CITIES.length;i++){ let dd = Math.abs(((CITIES[i][4] - L) % 360 + 540) % 360 - 180); if (dd < bd){ bd = dd; best = i; } }
+    pick(best);
+  };
+  const tilt = 23.44*RAD, ct = Math.cos(tilt), stt = Math.sin(tilt);
+  T.draw = (c, w, h, dt) => {
+    const u = DPR, ms = Date.now(), sun = sunNow(ms);
+    if (T.goal != null){ let dd = ((T.goal - T.lon) % 360 + 540) % 360 - 180; T.lon += dd*Math.min(1, dt*6); }
+    const lon0 = T.lon*RAD, R = gr(), cx = gx(), cy = gy();
+    // a point on the earth -> the picture (the axis leans 23.4 degrees, as on a desk globe)
+    T.proj = (la, lo) => { const a = la*RAD, b = lo*RAD - lon0, x = Math.cos(a)*Math.sin(b), y = Math.sin(a), z = Math.cos(a)*Math.cos(b); if (z < .02) return null;
+      return [cx + (x*ct + y*stt)*R, cy - (-x*stt + y*ct)*R, z]; };
+    c.setTransform(1,0,0,1,0,0); c.fillStyle = '#14130f'; c.fillRect(0, 0, w, h);
+    const D = 2*u, n = Math.ceil(2*R*u/D) + 2, sx = [Math.cos(sun.dec)*Math.cos(sun.lon), Math.sin(sun.dec), Math.cos(sun.dec)*Math.sin(sun.lon)];
+    // the sphere as dots: lit where the sun is up, dim at night, a band of dusk between, lines every 30 degrees
+    for (let j=0;j<n;j++) for (let i=0;i<n;i++){
+      const px = (i*D - R*u)/(R*u), py = (j*D - R*u)/(R*u), r2 = px*px + py*py; if (r2 > 1) continue;
+      const z = Math.sqrt(1 - r2), xx = px*ct - (-py)*stt, yy = px*stt + (-py)*ct;   // undo the lean
+      const la = Math.asin(clamp(yy, -1, 1)), lo = lon0 + Math.atan2(xx, z);
+      const p = [Math.cos(la)*Math.cos(lo), Math.sin(la), Math.cos(la)*Math.sin(lo)], sel = p[0]*sx[0] + p[1]*sx[1] + p[2]*sx[2];
+      const ld = la/RAD, od = ((lo/RAD) % 360 + 540) % 360 - 180;
+      const grid = Math.abs(ld - Math.round(ld/30)*30) < 1.2 || Math.abs(od - Math.round(od/30)*30) < 1.2/Math.max(.2, Math.cos(la));
+      const day = sel > .0, dusk = sel > -.12;
+      let col = day ? (grid ? '#b4dcea' : '#6aa6c2') : dusk ? (grid ? '#5c8296' : '#3a6278') : (grid ? '#24384a' : '#142434');
+      if ((i + j) % 2 && z < .35) col = '#101a20';   // the edge gets thinner
+      c.fillStyle = col; c.fillRect(Math.round(cx*u + i*D - R*u), Math.round(cy*u + j*D - R*u), D - Math.max(1, Math.round(u*.5)), D - Math.max(1, Math.round(u*.5)));
+    }
+    // every time zone's city: cream by day, warm lights at night
+    for (const [la, lo] of ZONES){ const q = T.proj(la, lo); if (!q) continue; const e = sunElev(la, lo, sun);
+      const nt = e <= -6, sz = Math.max(1, Math.round((nt ? 2 : 1.5)*u)); c.fillStyle = e > 0 ? '#1e3f52' : e > -6 ? '#e0b070' : '#ffc860'; c.fillRect(Math.round(q[0]*u - sz/2), Math.round(q[1]*u - sz/2), sz, sz); }
+    // the point where the sun is straight overhead now
+    { const q = T.proj(sun.dec/RAD, sun.lon/RAD); if (q){ c.fillStyle = '#ffe066'; for (let k=-3;k<=3;k++){ c.fillRect(Math.round(q[0]*u + k*u*1.5), Math.round(q[1]*u), u*1.5, u*1.5); c.fillRect(Math.round(q[0]*u), Math.round(q[1]*u + k*u*1.5), u*1.5, u*1.5); } } }
+    // the named cities; the chosen one blinks in green
+    for (let i=0;i<CITIES.length;i++){ const C = CITIES[i], q = T.proj(C[3], C[4]); if (!q) continue; const on = i === T.sel;
+      c.fillStyle = on ? (Math.floor(T.t*3) % 2 ? '#5cff6e' : '#ebe3c8') : '#ebe3c8'; const s = (on ? 4 : 2.5)*u; c.fillRect(Math.round(q[0]*u - s/2), Math.round(q[1]*u - s/2), Math.round(s), Math.round(s));
+      if (on){ c.fillStyle = '#5cff6e'; for (let k=0;k<16;k++){ const a = k/16*Math.PI*2; c.fillRect(Math.round(q[0]*u + Math.cos(a)*7*u), Math.round(q[1]*u + Math.sin(a)*7*u), u, u); } } }
+    // the stand: a half ring (the meridian) and a foot, in brass dots
+    c.fillStyle = '#b8964a'; const bs = Math.max(1, Math.round(1.5*u)), rr = R + 6;
+    for (let k=0;k<=60;k++){ const a = k/60*Math.PI + tilt; c.fillRect(Math.round((cx + Math.sin(a)*rr)*u), Math.round((cy - Math.cos(a)*rr)*u), bs, bs); }
+    { const bx = cx + Math.sin(Math.PI + tilt)*rr, by = cy - Math.cos(Math.PI + tilt)*rr, fy = Math.min(T.ch - 6, cy + R + 14);   // a post from the ring's foot down to a round base
+      for (let y=by; y<fy; y+=1.5) c.fillRect(Math.round(bx*u), Math.round(y*u), bs, bs);
+      for (let x=-22; x<=22; x+=1.5) c.fillRect(Math.round((bx + x)*u), Math.round(fy*u), bs, bs); for (let x=-16; x<=16; x+=1.5) c.fillRect(Math.round((bx + x)*u), Math.round((fy - 2)*u), bs, bs); }
+    // the readout
+    const C = CITIES[T.sel], tz = tzNow(C[2], ms), el = sunElev(C[3], C[4], sun), rx = cx*2 + 14, d2 = Math.max(1, Math.round(1.6*u)), d3 = Math.max(2, Math.round(2.6*u));
+    let y = 16*u; pxText(c, C[0], rx*u, y, d2, '#ebe3c8', 'l'); uiText(c, C[1], rx + pxW(C[0])*d2/u + 8, y/u + 10, 11, '#8f8a78', 'l', 'jp');
+    y += 16*u; pxText(c, tz.hms, rx*u, y, d3, '#5cff6e', 'l');
+    y += 7*d3 + 8*u; pxText(c, tz.date + '  ' + tz.utc, rx*u, y, Math.max(1, Math.round(1.2*u)), '#ebe3c8', 'l');
+    y += 14*u; const up = el > -.833; c.fillStyle = up ? '#ffe066' : '#3a3a52'; c.fillRect(rx*u, y, 6*u, 6*u);
+    pxText(c, (up ? 'DAY' : 'NIGHT') + '  SUN ' + (el >= 0 ? '+' : '') + Math.round(el) + '°', rx*u + 10*u, y, Math.max(1, Math.round(1.2*u)), '#ebe3c8', 'l');
+    uiText(c, up ? '昼（太陽が出ている）' : '夜（太陽が沈んでいる）', rx + 10, y/u + 19, 10, '#8f8a78', 'l', 'jp');
+    y += 34*u; pxText(c, 'THIS ROOM ' + tzNow(loc, ms).hms, rx*u, y, Math.max(1, Math.round(1.2*u)), '#8f8a78', 'l');
+    uiText(c, 'この部屋の時計', rx, y/u + 19, 10, '#6f6a5c', 'l', 'jp');
+  };
+}
+
+/* ---- the window ---- */
+let NOISE = null;
+function noiseTile(){
+  if (NOISE) return NOISE; const N = 128, M = 64, g = new Float32Array(N*M), base = [];
+  for (let o=0;o<4;o++){ const s = 4 << o, a = []; for (let i=0;i<s*(s/2);i++) a.push(Math.random()); base.push([s, a]); }
+  for (let y=0;y<M;y++) for (let x=0;x<N;x++){ let v = 0, amp = .5, tot = 0;
+    for (const [s, a] of base){ const sy = s/2, fx = x/N*s, fy = y/M*sy, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0, sm = q => q*q*(3 - 2*q);
+      const A = (xx, yy) => a[((yy % sy) + sy) % sy*s + ((xx % s) + s) % s];
+      const v0 = A(x0, y0) + (A(x0 + 1, y0) - A(x0, y0))*sm(tx), v1 = A(x0, y0 + 1) + (A(x0 + 1, y0 + 1) - A(x0, y0 + 1))*sm(tx);
+      v += (v0 + (v1 - v0)*sm(ty))*amp; tot += amp; amp *= .5; }
+    g[y*N + x] = v/tot; }
+  return NOISE = { g, N, M };
+}
+const nz = (x, y) => { const n = NOISE, xi = ((Math.floor(x) % n.N) + n.N) % n.N, yi = ((Math.floor(y) % n.M) + n.M) % n.M; return n.g[yi*n.N + xi]; };
+let TOWN = null;
+function town(bw, bh){
+  if (TOWN && TOWN.bw === bw) return TOWN;
+  let sd = 20261228; const r = () => (sd = (sd*16807) % 2147483647)/2147483647;
+  const tw = [];
+  for (const [layer, top, n, wmin, wmax] of [[0, .40, 26, 6, 12], [1, .52, 15, 9, 18], [2, .64, 9, 14, 26]]){
+    let x = -r()*10;
+    while (x < bw + 10){ const w = Math.round(wmin + r()*(wmax - wmin)), hh = Math.round(bh*(1 - top)*(.35 + r()*.65)*(layer === 0 && r() < .12 ? 1.6 : 1));
+      const win = []; const gx = layer === 2 ? 3 : 2, gy = layer === 2 ? 4 : 3;
+      for (let wy=3; wy<hh - 2; wy+=gy) for (let wx=1; wx<w - 1; wx+=gx) win.push([wx, wy, r(), r()]);
+      const roof = r(); tw.push({ layer, x:Math.round(x), w, h:hh, win, mast:r() < .3 && hh > bh*.3, step:roof < .3 ? Math.round(w*.25) : 0, tank:roof > .7 && w > 8 ? Math.round(r()*(w - 5)) + 1 : -1 });
+      x += w + Math.round(r()*(layer === 0 ? 2 : 6)) - (layer === 0 ? 1 : 0); }
+  }
+  const lamps = []; for (let x=2;x<bw;x+=6 + Math.round(r()*3)) lamps.push([x, r()]);
+  return TOWN = { bw, tw, lamps };
+}
+function windowPanel(){
+  const T = TOOL; noiseTile();
+  T.draw = (c, w, h) => {
+    const u = DPR, D = Math.max(2, Math.round(2*u)), bw = Math.ceil(w/D), bh = Math.ceil(h/D);
+    if (!T.img || T.img.width !== bw){ T.img = c.createImageData(bw, bh); T.px = new Uint32Array(T.img.data.buffer); T.off = document.createElement('canvas'); T.off.width = bw; T.off.height = bh; }
+    const P = T.px, tw = town(bw, bh), ms = Date.now(), lt = new Date(ms), hr = window.CO2_HOUR != null ? +window.CO2_HOUR : lt.getHours() + lt.getMinutes()/60, day = clamp(SUN.I, 0, 1);
+    const rgb = (r, g, b) => (255 << 24) | (b << 16) | (g << 8) | r;
+    const sky0 = day > .5 ? [150, 146, 132] : day > .15 ? [96, 84, 78] : [30, 29, 34], sky1 = day > .5 ? [188, 184, 168] : day > .15 ? [138, 112, 96] : [52, 48, 54];
+    const C0 = rgb(...sky0), C1 = rgb(...sky1), C2 = rgb(Math.round(sky0[0]*.7), Math.round(sky0[1]*.7), Math.round(sky0[2]*.72));
+    // at night the low cloud catches the town's light from below (orange, from the sodium lamps)
+    const G0 = day < .3 ? rgb(58, 42, 34) : C0, G1 = day < .3 ? rgb(92, 62, 44) : C1, gl = Math.round(bh*.38);
+    const tt = T.t, hz = (x, y, k) => { const a = nz(x*.55 + tt*1.6*k, y*.9 + 7), b = nz(x*.9 - tt*.7*k + 40, y*1.3 + 21); return a*.65 + b*.35; };
+    // the sky: thick haze in two drifting layers, dithered into dots
+    for (let y=0;y<bh;y++) for (let x=0;x<bw;x++){ const v = hz(x, y, 1) + (1 - y/bh)*.12, th = BAYER[(y & 7)*8 + (x & 7)]/255;
+      const low = y > gl + (1 - th)*bh*.18; P[y*bw + x] = v > .55 + th*.25 ? (low ? G1 : C1) : v > .32 + th*.3 ? (low ? G0 : C0) : C2; }
+    // the town in three rows: far blocks melt into the haze, near ones stand out; windows lit by the hour
+    const litK = day > .5 ? .05 : (hr >= 18 || hr < 1) ? .36 : hr < 5 ? .09 : .2;
+    const ground = bh - 3, cut = Math.floor((ms/60000) % 1e6);
+    for (const b of tw.tw){ const fade = [.45, .25, .08][b.layer], top = ground - b.h;
+      const col = day > .5 ? rgb(...[[118, 116, 108], [92, 90, 84], [66, 64, 60]][b.layer]) : rgb(...[[24, 23, 27], [17, 16, 19], [11, 10, 12]][b.layer]);
+      const put = (x, y) => { if (x < 0 || x >= bw || y < 0 || y >= ground) return; if (hz(x, y, .6) > 1 - fade && BAYER[(y & 7)*8 + (x & 7)] > 110) return; P[y*bw + x] = col; };
+      for (let y=top; y<ground; y++) for (let x=b.x; x<b.x + b.w; x++){ if (y < top + 3 && b.step && (x < b.x + b.step || x >= b.x + b.w - b.step)) continue; put(x, y); }
+      if (b.tank >= 0) for (let y=top - 3; y<top; y++) for (let x=b.x + b.tank; x<b.x + b.tank + 4; x++) put(x, y);   // a water tank on the roof
+      if (b.mast) for (let y=top - 5; y<top; y++) put(b.x + (b.w >> 1), y);   // and a mast for the light
+      for (const [wx, wy, p, q] of b.win){ const x = b.x + wx, y = top + wy; if (x < 0 || x >= bw || y < 0 || y >= ground) continue;
+        const on = p < litK*(b.layer === 2 ? .8 : 1) && !((q*997 + cut*.013) % 1 < .03);   // a few go dark or come on each minute
+        if (!on || hz(x, y, .6) > 1.05 - fade*1.2) continue;
+        P[y*bw + x] = q < .2 ? rgb(214, 226, 236) : q < .5 ? rgb(255, 214, 140) : rgb(236, 190, 110); }
+      // tall blocks carry a red light on top, flashing 40 times a minute, all together (on the clock, not the frame)
+      if (b.mast && top > 6){ const f = (ms % 1500) < 260, x = b.x + (b.w >> 1), y = top - 6; if (x >= 0 && x < bw){ P[y*bw + x] = f ? rgb(255, 60, 40) : rgb(90, 26, 20); if (f){ P[y*bw + x - 1] = rgb(200, 40, 30); P[y*bw + x + 1] = rgb(200, 40, 30); P[(y - 1)*bw + x] = rgb(200, 40, 30); } } }
+    }
+    // street lamps along the bottom (sodium orange), one or two dead
+    for (const [x, q] of tw.lamps){ if (q < .12) continue; const y = ground; if (x < bw){ P[y*bw + x] = day > .5 ? rgb(120, 104, 80) : rgb(255, 150, 50); if (day <= .5 && x + 1 < bw) P[(y + 1)*bw + x] = rgb(120, 70, 30); } }
+    for (let y=ground + 1; y<bh; y++) for (let x=0;x<bw;x++) if (P[y*bw + x] === C0 || P[y*bw + x] === C1 || P[y*bw + x] === C2) P[y*bw + x] = day > .5 ? rgb(70, 68, 62) : rgb(14, 13, 15);
+    // the moon behind the clouds: its real phase; where it stands from the hour and its distance from the sun (a town at mid latitude, the window facing south)
+    const mo = moonNow(ms), hm = (((hr - 12)*15 - mo.el) % 360 + 540) % 360 - 180, alt = Math.asin(Math.cos(35*RAD)*Math.cos(hm*RAD))/RAD;
+    T.moon = { mo, alt, inView:alt > 4 && Math.abs(hm) < 55 };
+    if (T.moon.inView && day < .5){ const mx = Math.round(bw*(.5 + hm/110)), my = Math.round((ground - 20) - (alt - 4)/50*(ground - 30)), rr = Math.max(3, Math.round(bh*.045));
+      const lit = rgb(236, 232, 210), halo = rgb(96, 92, 96);
+      for (let y=-rr*3;y<=rr*3;y++) for (let x=-rr*3;x<=rr*3;x++){ const X = mx + x, Y = my + y; if (X < 0 || X >= bw || Y < 0 || Y >= ground) continue; const d = Math.hypot(x, y);
+        const thick = hz(X, Y, 1); if (thick > .66) continue;   // the cloud is too thick here
+        if (d <= rr){ const xs = x/rr, ys = y/rr, limb = Math.sqrt(Math.max(0, 1 - ys*ys)), term = (1 - 2*mo.k)*limb;   // the terminator as an ellipse
+          const litHere = mo.wax ? xs > term : xs < -term; if (litHere && (thick < .5 || BAYER[(Y & 7)*8 + (X & 7)] < 255*(1.3 - thick*1.6))) P[Y*bw + X] = lit; }
+        else if (d < rr*3 && mo.k > .2 && BAYER[(Y & 7)*8 + (X & 7)] < 70*(1 - d/(rr*3))*mo.k*(1 - thick)) P[Y*bw + X] = halo; }
+    }
+    // the glass: a dark frame, a bar down the middle, drops of condensation along the bottom
+    const frm = rgb(12, 11, 9); for (let y=0;y<bh;y++) for (let x=0;x<bw;x++){ if (x < 2 || x >= bw - 2 || y < 2 || y >= bh - 2 || Math.abs(x - (bw >> 1)) < 1) P[y*bw + x] = frm; }
+    for (let i=0;i<60;i++){ const x = (i*37) % bw, y = bh - 3 - ((i*13) % 7); if ((i*7) % 3) P[y*bw + x] = rgb(110, 116, 112); }
+    T.off.getContext('2d').putImageData(T.img, 0, 0);
+    c.setTransform(1,0,0,1,0,0); c.imageSmoothingEnabled = false; c.drawImage(T.off, 0, 0, bw*D, bh*D);
+    // what you can read off it
+    const d1 = Math.max(1, Math.round(1.2*u)), vis = (.3 + .25*(hz(bw*.5, bh*.4, 1)) + .15*day).toFixed(1);
+    const plate = (x, y, tw, al) => { c.fillStyle = 'rgba(14,13,10,.82)'; c.fillRect(al === 'r' ? x - tw - 3*u : x - 3*u, y - 2*u, tw + 6*u, 7*d1 + 4*u); };
+    const l1 = 'VISIBILITY ' + vis + ' KM', l2 = 'OUTSIDE CO2 ' + outsidePPM().toLocaleString('en-US') + ' PPM', l3 = 'MOON ' + Math.round(mo.k*100) + '% ' + (mo.wax ? 'WAXING' : 'WANING') + (T.moon.inView ? '' : '  OUT OF VIEW');
+    plate(8*u, 8*u, pxW(l1)*d1, 'l'); plate(w - 8*u, 8*u, pxW(l2)*d1, 'r'); plate(8*u, 8*u + 10*d1, pxW(l3)*d1, 'l');
+    pxText(c, 'VISIBILITY ' + vis + ' KM', 8*u, 8*u, d1, '#ebe3c8', 'l');
+    pxText(c, 'OUTSIDE CO2 ' + outsidePPM().toLocaleString('en-US') + ' PPM', w - 8*u, 8*u, d1, '#ff6a3d', 'r');
+    pxText(c, 'MOON ' + Math.round(mo.k*100) + '% ' + (mo.wax ? 'WAXING' : 'WANING') + (T.moon.inView ? '' : '  OUT OF VIEW'), 8*u, 8*u + 10*d1, d1, '#ebe3c8', 'l');
+  };
+}
+
 let tipEl = null;
 cv.addEventListener('pointerdown', e => {
   const x = e.clientX, y = e.clientY;
@@ -8137,8 +8737,10 @@ cv.addEventListener('pointerdown', e => {
     if (tipEl){ tipEl.remove(); tipEl = null; }
     if (roomZ && roomZ.to > 0){ zoomOut(); beep(520, .05, 'triangle', .035); return; }   // a second tap goes back
     { const ew = (RC.vx1 - RC.vx0)*.13; if (yawCan() && y >= RC.vy0 && y <= RC.vy1 && (x < RC.vx0 + ew || x > RC.vx1 - ew)){ turnRoom(x < RC.vx0 + ew ? -1 : 1); return; } }
+    if (S.flyerOn && !S.introSeen && opMsg && opMsg.hold && y >= RC.vy0 && y <= RC.vy1){ openFlyer(); return; }   // the game is asking for the flyer: any tap on the picture opens it
     let hit = null;
     for (const b of roomHits){ if (x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1 && (!hit || b.d > hit.d)) hit = b; }
+    { const rh = radioHit(x, y); if (rh && (!hit || -hit.d > rh.d)) hit = { o:rh.o, d:-rh.d }; }
     if (!hit){
       if (winBox && x >= winBox.x0 && x <= winBox.x1 && y >= winBox.y0 && y <= winBox.y1){
         if (S.introMode === 'A' && !S.introSeen){
@@ -8150,6 +8752,7 @@ cv.addEventListener('pointerdown', e => {
         }
         if (S.flyerOn && !S.introSeen){ openFlyer(); return; }
         if (wev && wev.t > .5){ opSay('w_' + wev.kind); beep(wev.kind === 'bird' ? 1568 : 660, .12, 'triangle', .04); if (wev.kind === 'bird'){ S.sawBird = (S.sawBird || 0) + 1; save(); } return; }
+        if (S.introSeen && S.tutDone && !opQ && !(opMsg && opMsg.hold)){ openTool('window'); return; }   // v128: look out through the glass
         banner('THE WINDOW WILL NOT OPEN', '窓は開かない', 'You cannot go outside any more / 外には出られない'); beep(180, .2, 'square', .04);
       }
       return;
@@ -8400,7 +9003,7 @@ function openDecor(){
   show('decorBoard', true);
 }
 if ($('decorBtn') && $('decorBtn').addEventListener) $('decorBtn').addEventListener('click', openDecor);
-$('introOk') && $('introOk').addEventListener('click', () => { S.introSeen = 1; S.flyerOn = 1; save(); show('intro', false); buildRoomBase(); roomDirty = true; opSeq(['plant1', 'plant2', 'gogo'], () => { if (!S.tutDone) howTour(); else void 0; }); });
+$('introOk') && $('introOk').addEventListener('click', () => { S.introSeen = 1; S.flyerOn = 1; save(); show('intro', false); buildRoomBase(); roomDirty = true; opSeq(['plant1', 'plant2', 'tank', 'gogo'], () => { if (!S.tutDone) howTour(); else void 0; }); });
 /* move everything to new random places: shelves go first, then the rest in a random order */
 /* SHUFFLE (user 12-28): every piece of furniture floats up, hangs softly, drifts to its new place while in the air and settles.
    Nothing vanishes or jumps: each thing is moved from where it was to where it will be. The oxygen maker, desk, TV and radio stay put. */
@@ -8690,8 +9293,10 @@ function frame(ts){
   else if (mode === 'goal'){ for (let i=0;i<nStep;i++) tickGoal(sdt); renderGoal(t); }
   else if (mode === 'room'){
     animRoom(dt, rdt); tickEnding(dt); tickOpening(dt); tickO2Disp(dt); tickTut(dt); tickRoomZoom(dt); tickYaw(dt);
-    if (!shift){ renderRoom(t); roomDirty = false; }   // a recipe covers the whole screen: the room is not drawn behind it
+    if (!shift){ renderRoom(t); roomDirty = false; }
+    try{ tickTool(dt); }catch(e){}   // a recipe covers the whole screen: the room is not drawn behind it
   }
+  try{ if (zUseEl && !zTipEl){ zUseEl.remove(); zUseEl = null; } if (TOOL && mode !== 'room') closeTool(true); radioSync(); }catch(e){}
   if ((mode === 'room' && !shift) || mode === 'ware' || mode === 'goal') crtPost(t, dt);
   if (mode === 'room'){ try{ drawDials(); }catch(e){} try{ drawGizmo(); }catch(e){} try{ mailToastTick(); }catch(e){} }
   try{ drawGot(); }catch(e){}
@@ -8717,8 +9322,8 @@ const OP_LINES = {
   win:['ME> RIGHT. THE WINDOW WILL NOT OPEN.', '窓、開かないんだった', 1],
   hit:['ME> HM? SOMETHING HIT THE WINDOW...', 'ん、窓に何か……チラシ？', 1],
   tap:['TAP THE FLYER ON THE WINDOW', '窓のチラシをタップ', 0],
-  how1:['THIS GAME 1/3 - MAKE OXYGEN.', '酸素を作る', 3],
-  how2:['THIS GAME 2/3 - USE THAT OXYGEN TO FETCH FOOD AND WATER FROM EVERGREEN.', '作った分の酸素で、ホームセンターに食べ物と水を取りに行く', 3],
+  how1:['THIS GAME 1/3 - MAKE OXYGEN. EACH RECIPE IS A WAY TO MAKE IT.', '酸素を作る（作り方＝レシピのミニゲーム）', 3],
+  how2:['THIS GAME 2/3 - THE SECONDS OF OXYGEN ARE YOUR TIME OUT THERE. FETCH FOOD AND WATER FROM EVERGREEN.', '作った酸素の秒数だけ、外にいられる。ホームセンターに食べ物と水を取りに行く', 3],
   how3:['THIS GAME 3/3 - TAKE HOME WHAT YOU FIND.', '見つけたものは家に持ち帰る', 3],
   fake1:['ME> IS THIS...!!!', 'これは…！！！', 1],
   fake2:['ME> ...A FAKE.', '……にせものか', 1],
@@ -8729,6 +9334,7 @@ const OP_LINES = {
   what:['ME> WHAT JUST FLEW IN?', '何が飛んできたんだ？', 1],
   plant1:['ME> THIS... THE HOME CENTER THAT CLOSED YEARS AGO...', 'これ…昔潰れたホームセンターか…', 1],
   plant2:['ME> MAYBE SOMETHING IS STILL LEFT IN THERE...', 'もしかしたら、まだ何か残ってるかもな…', 1],
+  tank:['ME> I CAN ONLY GO OUT WHILE MY TANK LASTS...', '外に出られるのは、ボンベの酸素がもつ間だけか…', 1],
   w_drone:['ME> A DRONE... DELIVERING TO SOMEBODY?', 'ドローンか…誰かに届けてるのかな', 1],
   w_blimp:['ME> AN AIRSHIP. THE LAMPS DO NOT SPELL ANYTHING.', '飛行船だ…何の文字でもないな', 1],
   w_paper:['ME> PAPER IN THE WIND... NOT A FLYER THIS TIME.', '紙が飛んでる…今度はチラシじゃないか', 1],
@@ -8781,8 +9387,12 @@ function beginOpening(){
 function flyerArrive(){ if (flyerAnim || S.flyerOn) return; flyerAnim = { t:0 }; beep(220, .15, 'triangle', .05); }
 function flyerStick(){ flyerAnim = null; S.flyerOn = 1; buildRoomBase(); roomDirty = true; beep(160, .08, 'square', .05); flyerOpenAt = -1; opSeq(['huh', 'what'], () => { opSay('tap'); opMsg.hold = 1; }); }
 let flyerShownAt = 0;
-function openFlyer(){ show('flyerCard', true); flyerShownAt = TNOW; if (opMsg && opMsg.hold) opMsg = null; }
-function finishOpening(){ S.introSeen = 1; S.flyerOn = 1; save(); buildRoomBase(); roomDirty = true; updateRoomHud(); opSeq(['plant1', 'plant2', 'gogo'], () => { if (!S.tutDone) howTour(); else void 0; }); }
+function opFocusOff(){ const e = document.getElementById('opFocus'); if (e) e.remove(); }
+function opFocusOn(){ if (!winBox) return; let e = document.getElementById('opFocus'); if (!e){ e = document.createElement('div'); e.id = 'opFocus'; e.className = 'opfocus'; e.innerHTML = '<div class="gpoint" style="position:absolute;opacity:1"><div class="gring"></div>' + handEl() + '<div class="gtag">TAP THE FLYER<span class="ja">チラシをタップ</span></div></div>'; document.body.appendChild(e); }
+  const r = cv.getBoundingClientRect(), k = r.width/(cv.clientWidth || r.width || 1); e.style.left = Math.round(r.left + winBox.x0*k - 4) + 'px'; e.style.top = Math.round(r.top + winBox.y0*k - 4) + 'px'; e.style.width = Math.round((winBox.x1 - winBox.x0)*k + 8) + 'px'; e.style.height = Math.round((winBox.y1 - winBox.y0)*k + 8) + 'px';
+  const p = e.firstChild; p.style.left = Math.round((winBox.x1 - winBox.x0)*k*.3) + 'px'; p.style.top = Math.round((winBox.y1 - winBox.y0)*k*.55) + 'px'; }
+function openFlyer(){ opFocusOff(); show('flyerCard', true); flyerShownAt = TNOW; if (opMsg && opMsg.hold) opMsg = null; }
+function finishOpening(){ S.introSeen = 1; S.flyerOn = 1; save(); buildRoomBase(); roomDirty = true; updateRoomHud(); opSeq(['plant1', 'plant2', 'tank', 'gogo'], () => { if (!S.tutDone) howTour(); else void 0; }); }
 
 /* after the flyer: one thing at a time, in the order you use them */
 const TUT = {
@@ -8868,6 +9478,7 @@ function tickOpening(dt){
     if (opT > 7 && opMsg && opMsg.l === OP_LINES.r2) opSay('r3');
   }
   if (flyerAnim){ flyerAnim.t += dt; if (flyerAnim.t > FLY_T) flyerStick(); }
+  if (S.flyerOn && !S.introSeen && opMsg && opMsg.hold && !document.querySelector('.ov.show')) opFocusOn(); else opFocusOff();
 }
 /* before the lights come on: the room in the grey of an overcast day, run-down and dim.
    Everything is pressed down and drained of colour, the edges sink into dark, only the window keeps its flat grey light */
@@ -8954,6 +9565,7 @@ try{ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() =>
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data || null);
 if (window.__CO2_TEST) window.__CO2 = { stApply, setSt: (t, sel) => { stTab = t; stSel = new Set(sel); }, capRoom, stSwap, openStore, boxedIdx, roomIdx, ROOM_CAP, showResult, drawSupply, saveCode, readSaveCode, zoomTo, tickRoomZoom, get roomObjs(){ return roomObjs; }, get roomZ(){ return roomZ; }, openMgPick, mgText, drawCounter, toggleItem, openInv, applyThemeO: () => applyTheme("O"), get MG(){ return MG; }, get roomBase(){ return roomBase; }, facesOf, col, lumRoom, newell, norm, applyTheme, setFrame, FV, get S(){ return S; }, shuffleRoom, opTest:{ dark(v){ roomDark = v; }, sayk(k){ opSay(k); }, tv(z, pw, i, pt, lt){ camZoom = z; tvPow = pw; newsIdx = i; tvPT = pt; tvLT = lt == null ? 1 : lt; }, fly(t){ flyerAnim = t == null ? null : {t}; }, say(k, age){ opMsg = { l:OP_LINES[k], t0:TNOW - (age || 0) }; } }, JOBS, ITEMS, genSeg, startShift, tickShift, finishShift, closeShift, enterWarehouse, tickWare, grab, endRun, showResult, closeResult, renderRoom, renderWare, renderGoal, GOAL, openGoal, tickGoal, goalTap, startEnding, tickEnding, endCard, finishEnding, rollHTML, get END(){ return END; }, sproutRaw, potRaw, openItemView, ivGo, goalCheck, IV, openBook, openDexView, thumbOf, CRANK, wevStart, get wev(){ return wev; }, rebuildRoom, drawGizmo, GZ, CAT_NAME, cam, get ware(){ return ware; }, get mode(){ return mode; }, set mode(v){ mode = v; }, get shift(){ return shift; }, setRun, frame };
+if (window.__CO2_TEST) window.__CO2X = c => eval(c);   // the screenshot harness reaches the game's own names through this (test runs only)
 }
 </script>
 <div id="crt" aria-hidden="true"><div class="crt-roll"></div></div>
