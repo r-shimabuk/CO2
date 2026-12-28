@@ -783,7 +783,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="tapgo">TAP TO START / タップで開始</div>
   <div class="sndnote">SOUND ON<span class="ja">音が出ます。消音モードでも鳴ります</span></div>
   <div class="proto">PROTOTYPE — 試作版</div>
-  <div class="ver" id="verTag"><i></i>BUILD <b>v117</b><span class="ja">版</span></div>
+  <div class="ver" id="verTag"><i></i>BUILD <b>v119</b><span class="ja">版</span></div>
 </div>
 
 <!-- JOB BOARD -->
@@ -2720,7 +2720,7 @@ function sprInfo(id){
   if (SPR_OFF || !meshGL()) return null;
   const m = MESH[id]; if (m) return m.ready ? m : null;
   if (!SPR_ASK[id] && typeof document !== 'undefined' && document.head){
-    SPR_ASK[id] = 1; const t = document.createElement('script'); t.src = 'mesh/' + id + '.js'; t.async = true; document.head.appendChild(t); }
+    SPR_ASK[id] = 1; const t = document.createElement('script'); t.src = 'mesh/' + id + '.js'; t.async = true; t.onerror = () => { SPR_ASK[id] = 2; roomDirty = true; }; document.head.appendChild(t); }
   return null;
 }
 function meshBufs(G, m){
@@ -3379,7 +3379,8 @@ function buildRoomBase0(){
   L1(tf(Z(disc(0,0,.03,.42,.06,14,'yl'),disc(0,0,.07,.33,.02,14,'b')), p => [-3.5+p[2], p[1]+1.95, -p[0]-.2]));
   // oxygen maker (cell 0) with a pipe into the wall
   DETAIL = 1;
-  L2(tagFix('fx_o2maker', place(Z(Br(-.4,.04,-.4,.4,.92,.4,'tq',.04), Br(-.36,0,-.36,.36,.05,.36,'k',.015),
+  const shadeGroups = [], cast = (id, g) => { const n = f.length; L2(g); shadeGroups.push({ id, faces:f.slice(n) }); };
+  cast('fx_o2maker', tagFix('fx_o2maker', place(Z(Br(-.4,.04,-.4,.4,.92,.4,'tq',.04), Br(-.36,0,-.36,.36,.05,.36,'k',.015),
     Br(-.31,.5,.38,.31,.84,.43,'o',.02), Br(-.26,.56,.42,.06,.78,.44,'k',.01), B(-.24,.58,.44,.04,.76,.445,'e'),
     cylZ(.4,.44,.18,.67,.055,12,'w'), B(.175,.66,.44,.185,.71,.445,'k'),
     ...[0,1,2,3,4,5].map(i => quadZ(-.3,.12 + i*.045,.3,.14 + i*.045,.401,'k')),
@@ -3391,30 +3392,27 @@ function buildRoomBase0(){
     ...[[-.34,-.34],[.34,-.34],[-.34,.34],[.34,.34]].map(([x, z]) => Br(x - .04,0,z - .04,x + .04,.04,z + .04,'k',.01)), P(0,0,.198,.198,1.1,1.13,16,'k')),ROOM_SC,0,-3,0,-3)));
   // bed (cells 1-2): grey and white until bedding is found
   const blanket = hasFix('fx_bedding') ? 'o' : 'pk';
-  L2(tagFix(blanket === 'o' ? 'fx_bed' : 'fx_bedbare', place(Z(Br(-.45,.08,-.93,.45,.28,.93,'b',.02), tleg(-.4,-.88,0,.08,.03,.03,'k'), tleg(.4,-.88,0,.08,.03,.03,'k'), tleg(-.4,.88,0,.08,.03,.03,'k'), tleg(.4,.88,0,.08,.03,.03,'k'),
+  cast(blanket === 'o' ? 'fx_bed' : 'fx_bedbare', tagFix(blanket === 'o' ? 'fx_bed' : 'fx_bedbare', place(Z(Br(-.45,.08,-.93,.45,.28,.93,'b',.02), tleg(-.4,-.88,0,.08,.03,.03,'k'), tleg(.4,-.88,0,.08,.03,.03,'k'), tleg(-.4,.88,0,.08,.03,.03,'k'), tleg(.4,.88,0,.08,.03,.03,'k'),
     Br(-.42,.28,-.9,.42,.45,.9,'w',.05), Br(-.46,.29,-.22,.46,.5,.93,blanket,.06), Br(-.45,.44,-.2,.45,.52,.05,blanket,.04),
     Br(-.32,.44,-.88,.3,.58,-.56,'w',.06), Br(-.45,0,-.99,.45,.82,-.92,'b',.03), Br(-.43,.82,-.99,.43,.86,-.93,'yl',.015),
     // finer: a turned-down sheet, three soft folds across the blanket, a second flat pillow, piping round the mattress, a drawer under the bed
     Br(-.465,.495,-.24,.465,.53,-.12,'w',.02), ...[.12,.36,.6].map(z => Br(-.47,.5,z - .05,.47,.535,z + .05,blanket,.03)), Br(-.3,.52,-.9,.28,.6,-.68,'wpl',.05),
     B(-.425,.27,-.905,-.415,.29,.905,'yl'), B(.415,.27,-.905,.425,.29,.905,'yl'), Br(.45,.1,-.5,.462,.24,.5,'yl',.005), B(.462,.15,-.07,.474,.18,.07,'k'),
     ...[-.3,-.1,.1,.3].map(x => B(x - .015,.45,-.98,x + .015,.8,-.94,'yl')), Br(-.45,0,.92,.45,.48,.99,'b',.03)),ROOM_SC,0,-3,0,-1.5)));
-  const sh = [[-3.45,-3.45,-2.6,-2.6],[-3.45,-2.45,-2.55,-.55]];
   if (hasFix('fx_pc')){
     // terminal desk with a glowing monitor (cell 14) and its chair (cell 15)
-    L2(place(Z(B(-.46,.66,-.42,.46,.72,.3,'wpl'),legs(.4,.66,.025,'rd'),B(-.3,.72,-.38,.3,.76,-.18,'k'),B(-.04,.76,-.3,.04,.88,-.22,'k'),
+    cast('fx_desk', place(Z(B(-.46,.66,-.42,.46,.72,.3,'wpl'),legs(.4,.66,.025,'rd'),B(-.3,.72,-.38,.3,.76,-.18,'k'),B(-.04,.76,-.3,.04,.88,-.22,'k'),
       B(-.34,.88,-.38,.34,1.32,-.2,'k'),B(-.29,.93,-.2,.29,1.27,-.18,'e'),B(-.24,.72,-.05,.22,.75,.14,'k'),B(.27,.72,0,.34,.76,.08,'w'),
       B(.3,0,-.35,.44,.5,-.05,'k'),B(.32,.1,-.05,.42,.18,-.03,'e')),ROOM_SC,0,-1,0,-3));
-    L2(tagFix('fx_chair', place(Z(P(0,0,.2,.2,.42,.48,8,'b'),P(0,0,.04,.04,.06,.42,6,'k'),P(0,0,.22,.22,0,.06,5,'k'),B(-.2,.48,.16,.2,.95,.22,'b')),ROOM_SC,Math.PI*.9,-1,0,-2.1)));
-    sh.push([-1.46,-3.42,-.54,-2.68]);
+    cast('fx_chair', tagFix('fx_chair', place(Z(P(0,0,.2,.2,.42,.48,8,'b'),P(0,0,.04,.04,.06,.42,6,'k'),P(0,0,.22,.22,0,.06,5,'k'),B(-.2,.48,.16,.2,.95,.22,'b')),ROOM_SC,Math.PI*.9,-1,0,-2.1)));
   }
   if (hasFix('fx_radio')){
     // radio on a low crate (cell 7)
-    L2(place(Z(Br(-.3,0,-.22,.3,.28,.22,'f',.015), ...[.07,.14,.21].map(y => B(-.3,y,.22,.3,y + .012,.225,'k')), tf(HQ.radio(), p => [p[0]*.88, p[1]*.98 + .28, p[2]*.82])),ROOM_SC,0,-2,0,-3));
-    sh.push([-2.32,-3.25,-1.68,-2.75]);
+    cast('fx_radio', place(Z(Br(-.3,0,-.22,.3,.28,.22,'f',.015), ...[.07,.14,.21].map(y => B(-.3,y,.22,.3,y + .012,.225,'k')), tf(HQ.radio(), p => [p[0]*.88, p[1]*.98 + .28, p[2]*.82])),ROOM_SC,0,-2,0,-3));
   }
   if (hasFix('fx_tv')){
     // television on a low cabinet in the back right corner (cell 42); the picture is drawn live
-    L2(place(Z(
+    cast('fx_tv', place(Z(
       // the cabinet: top, two doors with handles, short legs
       Br(-.44,.3,-.32,.44,.35,.32,'rd',.012), Br(-.42,.06,-.3,.42,.3,.28,'rd',.01), Br(-.405,.08,.27,-.01,.28,.305,'yl',.01), Br(.01,.08,.27,.405,.28,.305,'tq',.01),
       B(-.05,.15,.305,-.035,.22,.315,'k'), B(.035,.15,.305,.05,.22,.315,'k'),
@@ -3427,11 +3425,10 @@ function buildRoomBase0(){
       Br(-.1,.98,-.06,.1,1.02,.06,'k',.01),
       tf(P(0,0,.006,.005,0,.34,5,'g'), p => [p[0] - .05 - p[1]*.42, 1.0 + p[1], p[2]]), tf(P(0,0,.006,.005,0,.3,5,'g'), p => [p[0] + .05 + p[1]*.5, 1.0 + p[1], p[2]]),
       Ba(-.193,1.34,0,.012,'g',6,3), Ba(.2,1.3,0,.012,'g',6,3)),ROOM_SC,TV_ROT,TV_AT[0],0,TV_AT[2]));
-    sh.push([2.5,-3.35,3.35,-2.6]);
   }
   // the wall shelves on brackets
   for (const y of WSHELF){ L2(B(-3.38,y,-3.5,-1.52,y+.035,-3.2,'f')); for (const x of [-3.2,-1.7]) L2(B(x-.015,y-.16,-3.5,x+.015,y,-3.3,'rd')); }
-  for (const [x0,z0,x1,z1] of sh) f.push(...shadowQuad(x0,z0,x1,z1));
+  roomShadeFix = shadeGroups;
   DETAIL = 0;
   roomBase = f; if (LIGHTS.length) relight(roomBase);
 }
@@ -3647,8 +3644,7 @@ function rebuildRoom(){
     commitPlacement(def, it.pl, idx);
     if (it.pl.k==='w' && it.pl.s<0) wallExtra++;
     const faces = facesForPlaced(def, it.pl);
-    let shadow = null;
-    if (it.pl.k === 'f' && it.pl.y < .01){ let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9; for (const fc of faces) for (const q of fc.p){ x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]); z0=Math.min(z0,q[2]); z1=Math.max(z1,q[2]); } shadow = shadowQuad(x0-.05, z0-.05, x1+.05, z1+.05); }
+    const shadow = it.pl.k === 'f' && it.pl.y < .01;
     const o = {idx, def, faces, shadow, dy:0, vy:0, delay:0};
     if (sprCan(def)){ const t = placeXf(def, it.pl); if (t){ o.spr = sprPose(def, t); o.spr.id = def.id; } }
     roomObjs.push(o);
@@ -3656,7 +3652,7 @@ function rebuildRoom(){
   for (const o of roomObjs){ if (!o.spr) continue; const B8 = o._bx || (o._bx = boxOf(o.faces)), cx = (B8[0]+B8[3])/2, cz = (B8[2]+B8[5])/2;
     for (const q of roomObjs){ if (q === o || !q.faces.length) continue; const H8 = q._bx || (q._bx = boxOf(q.faces));
       if (cx > H8[0] && cx < H8[3] && cz > H8[2] && cz < H8[5] && H8[1] < B8[1] - .05 && H8[4] > B8[1] - .08 && B8[1] > .05){ o.host = q; break; } } }
-  if (BOX_N){ const faces = boxFaces(BOX_N); roomObjs.push({idx:-1, def:BOX_DEF, faces, shadow:shadowQuad(-2.45, -.3, -1.52, .63), dy:0, vy:0, delay:0, box:1}); }
+  if (BOX_N){ const faces = boxFaces(BOX_N); roomObjs.push({idx:-1, def:BOX_DEF, faces, shadow:true, dy:0, vy:0, delay:0, box:1}); }
   // every lamp and neon sign lights what is near it
   LIGHTS = [];
   for (const o of roomObjs){ if (!LAMP_IDS.has(o.def.id)) continue; let x=0,y=0,z=0,n=0; for (const fc of o.faces){ x += fc.m[0]; y += fc.m[1]; z += fc.m[2]; n++; }
@@ -3702,8 +3698,235 @@ function curtainFaces(t){
   }
   return f;
 }
-/* dark patches on the floor under things, so they sit on it */
-function shadowQuad(x0, z0, x1, z1){ const q = fin([{c:'k', p:[[x0,.006,z1],[x1,.006,z1],[x1,.006,z0],[x0,.006,z0]]}], 1); for (const f of q){ f.l = .35; f.sh = 1; } return q; }
+/* ---------- shadows shaped like the things (v119) ----------
+   For each spot of floor under and round a thing: how much of the light from above can it still see? The thing's
+   own triangles are sorted into small blocks and rays go up from the floor through them. What touches the floor
+   goes dark, what is held high leaves only a faint soft patch, glass lets most of the light through. Inside the
+   window's patch of light the thing also stands between the floor and the sun. Worked out once per shape and turn. */
+const SHADE_MAPS = new Map();
+const SKY_RAYS = (() => { const r = []; for (let i=0;i<24;i++){ const q = Math.sqrt((i + .5)/24), a = i*2.399963; r.push([q*Math.cos(a), Math.sqrt(1 - q*q), q*Math.sin(a)]); } return r; })();
+const SHADE_GLASS = .045, SHADE_K = .82, SHADE_MAX = .62;
+/* drawn in three tones only, in the picture's own coarse dots: dark where a thing touches the floor, then the
+   middle shade near and under it, then the faint outer one that runs out away from the light */
+const SHADE_TONES = [0, 56, 112, 168];          // lit, outer, middle, contact (alpha of 255)
+const SHADE_OUTER = .13, SHADE_MID = .33, SHADE_DEEP = .7, SHADE_TOUCH = .5;
+const shadeTone = (d, c) => SHADE_TONES[c >= SHADE_TOUCH || d >= SHADE_DEEP ? 3 : d >= SHADE_MID ? 2 : d >= SHADE_OUTER ? 1 : 0];
+const shadeCurve = v => Math.min(SHADE_MAX, Math.pow(v, .95)*SHADE_K);   // small losses of light still have to show in the picture's few colours
+let roomShadeFix = [], shadePending = false, shadeCv = null, shadeImg = null, shadeKey = '';
+/* the triangles of a thing where it stands, nine numbers and how much each stops the light */
+function shadeTris(o, m, ox, oz){
+  const out = [];
+  if (m){
+    const P = o.spr, M = meshPlace(P.fit || (P.fit = meshFit(m, P.b, o.def)), P.t, 0), v = m.v, n = v.length/20, W = new Float32Array(n*3);
+    for (let i=0;i<n;i++){ const b = i*20;
+      const px = m.lo[0] + (((v[b] | v[b+1] << 8) << 16 >> 16) + 32768)/65535*m.w, py = m.lo[1] + (((v[b+2] | v[b+3] << 8) << 16 >> 16) + 32768)/65535*m.h, pz = m.lo[2] + (((v[b+4] | v[b+5] << 8) << 16 >> 16) + 32768)/65535*m.d;
+      W[i*3] = M.A[0][0]*px + M.A[0][2]*pz + M.o[0] - ox; W[i*3+1] = M.A[1][1]*py + M.o[1]; W[i*3+2] = M.A[2][0]*px + M.A[2][2]*pz + M.o[2] - oz; }
+    const I = m.i;
+    for (let k=0;k+2<I.length;k+=3){ const a = I[k]*3, b = I[k+1]*3, c = I[k+2]*3;
+      out.push(W[a], W[a+1], W[a+2], W[b], W[b+1], W[b+2], W[c], W[c+1], W[c+2], k >= m.no ? SHADE_GLASS : 1); }
+  } else {
+    for (const f of o.faces){ if (f.sh) continue; const p = f.p;
+      for (let k=1;k+1<p.length;k++) out.push(p[0][0]-ox, p[0][1], p[0][2]-oz, p[k][0]-ox, p[k][1], p[k][2]-oz, p[k+1][0]-ox, p[k+1][1], p[k+1][2]-oz, 1); }
+  }
+  return out;
+}
+function shadeMarch(V, nx, ny, nz, gx, gy, gz, dx, dy, dz){
+  let ix = gx | 0, iy = gy | 0, iz = gz | 0, T = 1;
+  const sx = dx > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1, ax = dx ? Math.abs(1/dx) : 1e9, ay = 1/dy, az = dz ? Math.abs(1/dz) : 1e9;
+  let tx = (dx > 0 ? ix + 1 - gx : gx - ix)*ax, ty = (iy + 1 - gy)*ay, tz = (dz > 0 ? iz + 1 - gz : gz - iz)*az;
+  for (;;){
+    const v = V[(iy*nz + iz)*nx + ix]; if (v){ T *= 1 - v; if (T < .03) return 0; }
+    if (tx < ty && tx < tz){ ix += sx; if (ix < 0 || ix >= nx) return T; tx += ax; }
+    else if (ty < tz){ iy++; if (iy >= ny) return T; ty += ay; }
+    else { iz += sz; if (iz < 0 || iz >= nz) return T; tz += az; }
+  }
+}
+function shadeSoft(a, nx, nz){
+  const out = new Float32Array(a.length);
+  for (let z=0;z<nz;z++) for (let x=0;x<nx;x++){ let s = 0, w = 0;
+    for (let j=-1;j<=1;j++) for (let i=-1;i<=1;i++){ const X = x + i, Z = z + j; if (X < 0 || Z < 0 || X >= nx || Z >= nz) continue; const k = (2 - Math.abs(i))*(2 - Math.abs(j)); s += a[Z*nx + X]*k; w += k; }
+    out[z*nx + x] = a[z*nx + x]*.5 + s/w*.5; }
+  return out;
+}
+/* rays spread a little round one direction: a light as wide as a window */
+function shadeLobe(d, spread){
+  const u = norm(cross(d, Math.abs(d[1]) < .9 ? [0,1,0] : [1,0,0])), v = cross(d, u), out = [];
+  for (let i=0;i<12;i++){ const q = Math.sqrt((i + .5)/12)*spread, a = i*2.399963, x = q*Math.cos(a), y = q*Math.sin(a);
+    const r = norm([d[0] + u[0]*x + v[0]*y, d[1] + u[1]*x + v[1]*y, d[2] + u[2]*x + v[2]*y]); if (r[1] < .12){ r[1] = .12; } out.push(norm(r)); }
+  return out;
+}
+/* where the room's main light comes from, seen from a spot on the floor: the window by day, the ceiling lamp at night */
+function shadeKeyDir(x, z){
+  const to = SUN.lamp > .5 ? [LAMP[0] - x, 3.0, LAMP[2] - z] : [(WIN.x0 + WIN.x1)/2 - x, (WIN.y0 + WIN.y1)/2, -3.5 - z];
+  const d = norm(to), q = v => Math.round(v*8)/8;
+  return norm([q(d[0]), Math.max(.5, q(d[1])), q(d[2])]);
+}
+/* where the thing meets the floor: the parts of its surface within 4 cm of it, on a fine grid, widened in a
+   circle so that the dark edge shows round a foot, leg or base. Glass makes none. */
+const FOOT_S = .02, FOOT_H = .04, FOOT_R = .036;
+function shadeFoot(t, x0, z0, x1, z1){
+  const m = FOOT_R + FOOT_S*2, X0 = x0 - m, Z0 = z0 - m, nx = Math.ceil((x1 - x0 + 2*m)/FOOT_S) + 1, nz = Math.ceil((z1 - z0 + 2*m)/FOOT_S) + 1;
+  if (nx*nz > 1e5) return null;
+  const on = new Uint8Array(nx*nz), out = new Float32Array(nx*nz); let any = false;
+  for (let k=0;k<t.length;k+=10){
+    if (t[k+9] < 1 || Math.min(t[k+1], t[k+4], t[k+7]) > FOOT_H) continue;
+    const ax = t[k], ay = t[k+1], az = t[k+2], ux = t[k+3]-ax, uy = t[k+4]-ay, uz = t[k+5]-az, vx = t[k+6]-ax, vy = t[k+7]-ay, vz = t[k+8]-az;
+    const n = Math.max(1, Math.ceil(Math.sqrt(Math.max(ux*ux+uz*uz, vx*vx+vz*vz, (ux-vx)*(ux-vx)+(uz-vz)*(uz-vz)))/(FOOT_S*.7)));
+    for (let i=0;i<=n;i++) for (let j=0;j<=n-i;j++){ const u = (i + .15)/(n + .45), v = (j + .15)/(n + .45);
+      if (ay + uy*u + vy*v > FOOT_H) continue;
+      const ix = ((ax + ux*u + vx*v - X0)/FOOT_S) | 0, iz = ((az + uz*u + vz*v - Z0)/FOOT_S) | 0;
+      if (ix >= 0 && ix < nx && iz >= 0 && iz < nz){ on[iz*nx + ix] = 1; any = true; } }
+  }
+  if (!any) return null;
+  const R = Math.ceil(FOOT_R/FOOT_S), ring = [];
+  for (let j=-R;j<=R;j++) for (let i=-R;i<=R;i++) if (Math.hypot(i, j)*FOOT_S <= FOOT_R) ring.push([i, j]);
+  for (let z=0;z<nz;z++) for (let x=0;x<nx;x++){ if (!on[z*nx + x]) continue;
+    for (const [i, j] of ring){ const X = x + i, Z = z + j; if (X >= 0 && Z >= 0 && X < nx && Z < nz) out[Z*nx + X] = 1; } }
+  return { x0:X0, z0:Z0, nx, nz, a:out };
+}
+/* the two maps of one thing: what the sky loses (a) and what the sun loses (s), on a grid on the floor */
+function shadeCompute(t, sun, key){
+  let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9, H = .02;
+  for (let k=0;k<t.length;k+=10) for (let j=0;j<9;j+=3){ const x = t[k+j], y = t[k+j+1], z = t[k+j+2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; if (y > H) H = y; }
+  if (x0 > x1) return null;
+  const pad = Math.min(.4, .08 + H*.3);
+  let X0 = x0 - pad, Z0 = z0 - pad, X1 = x1 + pad, Z1 = z1 + pad;
+  // make room where the shadow falls away from the main light (and from the sun)
+  { let gx0 = 0, gz0 = 0, gx1 = 0, gz1 = 0;
+    for (const [d, max] of [[key, .6], [sun, 1.5]]){ if (!d) continue; const k = Math.min(max, H/Math.max(.2, d[1])), sx = -d[0]*k, sz = -d[2]*k; gx0 = Math.min(gx0, sx); gx1 = Math.max(gx1, sx); gz0 = Math.min(gz0, sz); gz1 = Math.max(gz1, sz); }
+    X0 += gx0; X1 += gx1; Z0 += gz0; Z1 += gz1; }
+  const lobe = shadeLobe(key, .42);
+  const s = Math.max(.028, Math.min(.08, Math.max(X1 - X0, Z1 - Z0, H)/42));
+  const nx = Math.ceil((X1 - X0)/s) + 1, nz = Math.ceil((Z1 - Z0)/s) + 1, ny = Math.ceil(H/s) + 1, V = new Float32Array(nx*ny*nz);
+  for (let k=0;k<t.length;k+=10){
+    const ax = t[k], ay = t[k+1], az = t[k+2], ux = t[k+3]-ax, uy = t[k+4]-ay, uz = t[k+5]-az, vx = t[k+6]-ax, vy = t[k+7]-ay, vz = t[k+8]-az, op = t[k+9];
+    const e = Math.sqrt(Math.max(ux*ux+uy*uy+uz*uz, vx*vx+vy*vy+vz*vz, (ux-vx)*(ux-vx)+(uy-vy)*(uy-vy)+(uz-vz)*(uz-vz))), n = Math.max(1, Math.ceil(e/(s*.7)));
+    for (let i=0;i<=n;i++) for (let j=0;j<=n-i;j++){ const u = (i + .15)/(n + .45), v = (j + .15)/(n + .45);
+      const ix = ((ax + ux*u + vx*v - X0)/s) | 0, iy = Math.max(0, ((ay + uy*u + vy*v)/s) | 0), iz = ((az + uz*u + vz*v - Z0)/s) | 0;
+      if (ix >= 0 && ix < nx && iy < ny && iz >= 0 && iz < nz){ const q = (iy*nz + iz)*nx + ix; if (op > V[q]) V[q] = op; } }
+  }
+  const a = new Float32Array(nx*nz), sm = sun ? new Float32Array(nx*nz) : null;
+  const sr = sun ? [[0,0],[.05,.02],[-.05,.03],[.01,-.05]].map(([i, j]) => { const q = [sun[0] + i, sun[1] + j, sun[2]], l = Math.hypot(q[0], q[1], q[2]); return [q[0]/l, q[1]/l, q[2]/l]; }) : null;
+  for (let z=0;z<nz;z++) for (let x=0;x<nx;x++){
+    let T = 0; for (const r of SKY_RAYS) T += shadeMarch(V, nx, ny, nz, x + .5, .3, z + .5, r[0], r[1], r[2]);
+    let L = 0; for (const r of lobe) L += shadeMarch(V, nx, ny, nz, x + .5, .3, z + .5, r[0], r[1], r[2]);
+    a[z*nx + x] = 1 - (T/SKY_RAYS.length*.55 + L/lobe.length*.45);
+    if (sm){ let S = 0; for (const r of sr) S += shadeMarch(V, nx, ny, nz, x + .5, .3, z + .5, r[0], r[1], r[2]); sm[z*nx + x] = 1 - S/sr.length; }
+  }
+  const soft = shadeSoft(a, nx, nz);
+  // where a foot, leg or base meets the floor the light cannot get under its edge: a narrow dark seam round it
+  { const C = new Float32Array(nx*nz), top = Math.min(ny - 1, Math.floor(.045/s));
+    for (let y=0;y<=top;y++) for (let i=0;i<nx*nz;i++){ const v = V[y*nx*nz + i]; if (v > C[i]) C[i] = v; }
+    for (let z=0;z<nz;z++) for (let x=0;x<nx;x++){ let c = 0;
+      for (let j=-2;j<=2;j++) for (let i=-2;i<=2;i++){ const X = x + i, Z = z + j; if (X < 0 || Z < 0 || X >= nx || Z >= nz) continue; const r = Math.hypot(i, j)*s, w = C[Z*nx + X]*Math.max(0, 1 - r/.055); if (w > c) c = w; }
+      if (c > 0) soft[z*nx + x] = 1 - (1 - soft[z*nx + x])*(1 - .34*c); } }
+  // the faintest tails are dropped (in so few colours they read as stains), and the map fades out before its edge
+  for (const map of [soft, sm && shadeSoft(sm, nx, nz)]){ if (!map) continue;
+    for (let z=0;z<nz;z++) for (let x=0;x<nx;x++){ const e = Math.min(1, Math.min(x, z, nx - 1 - x, nz - 1 - z)/4); map[z*nx + x] = Math.max(0, map[z*nx + x] - .07)/.93*e; }
+    if (map !== soft) sm.set(map); }
+  return { x0:X0, z0:Z0, s, nx, nz, a:soft, sun:sm, foot:shadeFoot(t, x0, z0, x1, z1) };
+}
+/* the sun's direction in coarse steps, so the maps are worked out again only now and then */
+function shadeSun(){
+  if (SUN.I < .12) return null;
+  const q = v => Math.round(v*8)/8, d = norm([q(SUN.d[0]), Math.max(.25, q(SUN.d[1])), q(SUN.d[2])]);
+  return d[2] < -.1 && d[1] > .1 ? d : null;
+}
+/* the map of one caster, or nothing yet if this picture has no time left for it */
+function shadeFor(o, sun, budget){
+  const m = o.spr ? sprInfo(o.spr.id) : null, t = o.spr && o.spr.t;
+  if (o.spr && !m && SPR_ASK[o.spr.id] === 1 && !MESH[o.spr.id]) return null;   // its model is on the way: wait for the real shape
+  let ox, oz;
+  if (t){ ox = t.x; oz = t.z; } else { const b = o._bx || (o._bx = boxOf(o.faces)); ox = (b[0]+b[3])/2; oz = (b[2]+b[5])/2; }
+  const lit = shadeKeyDir(ox, oz);
+  const key = (o.def ? o.def.id : o.id) + (o.box ? BOX_N : '') + '|' + (t ? (+t.rot).toFixed(2) + '|' + t.sc : '') + (m ? 'm' : 'f') + '|' + lit.map(v => v.toFixed(2)).join(',') + '|' + (sun ? sun.map(v => v.toFixed(2)).join(',') : '');
+  let map = SHADE_MAPS.get(key);
+  if (map === undefined){
+    if (budget.used > budget.ms){ shadePending = true; return null; }
+    const t0 = shadeNow(); map = shadeCompute(shadeTris(o, m, ox, oz), sun, lit); budget.used += shadeNow() - t0 + .01;
+    if (SHADE_MAPS.size > 400) SHADE_MAPS.clear();
+    SHADE_MAPS.set(key, map);
+  }
+  return map && { map, ox, oz, key };
+}
+const shadeNow = () => (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+/* all the shadows together on one plan of the floor (worked out again only when a thing, or the sun, moves) */
+const FLOOR_S = .025, FLOOR_N = 280;   // 7 m in 2.5 cm squares
+let floorT = null, floorC = null, floorB = null, floorKey = '';
+function shadeFloor(list, sun, sunA){
+  const key = sunA.toFixed(2) + list.map(q => q.key + q.ox.toFixed(2) + q.oz.toFixed(2)).join();
+  if (key === floorKey) return false;
+  floorKey = key; const N = FLOOR_N, T = floorT || (floorT = new Float32Array(N*N)); T.fill(1);
+  const C = floorC || (floorC = new Float32Array(N*N)); C.fill(0);
+  for (const q of list){
+    const M = q.map, nx = M.nx, nz = M.nz, A = M.a, S = sunA ? M.sun : null, bx0 = q.ox + M.x0, bz0 = q.oz + M.z0;
+    const x0 = Math.max(0, Math.ceil((bx0 + 3.5)/FLOOR_S - .5)), x1 = Math.min(N - 1, Math.floor((bx0 + M.nx*M.s + 3.5)/FLOOR_S - .5)),
+      z0 = Math.max(0, Math.ceil((bz0 + 3.5)/FLOOR_S - .5)), z1 = Math.min(N - 1, Math.floor((bz0 + M.nz*M.s + 3.5)/FLOOR_S - .5));
+    for (let fz=z0;fz<=z1;fz++){
+      const Z = (fz + .5)*FLOOR_S - 3.5; let gz = (Z - bz0)/M.s - .5; gz = gz < 0 ? 0 : gz > nz - 1.001 ? nz - 1.001 : gz; const iz = gz | 0, wz = gz - iz;
+      for (let fx=x0;fx<=x1;fx++){
+        const X = (fx + .5)*FLOOR_S - 3.5; let gx = (X - bx0)/M.s - .5; gx = gx < 0 ? 0 : gx > nx - 1.001 ? nx - 1.001 : gx; const ix = gx | 0, wx = gx - ix, i0 = iz*nx + ix, i1 = i0 + nx;
+        const va = (A[i0]*(1-wx) + A[i0+1]*wx)*(1-wz) + (A[i1]*(1-wx) + A[i1+1]*wx)*wz;
+        let k = va > .001 ? 1 - shadeCurve(va) : 1;
+        if (S){ const vs = (S[i0]*(1-wx) + S[i0+1]*wx)*(1-wz) + (S[i1]*(1-wx) + S[i1+1]*wx)*wz;
+          if (vs > .02){ const tw = (-3.5 - Z)/sun[2], hx = X + sun[0]*tw, hy = sun[1]*tw; if (hx > WIN.x0 && hx < WIN.x1 && hy > WIN.y0 && hy < WIN.y1) k *= 1 - vs*sunA; } }
+        T[fz*N + fx] *= k;
+      }
+    }
+    const F = M.foot; if (!F) continue;
+    const fx0 = q.ox + F.x0, fz0 = q.oz + F.z0;
+    for (let z=Math.max(0, Math.ceil((fz0 + 3.5)/FLOOR_S - .5)), ze=Math.min(N - 1, Math.floor((fz0 + F.nz*FOOT_S + 3.5)/FLOOR_S - .5)); z<=ze; z++){
+      let gz = ((z + .5)*FLOOR_S - 3.5 - fz0)/FOOT_S - .5; gz = gz < 0 ? 0 : gz > F.nz - 1.001 ? F.nz - 1.001 : gz; const iz = gz | 0, wz = gz - iz;
+      for (let x=Math.max(0, Math.ceil((fx0 + 3.5)/FLOOR_S - .5)), xe=Math.min(N - 1, Math.floor((fx0 + F.nx*FOOT_S + 3.5)/FLOOR_S - .5)); x<=xe; x++){
+        let gx = ((x + .5)*FLOOR_S - 3.5 - fx0)/FOOT_S - .5; gx = gx < 0 ? 0 : gx > F.nx - 1.001 ? F.nx - 1.001 : gx; const ix = gx | 0, wx = gx - ix, i0 = iz*F.nx + ix, i1 = i0 + F.nx;
+        const c = (F.a[i0]*(1-wx) + F.a[i0+1]*wx)*(1-wz) + (F.a[i1]*(1-wx) + F.a[i1+1]*wx)*wz; if (c > C[z*N + x]) C[z*N + x] = c;
+      }
+    }
+  }
+  // evened out once before it is cut into tones, so the edges run clean and no stray dots are left
+  const B = floorB || (floorB = new Float32Array(N*N)); B.set(T);
+  for (let z=1;z<N-1;z++) for (let i=z*N+1, e=i+N-2;i<e;i++) B[i] = (T[i]*4 + (T[i-1] + T[i+1] + T[i-N] + T[i+N])*2 + T[i-N-1] + T[i-N+1] + T[i+N-1] + T[i+N+1])/16;
+  return true;
+}
+/* the floor plan seen through the camera: a small soft picture laid over the floor, one entry for the draw list */
+function shadeEntry(casters){
+  shadePending = false;
+  const sun = shadeSun(), budget = { used:0, ms:24 }, list = [];
+  for (const o of casters){ const q = shadeFor(o, sun, budget); if (q) list.push(q); }
+  if (!list.length) return null;
+  const sunA = sun ? Math.min(.42, Math.max(0, SUN.I - .1)*.62) : 0;
+  const changed = shadeFloor(list, sun, sunA);
+  const vx0 = Math.max(0, Math.floor(RC.vx0/PX)), vy0 = Math.max(0, Math.floor(RC.vy0/PX)), vx1 = Math.min(BW, Math.ceil(RC.vx1/PX)), vy1 = Math.min(BH, Math.ceil(RC.vy1/PX));
+  const step = Math.max(1, Math.round(2/PX)), w = Math.ceil((vx1 - vx0)/step), h = Math.ceil((vy1 - vy0)/step);   // one value for every 2 css px
+  if (w < 1 || h < 1) return null;
+  const key = [RC.K, RC.cx, RC.cy, RC.pos.join(), rcF.join(), w, h, PX].join(';');
+  if (!shadeCv) shadeCv = document.createElement('canvas');
+  if (shadeCv.width !== w || shadeCv.height !== h){ shadeCv.width = w; shadeCv.height = h; shadeImg = null; shadeKey = ''; }
+  if (changed || key !== shadeKey){
+    shadeKey = key;
+    const g = shadeCv.getContext('2d'); if (!shadeImg) shadeImg = g.createImageData(w, h);
+    const D = shadeImg.data, T = floorB, C = floorC, N = FLOOR_N;
+    for (let py=0, j=0;py<h;py++){
+      const v = (RC.cy - (vy0 + (py + .5)*step)*PX)/RC.K;
+      for (let px=0;px<w;px++, j+=4){
+        const u = ((vx0 + (px + .5)*step)*PX - RC.cx)/RC.K, dy = rcF[1] + rcR[1]*u + rcU[1]*v;
+        let a = 0;
+        if (dy < -.01){
+          const t = -RC.pos[1]/dy, gx = (RC.pos[0] + t*(rcF[0] + rcR[0]*u + rcU[0]*v) + 3.5)/FLOOR_S - .5, gz = (RC.pos[2] + t*(rcF[2] + rcR[2]*u + rcU[2]*v) + 3.5)/FLOOR_S - .5;
+          if (gx > -.5 && gz > -.5 && gx < N - .5 && gz < N - .5){
+            const cx = gx < 0 ? 0 : gx > N - 1.001 ? N - 1.001 : gx, cz = gz < 0 ? 0 : gz > N - 1.001 ? N - 1.001 : gz, ix = cx | 0, iz = cz | 0, fx = cx - ix, fz = cz - iz, i0 = iz*N + ix, i1 = i0 + N;
+            const k = (T[i0]*(1-fx) + T[i0+1]*fx)*(1-fz) + (T[i1]*(1-fx) + T[i1+1]*fx)*fz;
+            a = shadeTone(1 - k, (C[i0]*(1-fx) + C[i0+1]*fx)*(1-fz) + (C[i1]*(1-fx) + C[i1+1]*fx)*fz);
+          }
+        }
+        D[j] = 11; D[j+1] = 15; D[j+2] = 20; D[j+3] = a;
+      }
+    }
+    g.putImageData(shadeImg, 0, 0);
+  }
+  const x0 = vx0*PX, y0 = vy0*PX, sw = w*step*PX, sh = h*step*PX;
+  return { L:2, d:1e9, shade:shadeCv, x0, y0, x1:x0 + sw, y1:y0 + sh };
+}
 /* small things that move: smoke alarm light, terminal text, wall clock hands */
 const SMOKE = fin(Z(P(1.35,-.7,.11,.09,3.12,3.2,8,'w'), P(1.35,-.7,.05,.05,3.1,3.12,8,'g')), 2);
 let o2Shown = null, o2LastT = 0, o2Bub = [];
@@ -3999,7 +4222,8 @@ function roomDraw(list, time, flick, rect, boxes){
   for (const it of list){
     if (it.L === 2 && !patchDone){ patchDone = true; roomPatch(flick); }
     if (rect && (it.x1 < rect.x0 || it.x0 > rect.x1 || it.y1 < rect.y0 || it.y0 > rect.y1)) continue;
-    if (it.pic || it.mesh) sprDraw(it);
+    if (it.shade){ const sm = bx.imageSmoothingEnabled; bx.imageSmoothingEnabled = false; bx.drawImage(it.shade, 0, 0, it.shade.width, it.shade.height, it.x0, it.y0, it.x1 - it.x0, it.y1 - it.y0); bx.imageSmoothingEnabled = sm; }
+    else if (it.pic || it.mesh) sprDraw(it);
     else { let l = sunLit(it); if (it.lamp) l *= lk;
       drawPolyT(it.pts, it.fpw, it.n, it.c, l, null, .035, it.w); }
     if (boxes && it.obj){
@@ -4019,7 +4243,7 @@ function renderRoom(time){
   // the slow light: the picture is drawn whole again only when a beam or the daylight has changed by a visible step
   const lightKey = [Math.round(SUN.I*400), Math.round(SUN.amb*400), Math.round(SUN.lamp*400), Math.round(SUN.sky*400), Math.round(flick*SUN.I*255)].concat(SHAFTS.map(([, , ph]) => Math.round(shaftA(time, ph, flick)*255))).join(',');
   const rKey = [RC.K, RC.cx, RC.cy, RC.tgt && RC.tgt.join(), RC.pos.join(), roomObjs.length, BW, BH, S.theme, PX, lightKey, hasFix('fx_curtain') ? 1 : 0].join('|');
-  const rAnim = roomDirty || (END && END.on) || roomDark > 0 || tvPow > 0 || viewBlack > 0 || flyerAnim || roomObjs.some(o => o.delay > 0 || o.dy > 0 || o.vy !== 0);
+  const rAnim = roomDirty || shadePending || (END && END.on) || roomDark > 0 || tvPow > 0 || viewBlack > 0 || flyerAnim || roomObjs.some(o => o.delay > 0 || o.dy > 0 || o.vy !== 0);
   if (RCACHE && RFULL && !rAnim && rKey === rcKey && RCACHE.width === buf.width && RCACHE.height === buf.height){
     bx.setTransform(1,0,0,1,0,0); bx.globalCompositeOperation = 'source-over'; bx.globalAlpha = 1; bx.drawImage(RCACHE, 0, 0); ROOM_STATS.reused++;
     roomPartial(time, pc);
@@ -4029,13 +4253,18 @@ function renderRoom(time){
   const off = yawOff();
   { const fixes = sprFixtures().filter(q => sprRoomEntry(q, stat, off ? .75 : 0)), done = new Set(fixes.map(q => q.id));
     roomEntries(done.size ? roomBase.filter(f => !done.has(f.fix)) : roomBase, 0, null, stat, false, off ? .75 : 0); }
-  for (const o of roomObjs) if (o.shadow && o.delay <= 0 && !o.dy && !(off && nearCam(o))) roomEntries(o.shadow, 0, null, stat, false);
+  { const casters = [];
+    if (roomShadeFix.length){ const fx = sprFixtures(); for (const g of roomShadeFix){ const q = fx.find(v => v.id === g.id); if (q) g.spr = q.spr; const b = g._bx || (g._bx = boxOf(g.faces));
+      if (!(off && dot(sub([(b[0]+b[3])/2, (b[1]+b[4])/2, (b[2]+b[5])/2], RC.pos), rcF) < .75)) casters.push(g); } }
+    for (const o of roomObjs) if (o.shadow && o.delay <= 0 && !o.dy && !(off && nearCam(o)) && (o._bx || (o._bx = boxOf(o.faces)))[4] >= .08) casters.push(o);   // rugs and other flat things cast nothing
+    const e = shadeEntry(casters); if (e) stat.push(e); }
   for (const o of roomObjs) o._d = o.spr ? Math.hypot(o.spr.c[0]-RC.pos[0], o.spr.c[1]-RC.pos[1], o.spr.c[2]-RC.pos[2]) : null;
   for (const o of roomObjs){
     if (o.delay > 0 || (off && nearCam(o))) continue;
     if (o.def.cat === 'goal' && !o.dy && o.def.id !== 'sprout') continue;   // drawn swaying, with the moving things
-    if (o.spr && sprRoomEntry(o, stat, 0)) continue;
-    roomEntries(o.faces, o.dy, o, stat, false);
+    const n0 = stat.length;
+    if (!(o.spr && sprRoomEntry(o, stat, 0))) roomEntries(o.faces, o.dy, o, stat, false);
+    if (o.shadow){ const b = o._bx || (o._bx = boxOf(o.faces)); if (b[4] < .08) for (let i=n0;i<stat.length;i++) stat[i].d = 2e9 + stat[i].d; }
   }
   for (const [faces, obj] of roomDyn(time)) roomEntries(faces, 0, obj, dyn, true);
   meshFlush('room', stat);
