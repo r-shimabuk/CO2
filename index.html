@@ -783,7 +783,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="tapgo">TAP TO START / タップで開始</div>
   <div class="sndnote">SOUND ON<span class="ja">音が出ます。消音モードでも鳴ります</span></div>
   <div class="proto">PROTOTYPE — 試作版</div>
-  <div class="ver" id="verTag"><i></i>BUILD <b>v120</b><span class="ja">版</span></div>
+  <div class="ver" id="verTag"><i></i>BUILD <b>v121</b><span class="ja">版</span></div>
 </div>
 
 <!-- JOB BOARD -->
@@ -2841,7 +2841,7 @@ function sprRoomEntry(o, out, near){
   if (behind){ x0 = 0; y0 = 0; x1 = BW*PX; y1 = BH*PX; }
   const q = camRoom(c); if (q[2] < .15) return true;
   let d = Math.hypot(c[0]-RC.pos[0], c[1]-RC.pos[1], c[2]-RC.pos[2]);
-  if (o.def && o.def.wall){ const wa = o._wa || (o._wa = wallAnchor(o)); if (wa) d = Math.hypot(wa.p[0]-RC.pos[0], wa.p[1]-RC.pos[1], wa.p[2]-RC.pos[2]) - .03; }
+  if (o.def && o.def.wall && !o.fly){ const wa = o._wa || (o._wa = wallAnchor(o)); if (wa) d = Math.hypot(wa.p[0]-RC.pos[0], wa.p[1]-RC.pos[1], wa.p[2]-RC.pos[2]) - .03; }
   if (o.host){ const h = o.host._d; if (h != null) d = Math.min(d, h - .002); }
   o._d = d;
   const px0 = Math.max(0, Math.floor(x0/PX) - 1), py0 = Math.max(0, Math.floor(y0/PX) - 1), px1 = Math.min(BW, Math.ceil(x1/PX) + 1), py1 = Math.min(BH, Math.ceil(y1/PX) + 1), w = px1 - px0, h = py1 - py0;
@@ -3706,7 +3706,22 @@ function planRoom(){
     const off = onTop ? (offAt.get(sp.c) || {ox:0, oz:0, rj:0}) : nudge(it.id + sp.c, sp, roleOf(def));
     it.pl = {k:'f', c:sp.c, y:cellH[sp.c], r, cv, ox:off.ox, oz:off.oz, rj:off.rj + (onTop ? (hash(it.id + 't') - .5)*.5 : 0)}; commitPlacement(def, it.pl, idx); order.push(idx);
     if (!onTop){ offAt.set(sp.c, off); used.set(sp.c, def.id); if (SURF.has(def.id)) tops.set(sp.c, 0); if (sp.x < .5) L++; else Rt++; } };
+  /* a few pieces stand toward the camera, left and right of the middle (user 12-28); the sofa, table, first seat and tall things keep their places.
+     A room with little in it keeps everything at the back. */
+  const front = new Set(), frontCells = new Set();
+  { const firstSeat = floor.find(i => roleOf(BYID[S.items[i].id]) === 'seat');
+    const can = floor.filter(i => { const d = BYID[S.items[i].id], h = d.h*ITEM_SC; return i !== firstSeat && d.cat !== 'goal' && ['seat','big','low','side'].includes(roleOf(d)) && h >= .45 && h <= 1.2; })
+      .sort((a, b) => hash(S.items[a].id + 'f') - hash(S.items[b].id + 'f'))
+      .slice(0, Math.min(4, Math.max(0, Math.floor((floor.length - 6)/2))))
+      .sort((a, b) => (BYID[S.items[b].id].h*ITEM_SC > .9) - (BYID[S.items[a].id].h*ITEM_SC > .9));
+    const places = [[1.5, 1.0, 2], [-1.5, 1.0, -2], [.86, .74, 1], [-.86, .74, -1]];   // tall ones only at the sides
+    const at = (hash('side') < .5 ? [0, 1] : [1, 0]).concat(hash('mid') < .5 ? [2, 3] : [3, 2]).map(i => places[i]);
+    can.forEach((idx, n) => { const it = S.items[idx], [x, z, cx] = at[n], c = CELL_AT(cx, 1), u = k => hash(it.id + k)*2 - 1;
+      const sp = {c, x:cx, z:1};
+      it.pl = {k:'f', c, y:0, r:0, cv:it.pl && it.pl.cv != null ? it.pl.cv : Math.floor(hash(it.id + 'c')*5), ox:x - cx + u('ox')*.1, oz:z - 1 + u('oz')*.1, rj:-Math.sign(x)*.25 + u('rj')*.2};
+      commitPlacement(BYID[it.id], it.pl, idx); order.push(idx); front.add(idx); frontCells.add(c); used.set(c, it.id); if (sp.x < .5) L++; else Rt++; }); }
   for (const idx of floor){
+    if (front.has(idx)) continue;
     const it = S.items[idx], def = BYID[it.id], role = roleOf(def), hh = def.h*ITEM_SC;
     // small things: shelves first (books in order), then a free table top
     if (role === 'small'){
@@ -3719,20 +3734,21 @@ function planRoom(){
     const onWall = sp => Math.abs(sp.z) === 3 || Math.abs(sp.x) === 3;
     let cand = SPOTS.filter(fits); if (role === 'tall' && cand.some(onWall)) cand = cand.filter(onWall);
     if (cand.length){
-      const score = sp => sp.pri - (sp.roles.has(role) ? 2 : 0) + (role === 'small' && !onWall(sp) ? 1.2 : 0) + Math.abs((L + (sp.x < .5 ? 1 : 0)) - (Rt + (sp.x < .5 ? 0 : 1)))*.25 + hash(it.id + sp.c)*.3;
+      const score = sp => sp.pri - (sp.roles.has(role) ? 2 : 0) + (role === 'small' && !onWall(sp) ? 1.2 : 0) + Math.abs((L + (sp.x < .5 ? 1 : 0)) - (Rt + (sp.x < .5 ? 0 : 1)))*.25 + hash(it.id + sp.c)*.8;
       cand.sort((a, b) => score(a) - score(b)); const sp = cand[0];
       let r = sp.roles.has(role) || Math.abs(sp.x) === 3 || sp.z === 3 ? sp.r : 0; if (role === 'flamp' && sp.x > 1) r = 2;
       if (role === 'rug'){ const off = nudge(it.id, sp, 'rug'); it.pl = {k:'f', c:sp.c, y:0, r:0, cv:it.pl && it.pl.cv != null ? it.pl.cv : 0, rj:off.rj}; commitPlacement(def, it.pl, idx); order.push(idx); continue; }
       put(idx, sp, r); continue;
     }
     // every spot is taken: pile on the lowest top that still has room
-    const piles = SPOTS.filter(sp => !RESERVED.has(sp.c) && cellH[sp.c] + hh < 2.9).sort((a, b) => cellH[a.c] - cellH[b.c] || a.pri - b.pri);
+    const piles = SPOTS.filter(sp => !RESERVED.has(sp.c) && !frontCells.has(sp.c) && cellH[sp.c] + hh < 2.9).sort((a, b) => cellH[a.c] - cellH[b.c] || a.pri - b.pri);
     const sp = piles[0] || SPOTS[0]; put(idx, sp, 0, true);
   }
   hangOut(order, seed);
   return order;
 }
 function rebuildRoom(){
+  if (FLY) flyEnd();
   if (S.items.some(it => it.id === 'sprout' && !it.box)) RESERVED.add(24); else RESERVED.delete(24);   // the plant keeps the middle of the room
   const order = planRoom();
   cellH = CELLS.map(()=>0); wallUsed = new Set(); wallExtra = 0; shelfSlots = new Map([['w', wallShelfSlots()]]); ceilUsed = new Set(); ceilExtra = 0;
@@ -4344,7 +4360,7 @@ function renderRoom(time){
   // the slow light: the picture is drawn whole again only when a beam or the daylight has changed by a visible step
   const lightKey = [Math.round(SUN.I*400), Math.round(SUN.amb*400), Math.round(SUN.lamp*400), Math.round(SUN.sky*400), Math.round(flick*SUN.I*255)].concat(SHAFTS.map(([, , ph]) => Math.round(shaftA(time, ph, flick)*255))).join(',');
   const rKey = [RC.K, RC.cx, RC.cy, RC.tgt && RC.tgt.join(), RC.pos.join(), roomObjs.length, BW, BH, S.theme, PX, lightKey, hasFix('fx_curtain') ? 1 : 0].join('|');
-  const rAnim = roomDirty || shadePending || (END && END.on) || roomDark > 0 || tvPow > 0 || viewBlack > 0 || flyerAnim || roomObjs.some(o => o.delay > 0 || o.dy > 0 || o.vy !== 0);
+  const rAnim = roomDirty || shadePending || FLY || (END && END.on) || roomDark > 0 || tvPow > 0 || viewBlack > 0 || flyerAnim || roomObjs.some(o => o.delay > 0 || o.dy > 0 || o.vy !== 0);
   if (RCACHE && RFULL && !rAnim && rKey === rcKey && RCACHE.width === buf.width && RCACHE.height === buf.height){
     bx.setTransform(1,0,0,1,0,0); bx.globalCompositeOperation = 'source-over'; bx.globalAlpha = 1; bx.drawImage(RCACHE, 0, 0); ROOM_STATS.reused++;
     roomPartial(time, pc);
@@ -4355,7 +4371,7 @@ function renderRoom(time){
   { const fixes = sprFixtures().filter(q => sprRoomEntry(q, stat, off ? .75 : 0)), done = new Set(fixes.map(q => q.id));
     roomEntries(done.size ? roomBase.filter(f => !done.has(f.fix)) : roomBase, 0, null, stat, false, off ? .75 : 0); }
   { const casters = [];
-    if (roomShadeFix.length){ const fx = sprFixtures(); for (const g of roomShadeFix){ const q = fx.find(v => v.id === g.id); if (q) g.spr = q.spr; const b = g._bx || (g._bx = boxOf(g.faces));
+    if (roomShadeFix.length){ const fx = sprFixtures(); for (const g of roomShadeFix){ const q = fx.find(v => v.id === g.id); if (q) g.spr = q.spr; if (q && q.dy) continue; const b = g._bx || (g._bx = boxOf(g.faces));
       if (!(off && dot(sub([(b[0]+b[3])/2, (b[1]+b[4])/2, (b[2]+b[5])/2], RC.pos), rcF) < .75)) casters.push(g); } }
     for (const o of roomObjs) if (o.shadow && o.delay <= 0 && !o.dy && !(off && nearCam(o)) && (o._bx || (o._bx = boxOf(o.faces)))[4] >= .08) casters.push(o);   // rugs and other flat things cast nothing
     const e = shadeEntry(casters); if (e) stat.push(e); }
@@ -8094,9 +8110,11 @@ function closeResult(){
     }, d*1000 + 600);
   }
 }
-function animRoom(dt){
+function animRoom(dt, rdt){
   let any = false;
+  if (FLY){ flyStep(rdt || dt); any = true; }
   for (const o of roomObjs){
+    if (o.fly) continue;
     if (o.delay > 0){ o.delay -= dt; any = true; if (o.delay <= 0) beep(300 + Math.random()*120, .05, 'triangle', .04); continue; }
     if (o.dy > 0 || o.vy !== 0){
       o.vy -= 26*dt; o.dy += o.vy*dt;
@@ -8385,13 +8403,84 @@ function openDecor(){
 if ($('decorBtn') && $('decorBtn').addEventListener) $('decorBtn').addEventListener('click', openDecor);
 $('introOk') && $('introOk').addEventListener('click', () => { S.introSeen = 1; S.flyerOn = 1; save(); show('intro', false); buildRoomBase(); roomDirty = true; opSeq(['plant1', 'plant2', 'gogo'], () => { if (!S.tutDone) howTour(); else void 0; }); });
 /* move everything to new random places: shelves go first, then the rest in a random order */
+/* SHUFFLE (user 12-28): every piece of furniture floats up, hangs softly, drifts to its new place while in the air and settles.
+   Nothing vanishes or jumps: each thing is moved from where it was to where it will be. The oxygen maker, desk, TV and radio stay put. */
+let FLY = null;
+const FLY_UP = .9, FLY_GO = 1.45, FLY_MOVE = 1.7, FLY_DOWN_AT = 3.15, FLY_DOWN = .95, FLY_LAG = .28, FLY_END = FLY_DOWN_AT + FLY_DOWN + FLY_LAG + .05;
+const FLY_FIX = new Set(['fx_bed','fx_bedbare','fx_chair']);
+const ease01 = k => k <= 0 ? 0 : k >= 1 ? 1 : k*k*(3 - 2*k);
+function flySnap(){
+  const m = new Map();
+  for (const o of roomObjs){ if (o.idx < 0 || !o.faces.length) continue; const b = boxOf(o.faces), it = S.items[o.idx], t = it && it.pl ? placeXf(o.def, it.pl) : null;
+    m.set(o.idx, {c:[(b[0]+b[3])/2, (b[1]+b[4])/2, (b[2]+b[5])/2], top:b[4], rot:t ? t.rot : null}); }
+  return m;
+}
+function flyStart(old, base, fix){
+  FLY = {t:0, base, fix, was:roomBase, swapped:false};
+  for (const o of roomObjs){
+    if (o.idx < 0 || !o.faces.length) continue;
+    const b = boxOf(o.faces), c = [(b[0]+b[3])/2, (b[1]+b[4])/2, (b[2]+b[5])/2], it = S.items[o.idx], t = it && it.pl ? placeXf(o.def, it.pl) : null;
+    const was = old.get(o.idx) || {c:[c[0], Math.min(c[1] + 1, 2.8), c[2]], top:b[4], rot:t ? t.rot : null};
+    let dr = was.rot != null && t ? was.rot - t.rot : 0; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
+    const wall = !!(it && it.pl && it.pl.k === 'w'), ceil = !!(it && it.pl && it.pl.k === 'c'), r = Math.random();
+    const h = ceil ? -.2 - r*.12 : Math.max(.05, Math.min(wall ? .16 + r*.22 : .42 + r*.5, 3.1 - Math.max(b[4], was.top)));
+    o.fly = {d:[was.c[0]-c[0], was.c[1]-c[1], was.c[2]-c[2]], dr, c, b, h, wall, r0:was.rot, r1:t ? t.rot : null, ph:r*6.28, lag:Math.random()*FLY_LAG, faces:o.faces, spr:o.spr || null, host:o.host || null, ring:null};
+    if (wall && was.rot != null && t){ const A = ringIn(was.c, was.rot), B = ringIn(c, t.rot); let ds = B.s - A.s; ds = ((ds + 4) % 8 + 8) % 8 - 4;
+      o.fly.ring = {s0:A.s, ds, d0:A.dep, d1:B.dep, k0:wrapA(was.rot - ringAt(A.s, A.dep).rot), k1:wrapA(t.rot - ringAt(B.s, B.dep).rot)}; }
+    o.host = null; o.delay = 0; o.vy = 0; o.dy = 1e-4;   // a tiny lift marks it as in the air: no floor shadow, drawn with the moving things
+  }
+  flyStep(0);
+}
+/* things on a wall travel round the walls (just off them), so nothing flies past the lens */
+const WALL_ROT = [0, -Math.PI/2, Math.PI, Math.PI/2];   // back, right, front, left
+const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+const wallOf = rot => { let best = 0; WALL_ROT.forEach((r, i) => { if (Math.abs(wrapA(rot - r)) < Math.abs(wrapA(rot - WALL_ROT[best]))) best = i; }); return best; };
+function ringIn(c, rot){ const w = wallOf(rot), dep = [-c[2], c[0], c[2], -c[0]][w], tan = [c[0], c[2], -c[0], -c[2]][w]; return {s:w*2 + clamp(tan/dep, -1, 1) + 1, dep}; }
+function ringAt(s, D){
+  s = ((s % 8) + 8) % 8; const w = Math.floor(s/2), u = s - w*2 - 1, t = u*D;
+  const x = [t, D, -t, -D][w], z = [-D, t, D, -t][w];
+  let rot = WALL_ROT[w]; if (Math.abs(u) > .8){ const nx = WALL_ROT[(w + (u > 0 ? 1 : 3)) % 4]; rot += wrapA(nx - rot)*(Math.abs(u) - .8)/.4; }
+  return {x, z, rot};
+}
+function flyPose(o, T){
+  const F = o.fly, up = ease01((T - F.lag*.6)/FLY_UP), dn = ease01((T - FLY_DOWN_AT - F.lag)/FLY_DOWN), go = ease01((T - FLY_GO - F.lag*.4)/FLY_MOVE), air = up*(1 - dn);
+  let th = F.dr*(1 - go), cx = F.c[0] + F.d[0]*(1 - go), cz = F.c[2] + F.d[2]*(1 - go);
+  if (F.ring){ const R = F.ring, q = ringAt(R.s0 + R.ds*go, R.d0 + (R.d1 - R.d0)*go - .3*air); cx = q.x; cz = q.z; th = wrapA(q.rot + R.k0*(1 - go) + R.k1*go - F.r1); }
+  const co = Math.cos(th), sn = Math.sin(th), cy = F.c[1] + F.d[1]*(1 - go) + F.h*air + .065*Math.sin(T*3.1 + F.ph)*air;
+  const mv = p => { const x = p[0] - F.c[0], z = p[2] - F.c[2]; return [cx + x*co + z*sn, cy + p[1] - F.c[1], cz - x*sn + z*co]; };
+  o._cen = [cx, cy, cz]; o._wa = null;
+  const dx = cx - F.c[0], dy = cy - F.c[1], dz = cz - F.c[2];
+  o._bx = [F.b[0]+dx, F.b[1]+dy, F.b[2]+dz, F.b[3]+dx, F.b[4]+dy, F.b[5]+dz];
+  if (F.spr && sprInfo(F.spr.id)){ const t = F.spr.t, q = mv([t.x, t.y, t.z]);
+    o.spr = {id:F.spr.id, b:F.spr.b, fit:F.spr.fit, t:{rot:t.rot + th, sc:t.sc, x:q[0], y:q[1], z:q[2]}, c:mv(F.spr.c)}; }
+  else o.faces = F.faces.map(f => Object.assign({}, f, {p:f.p.map(mv), m:mv(f.m), n:[f.n[0]*co + f.n[2]*sn, f.n[1], -f.n[0]*sn + f.n[2]*co]}));
+}
+function flyStep(dt){
+  const F = FLY; F.t += dt;
+  if (F.t >= FLY_END){ flyEnd(); return; }
+  if (!F.swapped && F.t >= FLY_GO + .45){ F.swapped = true; if (roomBase === F.was){ roomBase = F.base; roomShadeFix = F.fix; } }   // the rugs change while everything is in the air
+  for (const o of roomObjs) if (o.fly) flyPose(o, F.t);
+  const h = ease01(F.t/FLY_UP)*(1 - ease01((F.t - FLY_DOWN_AT)/FLY_DOWN));
+  for (const q of sprFixtures()) if (FLY_FIX.has(q.id)) q.dy = h*(q.id === 'fx_chair' ? .5 : .34) + .03*Math.sin(F.t*3.1)*h;
+  roomDirty = true;
+}
+function flyEnd(){
+  const F = FLY; if (!F) return; FLY = null;
+  if (roomBase === F.was){ roomBase = F.base; roomShadeFix = F.fix; }
+  for (const o of roomObjs){ const g = o.fly; if (!g) continue; o.fly = null; o.faces = g.faces; if (g.spr) o.spr = g.spr; o.host = g.host; o.dy = 0; o._bx = null; o._cen = null; o._wa = null; }
+  for (const q of sprFixtures()) q.dy = 0;
+  roomDirty = true; beep(660, .09, 'triangle', .035); setTimeout(() => beep(880, .12, 'triangle', .03), 90);
+}
 function shuffleRoom(){
+  if (FLY) return;
   if (!(S.tickets > 0)){ banner('NO TICKET', 'チケットなし', 'Rarely found in the warehouse / 倉庫でまれに見つかる'); return; }
+  const old = flySnap(), oldBase = roomBase, oldFix = roomShadeFix;
   S.tickets--; S.rugSeed = 1 + Math.floor(Math.random()*9999); buildRoomBase();
   S.items.forEach(it => { if (it.id === 'sprout') return; if (it.pl && it.pl.k === 'w') it.pl = null; if (it.pl && it.pl.k === 'c') it.pl = null; });   // walls and ceiling get new places; the floor follows the rules with the new seed
   save(); rebuildRoom();
-  let d = .05; for (const o of roomObjs){ o.dy = 3.5; o.vy = 0; o.delay = d; d += .035; }
-  beep(520, .08, 'square', .04); updateRoomHud();
+  const base = roomBase, fix = roomShadeFix; roomBase = oldBase; roomShadeFix = oldFix;
+  flyStart(old, base, fix);
+  [392, 494, 587, 740].forEach((f, i) => setTimeout(() => beep(f, .16, 'triangle', .03), i*170)); updateRoomHud();
 }
 $('shuffleBtn').addEventListener('click', shuffleRoom);
 $('decorClose').addEventListener('click', () => show('decorBoard', false));
@@ -8601,7 +8690,7 @@ function frame(ts){
   if (mode === 'ware' && ware){ for (let i=0;i<nStep && ware && mode === 'ware';i++) tickWare(sdt); if (ware && mode === 'ware') renderWare(t); }
   else if (mode === 'goal'){ for (let i=0;i<nStep;i++) tickGoal(sdt); renderGoal(t); }
   else if (mode === 'room'){
-    animRoom(dt); tickEnding(dt); tickOpening(dt); tickO2Disp(dt); tickTut(dt); tickRoomZoom(dt); tickYaw(dt);
+    animRoom(dt, rdt); tickEnding(dt); tickOpening(dt); tickO2Disp(dt); tickTut(dt); tickRoomZoom(dt); tickYaw(dt);
     if (!shift){ renderRoom(t); roomDirty = false; }   // a recipe covers the whole screen: the room is not drawn behind it
   }
   if ((mode === 'room' && !shift) || mode === 'ware' || mode === 'goal') crtPost(t, dt);
