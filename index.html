@@ -666,6 +666,13 @@ body.thO .th-keys .binder-btn .bn-n::before{content:'';display:inline-block;widt
 .got-note-ja{color:#8f8a78;font-size:9px;line-height:1.3}
 .got-by{color:#45d65a;font-size:9px;margin-top:3px;letter-spacing:.06em}
 .got-by:empty{display:none}
+.got.mini{top:auto;bottom:25%;width:min(76vw,250px);gap:6px;padding:3px 8px 3px 3px}
+.got.mini canvas{width:50px;height:50px}
+.got.mini .got-head{font-size:9px}
+.got.mini .got-en{font-size:12px}
+.got.mini .got-ja{font-size:9px;margin-top:1px}
+.got.mini .got-note,.got.mini .got-note-ja{display:none}
+.got.mini .got-by{font-size:8px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes gotIn{0%{opacity:0;transform:translateX(-50%) scale(.6)}60%{opacity:1;transform:translateX(-50%) scale(1.06)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
 @keyframes gotOut{to{opacity:0;transform:translateX(-50%) translateY(-10px)}}
 @media (prefers-reduced-motion:reduce){.got.show,.got.out{animation:none}}
@@ -838,7 +845,7 @@ body.thO .th-keys .pal-btn{background:linear-gradient(var(--hi),var(--hi)) right
   <div class="tapgo">TAP TO START / タップで開始</div>
   <div class="sndnote">SOUND ON<span class="ja">音が出ます。消音モードでも鳴ります</span></div>
   <div class="proto">PROTOTYPE — 試作版</div>
-  <div class="ver" id="verTag"><i></i>BUILD <b>v128</b><span class="ja">版</span></div>
+  <div class="ver" id="verTag"><i></i>BUILD <b>v139</b><span class="ja">版</span></div>
 </div>
 
 <!-- JOB BOARD -->
@@ -2707,10 +2714,14 @@ function meshAdd(id, d){
   // how far the model reaches from its upright middle line (for turning it on the card and in the book)
   for (let o=0;o<v.length;o+=20){ const x = (dv.getInt16(o, true) + 32768)/65535*m.w - m.w/2, z = (dv.getInt16(o+4, true) + 32768)/65535*m.d - m.d/2; const r = Math.hypot(x, z); if (r > m.rr) m.rr = r; }
   MESH[id] = m;
-  if (d.t){ const im = new Image(); im.onload = () => { m.img = im; m.ready = true; sprArrived(id); }; im.src = d.t; }
+  if (d.t){ const im = new Image(); im.onload = () => { m.img = im; m.ready = true; sprArrived(id); }; im.onerror = () => { m.ready = true; sprArrived(id); }; im.src = d.t; }
   else { m.ready = true; sprArrived(id); }
 }
 if (typeof window !== 'undefined') window.CO2MESH = meshAdd;
+/* true while a find's new model is still loading (then the old flat one is not shown: it would flash up first) */
+function meshWait(id){ return !SPR_OFF && !!meshGL() && SPR_ASK[id] !== 2 && !(MESH[id] && MESH[id].ready); }
+/* three small dots that blink in turn, in place of a model that is still loading */
+function waitDots(g, cx, cy, s, t){ for (let i=0;i<3;i++){ g.fillStyle = (Math.floor(t*6) % 3) === i ? '#45d65a' : '#3a3a30'; g.fillRect(Math.round(cx + (i - 1)*s*3 - s/2), Math.round(cy - s/2), s, s); } }
 function sprArrived(id){
   roomDirty = true;
   const w = SPR_WAIT[id]; if (w){ delete SPR_WAIT[id]; for (const fn of w) try{ fn(); }catch(e){} }
@@ -2775,7 +2786,7 @@ function sprInfo(id){
   if (SPR_OFF || !meshGL()) return null;
   const m = MESH[id]; if (m) return m.ready ? m : null;
   if (!SPR_ASK[id] && typeof document !== 'undefined' && document.head){
-    SPR_ASK[id] = 1; const t = document.createElement('script'); t.src = 'mesh/' + id + '.js'; t.async = true; t.onerror = () => { SPR_ASK[id] = 2; roomDirty = true; }; document.head.appendChild(t); }
+    SPR_ASK[id] = 1; const t = document.createElement('script'); t.src = 'mesh/' + id + '.js?v=hq2'; t.async = true; t.onerror = () => { SPR_ASK[id] = 2; sprArrived(id); }; document.head.appendChild(t); }
   return null;
 }
 function meshBufs(G, m){
@@ -5578,7 +5589,9 @@ function showGot(def, cv, hold){
   el.querySelector('.got-note').textContent = note[0];
   el.querySelector('.got-note-ja').textContent = note[1];
   el.querySelector('.got-by').textContent = (def.by || '') + (byJa(def.by) ? ' / ' + byJa(def.by) : '');
-  el.classList.remove('out'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  el.classList.toggle('mini', !hold);
+  // in the item list the card stays put and only its contents change; a new find pops in
+  if (!(hold && el.classList.contains('show') && !el.classList.contains('out'))){ el.classList.remove('out'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
   const faces = facesCv(def, cv || 0); let lo = 1e9, hi = -1e9, rr = 0;
   for (const f of faces) for (const q of f.p){ lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); rr = Math.max(rr, Math.hypot(q[0], q[2])); }
   GOT = { faces, t0:TNOW, mid:(lo + hi)/2, k:50/Math.max(.2, rr, (hi - lo)/2), wall:!!def.wall, def };
@@ -5607,6 +5620,7 @@ function drawGot(){
       const src = meshRender([meshStill(m, t*(GOT.plain ? 1.6 : 2.4), ppu, W2, H2, 0, GOT.def.cat === 'hang' ? -6 : 18)]);
       if (src){ g.drawImage(src, 0, 0, W2, H2, 0, 0, W2, H2); return; }
     }
+    if (meshWait(GOT.def.id)){ waitDots(g, cx, cy, Math.max(3, Math.round(W2/30)), t); return; }
   }
   const a = t*(GOT.plain ? 1.1 : 2.4), ca = Math.cos(a), sa = Math.sin(a), tx = .32, ct = Math.cos(tx), st = Math.sin(tx), k = GOT.k*(W2/132)*(GOT.plain ? 1 : 1 - Math.max(0, .5 - t)*.8);
   const L = norm([.4, .8, .7]), list = [];
@@ -5632,8 +5646,17 @@ function thumbOf(def, sil){
       if (sil){ g.globalCompositeOperation = 'source-in'; g.fillStyle = '#2c2923'; g.fillRect(0, 0, N, N); g.globalCompositeOperation = 'source-over'; }
       return true; };
     if (paint()){ THUMB.set(key, c); return c; }
-    (SPR_WAIT[def.id] = SPR_WAIT[def.id] || []).push(() => { if (!paint()) (SPR_WAIT[def.id] = SPR_WAIT[def.id] || []).push(paint); });
+    if (meshWait(def.id)){
+      waitDots(g, N/2, N/2, 4, 0);
+      const later = () => { if (paint()) return; if (meshWait(def.id)) (SPR_WAIT[def.id] = SPR_WAIT[def.id] || []).push(later); else { g.clearRect(0, 0, N, N); flatThumb(def, sil, g, N); } };
+      (SPR_WAIT[def.id] = SPR_WAIT[def.id] || []).push(later);
+      THUMB.set(key, c); return c;
+    }
   }
+  flatThumb(def, sil, g, N); THUMB.set(key, c); return c;
+}
+/* the old flat drawing, for goals and for a model that cannot load */
+function flatThumb(def, sil, g, N){
   const faces = facesCv(def, 0); let lo = 1e9, hi = -1e9, rr = 0;
   for (const f of faces) for (const q of f.p){ lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); rr = Math.max(rr, Math.hypot(q[0], q[2])); }
   const mid = (lo + hi)/2, k = N*.42/Math.max(.2, rr, (hi - lo)/2), a = .75, ca = Math.cos(a), sa = Math.sin(a), tx = .32, ct = Math.cos(tx), st = Math.sin(tx), L = norm([.4, .8, .7]), list = [];
@@ -5645,7 +5668,6 @@ function thumbOf(def, sil){
   }
   list.sort((p, q) => p.d - q.d);
   for (const it of list){ g.fillStyle = it.c; g.beginPath(); it.ps.forEach((q, i) => { const X = N/2 + q[0]*k, Y = N/2 - q[1]*k; i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); g.fill(); }
-  THUMB.set(key, c); return c;
 }
 function floatText(x, y, en, ja){
   const el = document.createElement('div'); el.className = 'float';
@@ -6004,6 +6026,8 @@ function padCtl(cols, labels, opt){
 }
 const L2B = (en, ja) => en + '<span class="ja">' + ja + '</span>';
 const GAS_CO2 = Ba(0,0,0,.5,'o',7,5), GAS_O2 = Ba(0,0,0,.5,'w',5,3);
+/* every recipe gets a little harder with its level, not only faster (user 01-01 「レベルがあがるとある程度どんなミニゲームでも難しく稼げるようにしたい」) */
+function jobLv(){ return typeof shift !== 'undefined' && shift && shift.job ? lvOf(shift.job) : 1; }
 JOBS.push({
   id:'scrub', en:'CO2 scrubber', ja:'CO2の除去',
   desc:['Pop the CO2 bubbles before they reach the filter. Leave the O2 alone. Tap where CO2 is bunched up: it pops in a chain.','CO2の泡をタップで割る。O2は割らない。固まっている所を狙うと連鎖する'],
@@ -6025,7 +6049,7 @@ JOBS.push({
     build();
     const gas = [], bits = []; let spawn = .2, t = 0;
     const laneX = l => (l - 1)*Math.min(1.7, hw*.55);
-    const add = () => { const o2 = Math.random() < .22, lane = Math.floor(Math.random()*3); gas.push({ f:o2 ? GAS_O2 : GAS_CO2, o2, lane, p:[rnd(-hw+.7, hw-.7), -hh - .8, rnd(-1.2, 1.2)], v:rnd(.45, .62)*hh*(1 + t*.03), s:o2 ? .9 : 1, ry:rnd(0,6), rx:rnd(0,6), sp:rnd(-2,2), ph:rnd(0,6), dead:false }); };
+    const add = () => { const o2 = Math.random() < .22 + .04*(jobLv() - 1), lane = Math.floor(Math.random()*3); gas.push({ f:o2 ? GAS_O2 : GAS_CO2, o2, lane, p:[rnd(-hw+.7, hw-.7), -hh - .8, rnd(-1.2, 1.2)], v:rnd(.45, .62)*hh*(1 + t*.03), s:o2 ? .9 : 1, ry:rnd(0,6), rx:rnd(0,6), sp:rnd(-2,2), ph:rnd(0,6), dead:false }); };
     const onDown = e => {
       e.preventDefault(); const [x, y] = fvXY(e); let best = null, bd = 1e9;
       for (const g of gas){ if (g.dead) continue; const q = fvP(g.p), r = .55*g.s*FV.F/q[2]*1.3, dd = Math.hypot(q[0]-x, q[1]-y); if (dd < Math.max(r, 26) && q[2] < bd){ bd = q[2]; best = g; } }
@@ -6110,12 +6134,12 @@ JOBS.push({
     { const RR = R0 - .28, n = 18; for (let i=0;i<n;i++){ const a0 = i/n*Math.PI*2, len = 2*RR*Math.sin(Math.PI/n) + .04; wheel.push({ f:tf(B(-len/2,-.13,-.13,len/2,.13,.13,'c'), p => { const q = rotZ(a0 + Math.PI/2)(p); return [q[0] + Math.cos(a0)*RR, q[1] + Math.sin(a0)*RR, q[2] + .06]; }), p:[0,0,0] }); } }
     const ring = tf(P(0,0,R0+.3,R0+.3,-.08,.08,24,'k'), p => [p[0], -p[2], p[1]-.15]);
     const bolts = []; for (let i=0;i<N;i++){ const a = i/N*Math.PI*2 - Math.PI/2; bolts.push({ f:tf(BOLT, p => [p[0], -p[2], p[1]]), p:[Math.cos(a)*R0, -Math.sin(a)*R0, 0], a }); }
-    let pos = 0, speed = 9, target = 8, dir = 1, spin = 0, kick = 0;
+    let pos = 0, speed = 9 + .6*(jobLv() - 1), target = 8, dir = 1, spin = 0, kick = 0;
     const bits = [];
     api.onPress = () => {
       const cur = Math.floor(pos) % N, off = Math.abs(((cur - target + N + N/2) % N) - N/2);
       const q = fvP(bolts[cur].p);
-      if (off <= 1){ api.hit(q[0], q[1] - 20); burst(bits, bolts[cur].p, 'e', 8); target = Math.floor(rnd(0, N)); speed *= 1.07; if (Math.random()<.35) dir = -dir; kick = .25; beep(880,.05); }
+      if (off <= 1){ api.hit(q[0], q[1] - 20); burst(bits, bolts[cur].p, 'e', 8); target = Math.floor(rnd(0, N)); speed *= 1.07; if (Math.random() < .35 + .06*(jobLv() - 1)) dir = -dir; kick = .25; beep(880,.05); }
       else api.miss(q[0], q[1], 'Leaked');
     };
     return {
@@ -6179,7 +6203,7 @@ JOBS.push({
       tick(dt){
         fvSize(); t += dt; next -= dt;
         ps.forEach((p, i) => api.lit && api.lit(i, p.on > 0));
-        if (next <= 0){ const free = ps.filter(p => !p.on); if (free.length){ const p = pick(free); p.on = Math.max(.55, 1.05 - t*.03); } next = Math.max(.32, .62 - t*.02); }
+        if (next <= 0){ const free = ps.filter(p => !p.on); if (free.length){ const p = pick(free); p.on = Math.max(.55, 1.05 - t*.03)*(1 - .07*(jobLv() - 1)); } next = Math.max(.32, .62 - t*.02); }
         for (const p of ps){ if (p.fix > 0) p.fix -= dt; if (p.on > 0){ p.on -= dt; if (Math.random() < dt*30) bits.push({ f:CUBE, p:[p.x+rnd(-.2,.2), p.y+rnd(-.2,.2), .3], v:[rnd(-.6,.6), rnd(-.2,.8), rnd(2,4)], s:rnd(.05,.1), c:'w', rx:0, ry:0, life:.5 }); if (p.on <= 0){ p.on = 0; const q = fvP([p.x, p.y, .2]); api.miss(q[0], 30, 'Air lost'); } } }
         stepBits(bits, dt);
         const objs = hull.slice();
@@ -6217,7 +6241,7 @@ JOBS.push({
     let p = .25, lo = .55, hi = .72, t = 0, push = 0, lost = 0, burstT = 0;
     const bits = [];
     const band = [];
-    const setBand = () => { const w = Math.max(.1, .18 - t*.004); lo = rnd(.35, .85 - w); hi = lo + w; band.length = 0;
+    const setBand = () => { const w = Math.max(.1, .18 - t*.004)*(1 - .08*(jobLv() - 1)); lo = rnd(.35, .85 - w); hi = lo + w; band.length = 0;
       for (let i=0;i<8;i++){ const a = ang(lo + (hi - lo)*(i + .5)/8); band.push({ f:tf(B(-.13,1.18,.2,.13,1.42,.23,'v'), rotZ(-a)), p:[0,.2,0] }); } };
     setBand();
     api.onPress = () => {
@@ -6502,43 +6526,136 @@ JOBS.push({
   },
   controls: padCtl(3, [L2B('◀', '左'), L2B('SHOOT', '打つ'), L2B('▶', '右')], { hold:true, hot:[1] })
 });
+/* the O2 roulette's ball, worked out as a real wheel moves (user 01-01 「ルーレットは動きにもリアリティを持たせよう」): the wheel is given a push
+   and slows on its bearing; the ball runs the other way round the rim until it is too slow to stay up, spirals down the apron,
+   may glance off a diamond, rattles against the frets between the pockets and settles, then turns with the wheel. The pocket
+   is drawn at random first (the odds are the same as before) and the whole run is turned round the wheel to end in it. */
+// roulette: the ball's path in the wheel's own turning frame, ending in pocket k.
+// Units: the wheel's radius is about 2.6 (1 unit ~ 15 cm), so gravity along the slopes is a few tens of units/s^2.
+function rouletteSim(NP, k, T, rng, opt){
+  opt = opt || {}; const E = opt.E == null ? .5 : opt.E;      // E: how lively the ball is in the pockets (0..1)
+  // a bowl: the ball rolls on the track against the wall, falls down the sloped apron past the diamonds, and rattles across the pockets
+  const TAU = Math.PI*2, PA = TAU/NP, G = 65;                 // units are about 15 cm, so real gravity is about 65 units/s²
+  const RT = 2.62, RD = 2.48, RP = 2.33, RS = 1.98;
+  const ZT = .49, ZP = .17, ZF = .32;                         // the ball's centre on the track, on a pocket floor, and just over the frets
+  const zAp = r => .2 + Math.max(0, r - 2.35)/.27*.25;        // the ball's centre on the apron
+  const W0 = opt.W0 != null ? opt.W0 : 3.0 + rng()*.8, TW = 12;                          // the wheel, spun by hand, slows on its bearing
+  const aAt = t => W0*TW*(1 - Math.exp(-t/TW)), wAt = t => W0*Math.exp(-t/TW);
+  const A = .9, B = .035, WC = 6.0;                          // the ball on the track: rolling friction and air; it falls off below WC rad/s
+  const tTrack = opt.tTrack != null ? opt.tTrack : Math.max(.9, .55*T - 1.15);   // time on the track; the rest is the fall and the bouncing
+  const w0 = Math.min(26, Math.sqrt(A/B)*Math.tan(Math.min(1.5, tTrack*Math.sqrt(A*B) + Math.atan(WC*Math.sqrt(B/A)))));   // about 4 turns a second at most
+  const GS = WC*WC*RT;                                        // the apron's slope pull: just enough to win once the ball is below WC
+  let t = 0, dt = 1/240, r = RT, vr = 0, wb = -w0, th = rng()*TAU, z = ZT, vz = 0;
+  const out = [], ev = []; let phase = 'track', still = 0, lastCell = null, lastDef = -1;
+  for (let i = 0; i < 240*T; i++){
+    const ww = wAt(t);
+    if (phase === 'track'){
+      wb += (A + B*wb*wb)*dt*(wb < 0 ? 1 : -1);
+      if (Math.abs(wb) < WC){ phase = 'apron'; ev.push([t, 'drop']); }
+    } else if (phase === 'apron'){
+      const L = wb*r*r; vr += (L*L/(r*r*r) - GS)*dt; wb = L/(r*r);
+      wb += .8*dt*(wb < 0 ? 1 : -1);
+      const a = ((th % TAU) + TAU) % TAU, di = Math.round(a/(TAU/8)) % 8;
+      if (Math.abs(r - RD) < .05 && z < zAp(r) + .08 && di !== lastDef && Math.abs(a - Math.round(a/(TAU/8))*TAU/8) < .06){
+        lastDef = di; const v = Math.abs(wb)*r; wb *= .45 + rng()*.3; vr = -(.5 + rng()*1.0); vz = Math.min(8, .35*v + 2 + rng()*2.5); ev.push([t, 'diamond', v]); }
+      if (r <= RP){ phase = 'pocket'; ev.push([t, 'in']); }
+    } else {
+      let wr = wb - ww;
+      const rel = th - aAt(t), cell = Math.floor(rel/PA);
+      if (lastCell === null) lastCell = cell;
+      if (cell !== lastCell){
+        const v = Math.abs(wr)*r;
+        if (z > ZF){ lastCell = cell; ev.push([t, 'over']); }     // in the air, it sails over the fret
+        else {                                                     // it hits the fret: bounces back and up
+          if (rng() < Math.min(.85 + .1*E, Math.max(0, (v - 2.4 + 1.2*E)/5))){      // fast: the fret kicks it up and it carries on over
+            wr *= .74 + .14*E + .1*rng(); vz = Math.max(vz, Math.min(11, (.85 + .2*E)*v)*(.7 + .3*rng())); lastCell = cell; ev.push([t, 'fret', v]); }
+          else { const edge = (wr > 0 ? lastCell + 1 : lastCell)*PA; th = aAt(t) + edge + (wr > 0 ? -1e-4 : 1e-4);   // slower: it bounces back
+            wr = -wr*(.35 + rng()*.25); vz = Math.max(vz, Math.min(6, .55*v)*(.4 + .6*rng())); vr += .3 + rng()*.6; ev.push([t, 'fret', v]); } }
+      }
+      const fr = z <= ZP + .01 ? (Math.abs(wr) < 1.2 ? 3.2 : 1.1 - .6*E) : .1;   // once slow on the pocket floor it soon stops                    // on the pocket floor it rubs; in the air hardly
+      wr -= Math.sign(wr)*Math.min(Math.abs(wr), fr*dt) + wr*.12*dt;
+      vr += (-(r - RS)*16 - vr*3)*dt;
+      if (Math.abs(wr) < .06 && z <= ZP + .01 && Math.abs(vz) < .05 && Math.abs(r - RS) < .05) still += dt; else still = 0;
+      wb = wr + ww;
+      if (still > .3) break;
+    }
+    th += wb*dt; r = Math.min(phase === 'pocket' ? 2.2 : RT, Math.max(RS - .25, r + vr*dt)); if (phase === 'pocket' && r >= 2.2 && vr > 0) vr = -vr*.4;   // the pocket's outer end stops it
+    if (phase !== 'track'){ vz -= G*dt; z += vz*dt; const zf = phase === 'pocket' ? ZP : zAp(r);
+      if (z < zf){ z = zf; if (Math.abs(vz) > 1.0){ vz = -vz*(.56 + .12*E); ev.push([t, 'land', -vz]); } else vz = 0; } }
+    out.push([t, th - aAt(t), r, z]); t += dt;
+  }
+  const last = out[out.length - 1], cell = Math.floor(((last[1] % TAU) + TAU) % TAU/PA), rot = (k - cell)*PA;
+  for (const p of out) p[1] += rot;
+  return { pts:out, end:t, W0, TW, ev };
+}
+/* pick a run that keeps the ball moving until just before the time is up: livelier bouncing when there is time to spare, a shorter roll on the track only when needed */
+function rouletteFit(NP, k, T, rand, W0){
+  const lo = T - .3, hi = T - .06;
+  let best = null, bestGap = 1e9, E = .6, tT = Math.max(1.2, T - 2.6);
+  for (let n = 0; n < 40; n++){
+    let sd = Math.floor(rand()*2147483646) + 1; const rng = () => (sd = (sd*16807) % 2147483647)/2147483647;
+    const s = rouletteSim(NP, k, T, rng, { E, tTrack:tT, W0 }), gap = s.end < lo ? lo - s.end : s.end > hi ? s.end - hi + 5 : 0;
+    if (gap < bestGap){ best = s; bestGap = gap; } if (gap === 0) break;
+    if (s.end < lo){ if (tT < T - 1.7) tT = Math.min(T - 1.7, tT + Math.min(.8, lo - s.end)*.8); else E = Math.min(1, E + .15); }   // spin longer first, then livelier
+    else { if (E > .35) E = Math.max(.35, E - .15); else tT = Math.max(1.0, tT - (s.end - hi) - .05); }
+  }
+  return best;
+}
 JOBS.push({
   id:'vent', en:'O2 roulette', ja:'酸素ルーレット',
-  desc:['Bet on RED or BLACK in the first 5 seconds. Then the wheel spins. Win and you get double; lose, or land on green, and you get nothing.','最初の5秒で赤か黒に賭ける。残りでルーレットが回る。当たれば2倍、外れか緑なら0'],
+  desc:['Bet on RED or BLACK in the first 5 seconds (less at higher levels, with more green). Then the wheel spins. Win and you get double; lose, or land on green, and you get nothing.','最初の5秒で赤か黒に賭ける（レベルが上がると短くなり、緑が増える）。残りでルーレットが回る。当たれば2倍、外れか緑なら0'],
   time:10,
   start(api){
     const f = api.field; f.innerHTML = ''; fvMount(f);
-    fvCam([0, -.6, 9.2], [0, -.1, 0], 50);
-    const NP = 13, R0 = 1.55, R1 = 2.35, bits = [];
-    const colOf = i => i === 0 ? 'pv' : (i % 2 ? 'rd' : 'k');
+    fvCam([0, -5.9, 5.7], [0, -.45, .2], 46);   // from the side and above, as if standing at the table
+    const VLV = jobLv(), NP = VLV >= 5 ? 15 : VLV >= 3 ? 14 : 13, GREENS = VLV >= 5 ? [0, 5, 10] : VLV >= 3 ? [0, 7] : [0], R0 = 1.55, R1 = 2.35, bits = [];
+    const COLS = []; { let k = 0; for (let i=0;i<NP;i++) COLS.push(GREENS.includes(i) ? 'pv' : (k++ % 2 ? 'k' : 'rd')); }   // red and black stay even
+    const colOf = i => COLS[i];
     const wedge = (i, r0, r1, z, c) => { const a0 = i/NP*Math.PI*2, a1 = (i + 1)/NP*Math.PI*2, q = [];
       for (const [r, a] of [[r0, a0], [r1, a0], [r1, a1], [r0, a1]]) q.push([Math.cos(a)*r, Math.sin(a)*r, z]); return { p:q, c }; };
     const WHEEL = []; for (let i=0;i<NP;i++){ WHEEL.push(wedge(i, R0, R1, .02, colOf(i))); WHEEL.push(wedge(i, R1, R1 + .08, .05, 'y')); }
-    const RIM = disc(0, 0, 0, R1 + .5, .18, 32, 'f'), HUB = Z(disc(0, 0, 0, R0 - .02, .1, 24, 'g'), disc(0, 0, 0, .35, .3, 12, 'y'));
-    const BALL = Ba0(0, 0, 0, .15, 'w', 8, 5);
-    const betEnd = Math.max(3, (typeof shift !== 'undefined' && shift ? shift.total : 10) - 5);
-    let t = 0, bet = null, wA = 0, wV = 1.2, spin = null, result = null, shown = false;
+    for (let i=0;i<NP;i++) WHEEL.push(...tf(B(R0, -.022, .02, R1 + .02, .022, .17, 'y'), rotZ(i/NP*Math.PI*2)));   // the frets the ball rattles against
+    // the bowl: a sloped apron with eight diamonds, the ball track against the wall, and the wooden lip
+    const ring = (r0, z0, r1, z1, c, near, want) => { const out = [], N = 48;
+      for (let i=0;i<N;i++){ const a0 = i/N*Math.PI*2, a1 = (i + 1)/N*Math.PI*2, m = Math.sin((a0 + a1)/2);
+        if (near !== undefined && (m < -.05) !== near) continue;
+        let q = [[Math.cos(a0)*r0, Math.sin(a0)*r0, z0], [Math.cos(a0)*r1, Math.sin(a0)*r1, z1], [Math.cos(a1)*r1, Math.sin(a1)*r1, z1], [Math.cos(a1)*r0, Math.sin(a1)*r0, z0]];
+        const n = newell(q), am = (a0 + a1)/2, rad = [Math.cos(am), Math.sin(am), 0], d = want === 'in' ? -dot(n, rad) : want === 'out' ? dot(n, rad) : n[2];
+        if (d < 0) q = q.reverse(); out.push({ p:q, c }); }
+      return out; };
+    // the surfaces the ball runs on go under it; only the near lip, which can hide it, goes over it
+    const BOWL_FAR = [].concat(ring(2.43, .07, 2.62, .3, 'g'), ring(2.62, .3, 2.78, .34, 'f'), ring(2.78, .34, 2.78, .74, 'f', undefined, 'in'), ring(2.78, .74, 3.2, .74, 'f', false), ring(3.2, .74, 3.2, -.3, 'f', false, 'out'));
+    const BOWL_NEAR = [].concat(ring(2.78, .74, 3.2, .74, 'f', true), ring(3.2, .74, 3.2, -.3, 'f', true, 'out'));
+    const DIAMONDS = []; for (let i=0;i<8;i++) DIAMONDS.push(...tf(B(2.44, -.065, .13, 2.53, .065, .26, 'y'), rotZ(i/8*Math.PI*2)));
+    const RIM = disc(0, 0, 0, R1 + .09, .18, 32, 'f'), HUB = Z(disc(0, 0, 0, R0 - .02, .1, 24, 'g'), disc(0, 0, 0, .35, .3, 12, 'y'));
+    const BALL = Ba0(0, 0, 0, .15, 'w', 8, 5), SHADOW = disc(0, 0, 0, .15, .004, 12, 'k');
+    const betEnd = Math.max(3, (typeof shift !== 'undefined' && shift ? shift.total : 10) - 5 - .5*(VLV - 1));
+    let t = 0, bet = null, wA = 0, wV = 3.4, spin = null, result = null, shown = false;
     const place = side => { if (bet || t >= betEnd) return; bet = side; beep(side === 'red' ? 660 : 520, .08, 'square', .04); };
     api.onLeft = () => place('red'); api.onRight = () => place('black');
     return {
       tick(dt){
         fvSize(); t += dt; stepBits(bits, dt);
         if (t >= betEnd && !spin){ const k = Math.floor(Math.random()*NP), T = Math.max(2.4, (typeof shift !== 'undefined' && shift ? shift.total : 10) - betEnd - .9);
-          spin = { k, t0:t, T, rel0:Math.PI*2*(6 + Math.random()) }; wV = 5; beep(300, .2, 'sawtooth', .03); }
-        let ballA = null;
-        if (spin){ const u = Math.min(1, (t - spin.t0)/spin.T), e = 1 - Math.pow(1 - u, 3);
-          wV = 5*(1 - e) + .3; const relEnd = (spin.k + .5)/NP*Math.PI*2, rel = relEnd + (1 - e)*spin.rel0;
-          ballA = wA + rel; const rr = R1 - .25 - (u > .8 ? (u - .8)/.2*.3 : 0);
-          if (u >= 1 && !shown){ shown = true; result = colOf(spin.k) === 'pv' ? 'green' : colOf(spin.k) === 'rd' ? 'red' : 'black';
-            const q = fvP([Math.cos(ballA)*rr, Math.sin(ballA)*rr, .3]);
-            if (bet && bet === result){ api.grade(q[0], q[1] - 30, 'PERFECT'); api.hit(q[0], q[1]); api.hit(q[0], q[1]); burst(bits, [Math.cos(ballA)*rr, Math.sin(ballA)*rr, .3], 'y', 18); }
+          const sim = rouletteFit(NP, k, T, Math.random, wV);   // a run that keeps going until just before the time is up
+          spin = { k, t0:t, T, sim, wA0:wA, ev:0 }; beep(300, .2, 'sawtooth', .03); }
+        let ballA = null, ballR = 0, ballZ = .49;
+        if (spin){ const S = spin.sim, ts = t - spin.t0, i = Math.min(S.pts.length - 1, Math.max(0, Math.floor(ts*240))), p = S.pts[i];
+          wA = spin.wA0 + S.W0*S.TW*(1 - Math.exp(-ts/S.TW));   // the wheel slows on its own
+          ballA = wA + p[1]; ballR = p[2]; ballZ = p[3];
+          while (spin.ev < S.ev.length && S.ev[spin.ev][0] <= ts){ const e = S.ev[spin.ev++];   // the ball's clicks: a diamond, a fret, a hop over one
+            if (e[1] === 'diamond') beep(1250, .025, 'square', .03); else if (e[1] === 'fret') beep(1700 + Math.random()*500, .018, 'square', .025 + Math.min(.02, (e[2] || 0)*.002)); else if (e[1] === 'over') beep(2300, .012, 'triangle', .015); else if (e[1] === 'land') beep(1500 + Math.random()*300, .012, 'square', Math.min(.02, .004 + (e[2] || 0)*.003)); }
+          if (ts >= S.end && !shown){ shown = true; result = colOf(spin.k) === 'pv' ? 'green' : colOf(spin.k) === 'rd' ? 'red' : 'black';
+            const q = fvP([Math.cos(ballA)*ballR, Math.sin(ballA)*ballR, .3]);
+            if (bet && bet === result){ api.grade(q[0], q[1] - 30, 'PERFECT'); api.hit(q[0], q[1]); api.hit(q[0], q[1]); burst(bits, [Math.cos(ballA)*ballR, Math.sin(ballA)*ballR, .3], 'y', 18); }
             else api.miss(q[0], q[1], bet ? 'LOSE / はずれ' : 'NO BET / 賭けなし'); }
-          spin.rr = rr; }
-        wA += wV*dt;
-        const objs = [{ f:RIM, p:[0, 0, -.2], L:-1 }, { f:tf(WHEEL, rotZ(wA)), p:[0, 0, 0], L:-1 }, { f:HUB, p:[0, 0, .02] }];
-        if (ballA != null) objs.push({ f:BALL, p:[Math.cos(ballA)*spin.rr, Math.sin(ballA)*spin.rr, .25], l:.4 });
+        } else wA += wV*dt;
+        const objs = [{ f:BOWL_FAR, p:[0, 0, 0], L:-2 }, { f:RIM, p:[0, 0, -.2], L:-2 }, { f:DIAMONDS, p:[0, 0, 0], L:-1 }, { f:tf(WHEEL, rotZ(wA)), p:[0, 0, 0], L:-1 }, { f:HUB, p:[0, 0, .02] }, { f:BOWL_NEAR, p:[0, 0, 0], L:1 }];
+        if (ballA != null){ const bx = Math.cos(ballA)*ballR, by = Math.sin(ballA)*ballR, surf = ballR < 2.35 ? .025 : ballR < 2.62 ? .05 + (ballR - 2.35)/.27*.25 : .335, hgt = Math.max(0, ballZ - .15 - surf);
+          objs.push({ f:SHADOW, p:[bx, by - hgt*.45, surf + .006], s:Math.max(.5, 1.1 - hgt*1.2), l:-.4, L:-.5 });   // its shadow on the wheel shows how high it jumps
+          objs.push({ f:BALL, p:[bx, by, ballZ], l:.4 }); }
         fvDraw(objs.concat(bits));
-        const qt = fvP([0, R1 + .75, 0]);
+        const qt = fvP([0, 3.2, .9]);
         if (!spin) fvTag(qt[0], qt[1], bet ? 'BET ' + bet.toUpperCase() : 'BET IN ' + Math.max(0, Math.ceil(betEnd - t)), true);
         else if (!shown) fvTag(qt[0], qt[1], bet ? 'BET ' + bet.toUpperCase() : 'NO BET', false);
         else fvTag(qt[0], qt[1], result.toUpperCase() + (bet === result ? '  WIN' : ''), bet === result);
@@ -6569,7 +6686,8 @@ JOBS.push({
     const RUBBLE = Z(Br(-.34,0,-.3,.1,.42,.3,'cn',.03), Br(-.05,0,-.25,.36,.3,.28,'g',.03), Br(-.2,.4,-.2,.16,.62,.22,'cn',.03));
     let x = 0, y = 0, vy = 0, onGround = true, t = 0, stumble = 0, nextX = 6;
     const things = [], bits = [];
-    const build = upto => { while (nextX < upto){ const pipe = Math.random() < .5; things.push({ x:nextX, h:pipe ? .5 : .62, kind:pipe ? 'pipe' : 'rubble' }); nextX += rnd(4.2, 6.8); } };
+    const CLV = jobLv() - 1;
+    const build = upto => { while (nextX < upto){ const pipe = Math.random() < .5; things.push({ x:nextX, h:pipe ? .5 : .62, kind:pipe ? 'pipe' : 'rubble' }); const spAt = 4.4 + .12*(t + Math.max(0, nextX - x)/(4.4 + t*.12)); nextX += .69*spAt + 1.3 + rnd(0, 2.6*(1 - .13*CLV)); } };   // .69 s in the air
     build(40);
     const jump = () => { if (!onGround) return; vy = 7.6; onGround = false; beep(560, .05, 'triangle', .03); };
     const onDown = e => { e.preventDefault(); jump(); };
@@ -6672,6 +6790,7 @@ JOBS.push({
     const f = api.field; f.innerHTML = ''; fvMount(f);
     fvCam([0, 7.2, 4.2], [0, 0, .2], 50);
     const N = 4, S = 1.05, OFF = -(N - 1)*S/2;
+    const PLV = jobLv(), PMIN = [0, 6, 7, 8, 9][PLV - 1], PRW = 2.2 - .35*(PLV - 1);   // the shortest route for the level, and how much the route heads straight for the tank
     const DIRS = [[0,-1],[1,0],[0,1],[-1,0]];   // N E S W in grid (row up = -1)
     let grid = [], flow = 0, flowSet = null, solved = 0;
     const bits = [];
@@ -6683,15 +6802,16 @@ JOBS.push({
       const walk = () => { let guard = 0; path = [[0, r0]]; seen = new Set(['0,' + r0]);
         while (guard++ < 200){ const [x, y] = path[path.length - 1]; if (x === N - 1 && y === r1) return true;
           const opts = [[1,0],[0,-1],[0,1]].map(([dx, dy]) => [x + dx, y + dy]).filter(([a, b]) => a >= 0 && a < N && b >= 0 && b < N && !seen.has(a + ',' + b));
-          if (!opts.length) return false; const w = opts.map(([a, b]) => (a > x ? 2.2 : 1) * (Math.abs(b - r1) < Math.abs(y - r1) ? 1.4 : 1)); let r = Math.random()*w.reduce((p, q) => p + q, 0), k = 0; while (r > w[k]){ r -= w[k]; k++; }
+          if (!opts.length) return false; const w = opts.map(([a, b]) => (a > x ? PRW : 1) * (Math.abs(b - r1) < Math.abs(y - r1) ? 1.4 : 1)); let r = Math.random()*w.reduce((p, q) => p + q, 0), k = 0; while (r > w[k]){ r -= w[k]; k++; }
           path.push(opts[k]); seen.add(opts[k][0] + ',' + opts[k][1]); } return false; };
-      while (!walk());
+      { let bestP = null, k = 0; while (!bestP || (bestP.length < PMIN && k < 400)){ k++; if (walk() && (!bestP || path.length > bestP.length)) bestP = path.slice(); } path = bestP; }
       grid = []; for (let y=0;y<N;y++){ grid.push([]); for (let x=0;x<N;x++) grid[y].push({ type:Math.random() < .5 ? 'I' : 'L', rot:Math.floor(Math.random()*4), spin:0 }); }
       const dirOf = (a, b) => DIRS.findIndex(([dx, dy]) => a[0] + dx === b[0] && a[1] + dy === b[1]);
       path.forEach((c, i) => { const prev = i ? path[i - 1] : [-1, r0], next = i < path.length - 1 ? path[i + 1] : [N, r1];
         const a = dirOf(c, prev), b = dirOf(c, next), cell = grid[c[1]][c[0]];
         if ((a + 2) % 4 === b){ cell.type = 'I'; } else { cell.type = 'L'; }
-        cell.rot = Math.floor(Math.random()*4); if (cell.type === 'I' && cell.rot % 2 === a % 2) cell.rot = (cell.rot + 1) % 4; });
+        cell.rot = Math.floor(Math.random()*4); if (cell.type === 'I' && cell.rot % 2 === a % 2) cell.rot = (cell.rot + 1) % 4;
+        if (PLV >= 2){ const o = opens(cell); if (o.includes(a) && o.includes(b)) cell.rot = (cell.rot + 1) % 4; } });
       grid.r0 = r0; grid.r1 = r1; flow = 0; flowSet = null;
     };
     make();
@@ -6778,11 +6898,11 @@ JOBS.push({
     let v = 0, hold = false, rate = 0, shake = 0, cool = 0, burstT = 0;
     const bits = [];
     const grade = () => {
-      const q = fvP([1.4, 1.6, .8]), pct = v*100;
+      const q = fvP([1.4, 1.6, .8]), pct = v*100, L = jobLv() - 1;
       if (pct > 100){ api.miss(q[0], q[1], 'BURST'); burst(bits, [-1.3, .2, .6], 'o', 22); burstT = .5; beep(90, .3, 'sawtooth', .06); }
-      else if (pct >= 97){ api.grade(q[0], q[1] - 30, 'PERFECT'); api.hit(q[0], q[1]); api.hit(q[0], q[1]); }
-      else if (pct >= 90){ api.grade(q[0], q[1] - 30, 'GREAT'); api.hit(q[0], q[1]); }
-      else if (pct >= 75){ api.grade(q[0], q[1] - 30, 'GOOD'); api.hit(q[0], q[1]); }
+      else if (pct >= 97 + .4*L){ api.grade(q[0], q[1] - 30, 'PERFECT'); api.hit(q[0], q[1]); api.hit(q[0], q[1]); }
+      else if (pct >= 90 + 1.5*L){ api.grade(q[0], q[1] - 30, 'GREAT'); api.hit(q[0], q[1]); }
+      else if (pct >= 75 + 3*L){ api.grade(q[0], q[1] - 30, 'GOOD'); api.hit(q[0], q[1]); }
       else api.miss(q[0], q[1], 'Too low');
       v = 0; rate = 0; cool = .35;
     };
@@ -6900,7 +7020,7 @@ JOBS.push({
     let camY = 0;
     const H = .75;
     let stack = [{ x:0, w:3 }], cur = null, t = 0, bits = [], drop = null;
-    const newCur = () => { const top = stack[stack.length - 1]; cur = { w:top.w, ph:Math.random()*6, sp:1.8 + stack.length*.12 }; };
+    const newCur = () => { const top = stack[stack.length - 1]; cur = { w:top.w, ph:Math.random()*6, sp:1.8 + stack.length*.12 + .18*(jobLv() - 1) }; };
     newCur();
     let swNow = 0, hookNow = 1;
     const onDown = e => { e.preventDefault(); if (drop) return; drop = { x:swNow, y:hookNow - H, w:cur.w, vy:0 }; beep(660, .04, 'triangle', .03); };
@@ -6920,7 +7040,7 @@ JOBS.push({
             if (r - l <= .05){ api.miss(q[0], q[1], 'Fell off'); burst(bits, [drop.x, topY, 0], 'g', 14); }
             else {
               const over = drop.w - (r - l);
-              if (over < .08){ stack.push({ x:top.x, w:top.w }); api.grade(q[0], q[1] - 30, 'PERFECT'); api.hit(q[0], q[1]); api.hit(q[0], q[1]); }
+              if (over < .08 - .01*(jobLv() - 1)){ stack.push({ x:top.x, w:top.w }); api.grade(q[0], q[1] - 30, 'PERFECT'); api.hit(q[0], q[1]); api.hit(q[0], q[1]); }
               else { stack.push({ x:(l + r)/2, w:r - l }); burst(bits, [drop.x > top.x ? r + over/2 : l - over/2, topY, 0], 'g', 8); api.hit(q[0], q[1]); if (over < .3) api.grade(q[0], q[1] - 30, 'GREAT'); }
             }
             if (stack[stack.length - 1].w < .45) stack = [{ x:0, w:3 }];
@@ -7033,8 +7153,8 @@ JOBS.push({
         while (cx >= 0 && cy >= 0 && cx < N && cy < N && g[cy][cx] === 2){ run.push([cx, cy]); cx += dx; cy += dy; }
         if (run.length && cx >= 0 && cy >= 0 && cx < N && cy < N && g[cy][cx] === 1) out.push(...run); }
       return out; };
-    const gen = () => { const wantAll = true, need = Math.random() < .55 ? 5 : 4; for (let tries = 0; tries < 2000; tries++){
-        g = Array.from({length:N}, () => Array.from({length:N}, () => { const r = Math.random(); return r < .3 ? 2 : r < .45 ? 1 : 0; }));
+    const gen = () => { const OLV = jobLv(), OGAP = OLV >= 4 ? 1 : OLV >= 2 ? 2 : 99, BP = .3 + .02*(OLV - 1), wantAll = true, need = [Math.random() < .55 ? 5 : 4, 5, 5, Math.random() < .5 ? 6 : 5, 6][OLV - 1]; for (let tries = 0; tries < 2000; tries++){
+        g = Array.from({length:N}, () => Array.from({length:N}, () => { const r = Math.random(); return r < BP ? 2 : r < BP + .15 ? 1 : 0; }));
         let mx = 0, cnt = 0, at = null;
         for (let y=0;y<N;y++) for (let x=0;x<N;x++){ const n = flipsAt(x, y).length; if (n > mx){ mx = n; cnt = 1; at = [x, y]; } else if (n === mx && n > 0) cnt++; }
         if (mx < 3 || cnt !== 1) continue;
@@ -7042,8 +7162,14 @@ JOBS.push({
         if (wantAll && tries < 1900){
           const keep = new Set(flipsAt(at[0], at[1]).map(([x, y]) => x + ',' + y));
           for (let y=0;y<N;y++) for (let x=0;x<N;x++) if (g[y][x] === 2 && !keep.has(x + ',' + y)) g[y][x] = 0;
-          let m2 = 0, c2 = 0; for (let y=0;y<N;y++) for (let x=0;x<N;x++){ const n = flipsAt(x, y).length; if (n > m2){ m2 = n; c2 = 1; } else if (n === m2 && n > 0) c2++; }
-          if (m2 !== mx || c2 !== 1 || mx < (tries < 1200 ? need : 4)) continue;   // about half the boards have five or more, so it is not always the same small shape
+          const scan = () => { let m2 = 0, c2 = 0, s2 = 0; for (let y=0;y<N;y++) for (let x=0;x<N;x++){ const n = flipsAt(x, y).length; if (n > m2){ s2 = m2; m2 = n; c2 = 1; } else if (n === m2 && n > 0) c2++; else if (n > s2) s2 = n; } return { m2, c2, s2 }; };
+          let sc = scan(); const m2 = sc.m2, c2 = sc.c2;
+          if (m2 !== mx || c2 !== 1 || mx < (tries < 1200 ? need : 4)) continue;
+          // decoys: add green discs so that another square turns nearly as many, never as many
+          for (let k = 0; k < 5 && mx - sc.s2 > OGAP; k++){ let add = null, bs = sc.s2;
+            for (let y=0;y<N;y++) for (let x=0;x<N;x++){ if (g[y][x] || (x === at[0] && y === at[1])) continue; g[y][x] = 1; const q = scan(); g[y][x] = 0; if (q.m2 === mx && q.c2 === 1 && flipsAt(at[0], at[1]).length === mx && q.s2 > bs){ bs = q.s2; add = [x, y]; } }
+            if (!add) break; g[add[1]][add[0]] = 1; sc = scan(); }
+          if (tries < 1500 && mx - sc.s2 > OGAP) continue;   // about half the boards have five or more, so it is not always the same small shape
           best = { at, n:mx, all:true }; return; }
         best = { at, n:mx, all:false }; return; }
       best = { at:[0, 0], n:0, all:false }; };
@@ -7072,7 +7198,7 @@ JOBS.push({
         for (const fl of flip){ fl.t -= dt; if (fl.t <= 0 && !fl.done){ fl.done = true; g[fl.y][fl.x] = 1; burst(bits, pos(fl.x, fl.y), 'pv', 4); beep(700 + flip.indexOf(fl)*60, .04, 'square', .025); } }
         if (flip.length && flip.every(fl => fl.done)){ flip.forEach(fl => fl.wait = (fl.wait || 0) + dt); if (flip[0].wait > .45){ flip = []; gen(); } }
         stepBits(bits, dt);
-        const objs = [{ f:B(-N/2*CS - .15, -.3, -N/2*CS - .15, N/2*CS + .15, -.02, N/2*CS + .15, 'k'), p:[0,0,0], L:-1 }];
+        const objs = [{ f:B(-N/2*CS - .15, -.3, -N/2*CS - .15, N/2*CS + .15, -.02, N/2*CS + .15, 'k'), p:[0,0,0], L:-2 }];   // drawn first, under the squares
         for (let y=0;y<N;y++) for (let x=0;x<N;x++){ objs.push({ f:B(-CS/2 + .04, -.04, -CS/2 + .04, CS/2 - .04, 0, CS/2 - .04, (x + y) % 2 ? 'lv1' : 'v'), p:pos(x, y), L:-1 });
           if (g[y][x]) objs.push({ f:DISC(g[y][x] === 1 ? 'pv' : 'k'), p:pos(x, y), l:g[y][x] === 1 ? .15 : 0 }); }
         fvDraw(objs.concat(bits));
@@ -7472,7 +7598,7 @@ const RULE = {
   leak:['TAP THE PANELS MARKED !LEAK!', '「!LEAK!」と出たパネルをタップ'],
   pump:['PRESS PUMP. KEEP THE NEEDLE IN THE GREEN.', '下のPUMPを押して、針を緑の中に保つ'],
   sort:['CLEAN TAG: LEFT BUTTON. DIRTY TAG: RIGHT.', '札がCLEANなら左、DIRTYなら右のボタン'],
-  vent:['BET WITH A BUTTON BELOW, IN 5 SECONDS.', '5秒以内に、下のボタンで赤か黒に賭ける'],
+  vent:['BET WITH A BUTTON BELOW BEFORE THE COUNT ENDS.', '数字が0になる前に、下のボタンで赤か黒に賭ける'],
   cart:['PRESS JUMP JUST BEFORE THE PIPES AND RUBBLE.', '配管やがれきの手前で、下のJUMPを押す'],
   pipes:['TAP A PIECE TO TURN IT. JOIN O2 TO TANK.', 'ピースをタップで回し、O2からTANKまでつなぐ'],
   maxfill:['HOLD THE BUTTON. LET GO JUST UNDER 100%.', '下のボタンを押し続け、100%の手前で離す'],
@@ -7683,7 +7809,7 @@ function finishShift(quit){
     + (shortF ? L('Hungry', '空腹', '×' + SUP.pen) : '') + (shortW ? L('Thirsty', 'のどの渇き', '×' + SUP.pen) : '')
     + (!MG && !shift.job.endless ? L('Food and water used', '使った食料と水', '−' + SUP.food.use + ' / −' + SUP.water.use) : '')
     + '</div>'
-    + (lvUp ? '<div class="lvup">LEVEL UP<span class="lvup-n">LV ' + lv0 + ' → LV ' + lvUp + '</span><span class="ja">レベルアップ　次から少し速く、酸素が多くなる</span></div>' : '')
+    + (lvUp ? '<div class="lvup">LEVEL UP<span class="lvup-n">LV ' + lv0 + ' → LV ' + lvUp + '</span><span class="ja">レベルアップ　次から少し難しく、酸素が多くなる</span></div>' : '')
     + '<div class="slip-total"><span>O2 MADE<span class="ja" style="display:block;font-size:10px;font-weight:400">できた酸素</span></span><span class="amt num" id="slipAmt">+' + fmt(made) + ' s</span></div>'
     + '<div class="slip-total" style="border-top:none;margin-top:4px;padding-top:0"><span style="font-size:11px">TOTAL O2 / 酸素の合計</span><span class="num" id="slipTot" style="font-size:15px">' + fmt(S.o2) + ' s</span></div>'
     + '<div class="row"><button class="big-btn" id="slipAgain">ONE MORE<span class="ja">もう1回</span></button><button class="big-btn ghost" id="slipHome">' + (MG ? 'LIST<span class="ja">一覧へ</span>' : 'ROOM<span class="ja">部屋へ</span>') + '</button></div>';
@@ -8392,7 +8518,7 @@ function openTool(kind){
   c2.addEventListener('pointermove', e => { const d = TOOL && TOOL.drag; if (!d) return; const dx = e.clientX - d.x0; d.x0 = e.clientX; d.moved += Math.abs(dx); if (TOOL.move) TOOL.move(dx); });
   const up = e => { const d = TOOL && TOOL.drag; if (!d) return; TOOL.drag = null; if (TOOL.up) TOOL.up(d); };
   c2.addEventListener('pointerup', up); c2.addEventListener('pointercancel', up);
-  if (kind === 'radio') radioPanel(); else if (kind === 'globe') globePanel(); else windowPanel();
+  if (kind === 'radio') radioPanel(); else if (kind === 'globe') globePanel(); else if (kind === 'door') doorPanel(); else if (kind === 'o2') o2Panel(); else windowPanel();
   foot.appendChild(toolBtn('BACK', '戻る', () => { closeTool(); beep(520, .05, 'triangle', .035); }, 'back'));
   beep(880, .04, 'square', .03);
 }
@@ -8623,16 +8749,24 @@ function globePanel(){
     { const bx = cx + Math.sin(Math.PI + tilt)*rr, by = cy - Math.cos(Math.PI + tilt)*rr, fy = Math.min(T.ch - 6, cy + R + 14);   // a post from the ring's foot down to a round base
       for (let y=by; y<fy; y+=1.5) c.fillRect(Math.round(bx*u), Math.round(y*u), bs, bs);
       for (let x=-22; x<=22; x+=1.5) c.fillRect(Math.round((bx + x)*u), Math.round(fy*u), bs, bs); for (let x=-16; x<=16; x+=1.5) c.fillRect(Math.round((bx + x)*u), Math.round((fy - 2)*u), bs, bs); }
-    // the readout
-    const C = CITIES[T.sel], tz = tzNow(C[2], ms), el = sunElev(C[3], C[4], sun), rx = cx*2 + 14, d2 = Math.max(1, Math.round(1.6*u)), d3 = Math.max(2, Math.round(2.6*u));
-    let y = 16*u; pxText(c, C[0], rx*u, y, d2, '#ebe3c8', 'l'); uiText(c, C[1], rx + pxW(C[0])*d2/u + 8, y/u + 10, 11, '#8f8a78', 'l', 'jp');
-    y += 16*u; pxText(c, tz.hms, rx*u, y, d3, '#5cff6e', 'l');
-    y += 7*d3 + 8*u; pxText(c, tz.date + '  ' + tz.utc, rx*u, y, Math.max(1, Math.round(1.2*u)), '#ebe3c8', 'l');
-    y += 14*u; const up = el > -.833; c.fillStyle = up ? '#ffe066' : '#3a3a52'; c.fillRect(rx*u, y, 6*u, 6*u);
-    pxText(c, (up ? 'DAY' : 'NIGHT') + '  SUN ' + (el >= 0 ? '+' : '') + Math.round(el) + '°', rx*u + 10*u, y, Math.max(1, Math.round(1.2*u)), '#ebe3c8', 'l');
-    uiText(c, up ? '昼（太陽が出ている）' : '夜（太陽が沈んでいる）', rx + 10, y/u + 19, 10, '#8f8a78', 'l', 'jp');
-    y += 34*u; pxText(c, 'THIS ROOM ' + tzNow(loc, ms).hms, rx*u, y, Math.max(1, Math.round(1.2*u)), '#8f8a78', 'l');
-    uiText(c, 'この部屋の時計', rx, y/u + 19, 10, '#6f6a5c', 'l', 'jp');
+    // the readout: every line is fitted to the space right of the globe, so nothing runs off the panel
+    const C = CITIES[T.sel], tz = tzNow(C[2], ms), el = sunElev(C[3], C[4], sun), rx = cx*2 + 14, aw = Math.max(40, T.cw - rx - 8);
+    const fitD = (str, dmax) => Math.max(1, Math.min(dmax, Math.floor(aw*u/Math.max(1, pxW(str)))));
+    const jp = (str, x, y, size, col) => { let sz = size; c.save(); c.setTransform(DPR,0,0,DPR,0,0); for (; sz > 7; sz--){ c.font = '400 ' + sz + 'px ' + UIF.jp; if (c.measureText(str).width <= aw) break; } c.restore(); uiText(c, str, x, y, sz, col, 'l', 'jp'); };
+    const d2 = fitD(C[0], Math.max(1, Math.round(1.6*u))), d3 = fitD('00:00:00', Math.max(2, Math.round(2.6*u))), d1 = Math.max(1, Math.round(1.2*u));
+    let y = 14*u;
+    pxText(c, C[0], rx*u, y, d2, '#ebe3c8', 'l'); y += 7*d2 + 3*u;
+    jp(C[1], rx, y/u + 10, 11, '#8f8a78'); y += 15*u;
+    pxText(c, tz.hms, rx*u, y, d3, '#5cff6e', 'l'); y += 7*d3 + 7*u;
+    const dl = tz.date + '  ' + tz.utc;
+    if (pxW(dl)*d1 <= aw*u){ pxText(c, dl, rx*u, y, d1, '#ebe3c8', 'l'); y += 7*d1 + 7*u; }
+    else { const dd = fitD(tz.date, d1); pxText(c, tz.date, rx*u, y, dd, '#ebe3c8', 'l'); y += 7*dd + 4*u; pxText(c, tz.utc, rx*u, y, fitD(tz.utc, d1), '#ebe3c8', 'l'); y += 7*d1 + 7*u; }
+    const up = el > -.833, dn = (up ? 'DAY' : 'NIGHT') + '  SUN ' + (el >= 0 ? '+' : '') + Math.round(el) + '°';
+    c.fillStyle = up ? '#ffe066' : '#3a3a52'; c.fillRect(rx*u, y, 6*u, 6*u);
+    const dd2 = Math.max(1, Math.min(d1, Math.floor((aw - 10)*u/pxW(dn)))); pxText(c, dn, rx*u + 10*u, y, dd2, '#ebe3c8', 'l'); y += 7*d1 + 3*u;
+    jp(up ? '昼（太陽が出ている）' : '夜（太陽が沈んでいる）', rx, y/u + 10, 10, '#8f8a78'); y += 22*u;
+    const rl = 'THIS ROOM ' + tzNow(loc, ms).hms; pxText(c, rl, rx*u, y, fitD(rl, d1), '#8f8a78', 'l'); y += 7*d1 + 3*u;
+    jp('この部屋の時計', rx, y/u + 10, 10, '#6f6a5c');
   };
 }
 
@@ -8720,10 +8854,130 @@ function windowPanel(){
     const d1 = Math.max(1, Math.round(1.2*u)), vis = (.3 + .25*(hz(bw*.5, bh*.4, 1)) + .15*day).toFixed(1);
     const plate = (x, y, tw, al) => { c.fillStyle = 'rgba(14,13,10,.82)'; c.fillRect(al === 'r' ? x - tw - 3*u : x - 3*u, y - 2*u, tw + 6*u, 7*d1 + 4*u); };
     const l1 = 'VISIBILITY ' + vis + ' KM', l2 = 'OUTSIDE CO2 ' + outsidePPM().toLocaleString('en-US') + ' PPM', l3 = 'MOON ' + Math.round(mo.k*100) + '% ' + (mo.wax ? 'WAXING' : 'WANING') + (T.moon.inView ? '' : '  OUT OF VIEW');
-    plate(8*u, 8*u, pxW(l1)*d1, 'l'); plate(w - 8*u, 8*u, pxW(l2)*d1, 'r'); plate(8*u, 8*u + 10*d1, pxW(l3)*d1, 'l');
-    pxText(c, 'VISIBILITY ' + vis + ' KM', 8*u, 8*u, d1, '#ebe3c8', 'l');
-    pxText(c, 'OUTSIDE CO2 ' + outsidePPM().toLocaleString('en-US') + ' PPM', w - 8*u, 8*u, d1, '#ff6a3d', 'r');
-    pxText(c, 'MOON ' + Math.round(mo.k*100) + '% ' + (mo.wax ? 'WAXING' : 'WANING') + (T.moon.inView ? '' : '  OUT OF VIEW'), 8*u, 8*u + 10*d1, d1, '#ebe3c8', 'l');
+    const one = (pxW(l1) + pxW(l2))*d1 + 30*u <= w, l3y = 8*u + 10*d1, l2x = one ? w - 8*u : 8*u, l2y = one ? 8*u : l3y + 10*d1;
+    plate(8*u, 8*u, pxW(l1)*d1, 'l'); plate(l2x, l2y, pxW(l2)*d1, one ? 'r' : 'l'); plate(8*u, l3y, pxW(l3)*d1, 'l');
+    pxText(c, l1, 8*u, 8*u, d1, '#ebe3c8', 'l'); pxText(c, l2, l2x, l2y, d1, '#ff6a3d', one ? 'r' : 'l'); pxText(c, l3, 8*u, l3y, d1, '#ebe3c8', 'l');
+  };
+}
+
+/* ---------- v130: the front door and the oxygen maker answer a tap ----------
+   The door has a peephole: a wide lens onto the building's corridor (doors, strip lights, the exit sign at the end,
+   the same grey air as outside). It is also the way out: with enough oxygen in the tank you can set off for Evergreen from here.
+   The oxygen maker shows its tank and the room's air (the same values as the dials). */
+TOOL_OF.door = 'door'; TOOL_OF.fx_o2maker = 'o2';
+TOOL_TXT.door = ['FRONT DOOR / PEEPHOLE', '玄関のドア・のぞき穴', 'THE CORRIDOR IS NOT SEALED', '廊下の空気は外と同じ'];
+TOOL_TXT.o2 = ['OXYGEN MAKER', '酸素を作る機械', 'THE TANK IS YOUR TIME OUTSIDE', 'ボンベの秒数＝外にいられる時間'];
+const DOOR_DEF = { id:'door', en:'Front door', ja:'玄関のドア', cat:'room' }, O2_DEF = { id:'fx_o2maker', en:'Oxygen maker', ja:'酸素を作る機械', cat:'room' };
+ITEM_NOTE.door = ['The only way out. It stays sealed.', '外に出られる唯一のドア。いつも閉めて密閉している'];
+ITEM_NOTE.fx_o2maker = ['It makes the oxygen for the tank.', 'ボンベに入れる酸素を作る機械'];
+const DOOR_BOX = [-3.5, 0, 1.75, -3.34, 2.25, 2.85];   // the door on the left wall, as the room draws it
+const doorFaces = b => [{ p:[[b[0],b[1],b[2]],[b[3],b[1],b[2]],[b[3],b[4],b[2]],[b[0],b[4],b[2]],[b[0],b[1],b[5]],[b[3],b[1],b[5]],[b[3],b[4],b[5]],[b[0],b[4],b[5]]] }];
+function boxHit(b, x, y){
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, dmin = 1e9;
+  for (let k=0;k<8;k++){ const p = [k&1 ? b[3] : b[0], k&2 ? b[4] : b[1], k&4 ? b[5] : b[2]], q = camRoom(p); if (q[2] < .1) return null;
+    const sx = RC.cx + q[0]/q[2]*RC.K, sy = RC.cy - q[1]/q[2]*RC.K; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); dmin = Math.min(dmin, Math.hypot(p[0]-RC.pos[0], p[1]-RC.pos[1], p[2]-RC.pos[2])); }
+  if (x < x0 - 4 || x > x1 + 4 || y < y0 - 4 || y > y1 + 4) return null;
+  return dmin;
+}
+function roomPartHit(x, y){
+  let best = null;
+  const d = boxHit(DOOR_BOX, x, y); if (d != null) best = { o:{ def:DOOR_DEF, faces:doorFaces(DOOR_BOX) }, d };
+  const fx = sprFixtures().find(q => q.id === 'fx_o2maker');
+  if (fx){ const b = fx._bx || (fx._bx = boxOf(fx.faces)), d2 = boxHit(b, x, y); if (d2 != null && (!best || d2 < best.d)) best = { o:{ def:O2_DEF, faces:fx.faces }, d:d2 }; }
+  return best;
+}
+
+/* the peephole: a door viewer's wide lens (about 180 degrees, equidistant), looking down the corridor */
+function doorPanel(){
+  const T = TOOL, can = () => S.o2 >= MIN_ENTRY && !opLock();
+  const go = toolBtn('GO OUT', '倉庫へ出かける', () => {
+    if (!can()){ T.deny = T.t; beep(180, .2, 'square', .04); return; }
+    closeTool(); beep(660, .08, 'triangle', .05); const b = $('wareBtn'); if (b && !b.disabled) b.click(); else enterWarehouse(); }, 'use');
+  T.foot.appendChild(go);
+  let goWas = null; const goState = () => { const ok = can(); if (ok === goWas) return; goWas = ok; go.classList.toggle('use', ok); go.style.opacity = ok ? '' : '.7';
+    go.innerHTML = '<b>GO OUT</b><span class="ja">' + (ok ? '倉庫へ出かける' : '酸素が0.5秒たまると出かけられる') + '</span>'; };   // the reason sits on the button, clear of the lens
+  T.draw = (c, w, h) => {
+    const u = DPR, D = Math.max(2, Math.round(2*u)), bw = Math.ceil(w/D), bh = Math.ceil(h/D);
+    if (!T.img || T.img.width !== bw){ T.img = c.createImageData(bw, bh); T.px = new Uint32Array(T.img.data.buffer); T.off = document.createElement('canvas'); T.off.width = bw; T.off.height = bh; }
+    const P = T.px, rgb = (r, g, b) => (255 << 24) | (b << 16) | (g << 8) | r, ms = Date.now();
+    goState(); P.fill(rgb(8, 8, 7));
+    const R = Math.min(bw, bh)*.47, cx = bw/2, cy = bh/2;
+    const W2 = .8, HT = 2.4, EY = 1.5, LEN = 12, tubes = [3, 7, 11];
+    // one tube is failing: it drops out now and then, on the wall clock so it is the same on every screen
+    const fail = Math.floor(ms/90) % 37 < 3 || (Math.floor(ms/1000) % 11 === 0 && (ms % 1000) < 240);
+    const tubeOn = [1, fail ? 0 : 1, 1];
+    for (let j=0;j<bh;j++) for (let i=0;i<bw;i++){
+      const dx = (i + .5 - cx)/R, dy = (j + .5 - cy)/R, r = Math.hypot(dx, dy); if (r > 1) continue;
+      const th = r*Math.PI/2, ph = Math.atan2(dy, dx), sx = Math.sin(th)*Math.cos(ph), sy = -Math.sin(th)*Math.sin(ph), sz = Math.cos(th);
+      // where the ray meets the corridor (a box 1.6 m wide, 2.4 m high, 12 m long)
+      let t = 1e9, hit = 0;
+      if (sx > 1e-4){ const q = W2/sx; if (q < t){ t = q; hit = 1; } } else if (sx < -1e-4){ const q = -W2/sx; if (q < t){ t = q; hit = 2; } }
+      if (sy > 1e-4){ const q = (HT - EY)/sy; if (q < t){ t = q; hit = 3; } } else if (sy < -1e-4){ const q = EY/-sy; if (q < t){ t = q; hit = 4; } }
+      if (sz > 1e-4){ const q = LEN/sz; if (q < t){ t = q; hit = 5; } }
+      const X = sx*t, Y = EY + sy*t, Z = sz*t;
+      // light from the strip lights on the ceiling
+      let L = .2; for (let k=0;k<3;k++){ if (!tubeOn[k]) continue; const ddx = X, ddy = HT - Y, ddz = Z - tubes[k], d2 = ddx*ddx + ddy*ddy + ddz*ddz; L += 1.5/(1 + d2*.9); }
+      let col = [90, 88, 82];
+      if (hit === 3){ col = [150, 148, 140]; for (let k=0;k<3;k++) if (Math.abs(X) < .07 && Math.abs(Z - tubes[k]) < .6){ col = tubeOn[k] ? [250, 252, 240] : [70, 72, 70]; L = tubeOn[k] ? 1.4 : .25; } }
+      else if (hit === 4){ col = [72, 74, 70]; const ref = Math.abs(X) < .25 ? .25 : 0; L += ref*(Math.sin(Z*1.3) > -.2 ? 1 : 0);   // the strip lights shine back off the floor
+        if (((Math.floor(Z/.6) + Math.floor((X + 2)/.6)) & 1)) col = [64, 66, 62]; }
+      else if (hit === 1 || hit === 2){ col = [118, 116, 106];
+        const doorZ = hit === 1 ? [2.2, 6.4, 10.4] : [4.2, 8.4], dz = doorZ.find(z0 => Z > z0 && Z < z0 + .9);
+        if (dz != null && Y < 2.05){ col = [52, 86, 92]; if (Z < dz + .05 || Z > dz + .85 || Y > 2.0) col = [40, 40, 38];
+          if (Math.abs(Z - (dz + .75)) < .04 && Math.abs(Y - 1.0) < .05) col = [200, 190, 150];               // the handle
+          if (Math.abs(Z - (dz + .45)) < .12 && Math.abs(Y - 1.62) < .05) col = [210, 204, 180]; }           // the number plate
+        if (Y < .1) col = [50, 50, 46]; }                                                                     // the skirting
+      else if (hit === 5){ col = [108, 106, 98];
+        if (Math.abs(X) < .45 && Y > .9 && Y < 1.9){ col = [150, 150, 140]; if (Math.abs(X) < .02 || Math.abs(Y - 1.4) < .02) col = [40, 40, 38]; }   // the window at the end, grey outside
+        if (Math.abs(X) < .2 && Math.abs(Y - 2.15) < .07){ col = [40, 210, 110]; L = 1.3; if (Math.abs(X + .08) < .03 && Math.abs(Y - 2.15) < .04) col = [235, 255, 240]; } }  // the green exit sign
+      // the air out there is the outside air: a grey-green haze that thickens with distance, in dots
+      const fog = clamp(1 - Math.exp(-t/9), 0, .8), bay = BAYER[(j & 7)*8 + (i & 7)]/255;
+      const lit = clamp(L, 0, 1.4), vig = 1 - Math.pow(r, 6)*.75;
+      let rr = col[0]*lit*vig, gg = col[1]*lit*vig, bb = col[2]*lit*vig;
+      if (bay < fog){ rr = rr*.45 + 96*.55*vig; gg = gg*.45 + 102*.55*vig; bb = bb*.45 + 88*.55*vig; }
+      P[j*bw + i] = rgb(Math.min(255, rr|0), Math.min(255, gg|0), Math.min(255, bb|0));
+    }
+    // the brass ring of the viewer
+    for (let k=0;k<180;k++){ const a = k/180*Math.PI*2; for (const rr of [R + 1, R + 2]){ const x = Math.round(cx + Math.cos(a)*rr), y = Math.round(cy + Math.sin(a)*rr); if (x >= 0 && x < bw && y >= 0 && y < bh) P[y*bw + x] = rr === R + 1 ? rgb(150, 122, 60) : rgb(70, 56, 28); } }
+    T.off.getContext('2d').putImageData(T.img, 0, 0);
+    c.setTransform(1,0,0,1,0,0); c.imageSmoothingEnabled = false; c.drawImage(T.off, 0, 0, bw*D, bh*D);
+    const d1 = Math.max(1, Math.round(1.2*u)), plate = (x, y, s, col, al) => { const tw = pxW(s)*d1; c.fillStyle = 'rgba(14,13,10,.85)'; c.fillRect(al === 'r' ? x - tw - 3*u : x - 3*u, y - 2*u, tw + 6*u, 7*d1 + 4*u); pxText(c, s, x, y, d1, col, al); };
+    plate(8*u, 8*u, 'DOOR SEALED', '#5cff6e', 'l');
+    plate(w - 8*u, 8*u, 'OUTSIDE CO2 ' + outsidePPM().toLocaleString('en-US') + ' PPM', '#ff6a3d', 'r');
+    const ok = can(), y2 = h - 8*u - 7*d1;
+    plate(8*u, y2, 'TANK ' + S.o2.toFixed(2) + ' S', ok ? '#ebe3c8' : '#ff6a3d', 'l');
+    if (!ok){ const need = 'NEED ' + MIN_ENTRY.toFixed(2) + ' S TO GO OUT', on = T.deny != null && T.t - T.deny < 1.6 ? Math.floor(T.t*6) % 2 : 1;
+      if (on) plate(w - 8*u, y2, need, '#ff6a3d', 'r');
+    }
+    else plate(w - 8*u, y2, 'READY - EVERGREEN 0.8 KM', '#5cff6e', 'r');
+  };
+}
+/* the oxygen maker: its tank and the room's air, the same numbers as the dials below */
+function o2Panel(){
+  const T = TOOL;
+  T.foot.appendChild(toolBtn('CHARGE', '酸素を作る', () => { closeTool(); beep(660, .06, 'triangle', .04); const b = $('workBtn'); if (b && !b.disabled) b.click(); }, 'use'));
+  const wobL = (t, a, b) => Math.sin(t*a) + .5*Math.sin(t*b + 1.3);
+  T.draw = (c, w, h) => {
+    const u = DPR, t = performance.now()/1000;
+    c.setTransform(1,0,0,1,0,0); c.fillStyle = '#14130f'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#1d1b16'; for (let y=2*u;y<h;y+=4*u) for (let x=2*u;x<w;x+=4*u) c.fillRect(x, y, u, u);
+    const d1 = Math.max(1, Math.round(1.2*u)), d2 = Math.max(1, Math.round(1.6*u)), d4 = Math.max(2, Math.round(3.2*u));
+    // the tank: a column of lamps that fills with the seconds (99 s is full)
+    const tx = 18*u, ty = 12*u, th = h - 30*u, cells = 20, fill = clamp(S.o2/99, 0, 1), on = Math.ceil(fill*cells - 1e-6);
+    for (let k=0;k<cells;k++){ const y = ty + th - (k + 1)*th/cells; c.fillStyle = k < on ? (k > 15 ? '#ffe066' : '#5cff6e') : '#2a2820'; c.fillRect(tx, Math.round(y + u), 22*u, Math.round(th/cells - 2*u)); }
+    pxText(c, 'TANK', tx + 11*u, h - 14*u, d1, '#ebe3c8', 'c');
+    const rx = tx + 40*u;
+    pxText(c, 'IN THE TANK', rx, 12*u, d1, '#8f8a78', 'l');
+    pxText(c, S.o2.toFixed(3) + ' S', rx, 22*u, d4, '#5cff6e', 'l');
+    uiText(c, 'ボンベの酸素（倉庫にいられる秒数）', rx/u, (22*u + 7*d4)/u + 13, 10, '#8f8a78', 'l', 'jp');
+    // the room's air, as the dials have it (dry air: nitrogen, oxygen, argon, a little carbon dioxide)
+    let y = 22*u + 7*d4 + 26*u;
+    pxText(c, 'ROOM AIR', rx, y, d1, '#8f8a78', 'l'); y += 11*u;
+    for (const [k, v] of [['O2', (20.946 + wobL(t, .7, 2)*.004).toFixed(3)], ['N2', (78.084 + wobL(t, .5, 4)*.002).toFixed(3)], ['AR', (.934 + wobL(t, 1.1, 3)*.0008).toFixed(4)], ['CO2', (.0412 + wobL(t, .9, 1)*.0003).toFixed(4)]]){
+      pxText(c, k, rx, y, d2, '#ebe3c8', 'l'); pxText(c, v + ' %', rx + 140*u, y, d2, k === 'O2' ? '#5cff6e' : '#ebe3c8', 'r'); y += 7*d2 + 5*u; }
+    uiText(c, '部屋の空気（下の計器と同じ値）', rx/u, y/u + 6, 10, '#8f8a78', 'l', 'jp');
+    // a slow blink while it runs
+    c.fillStyle = Math.floor(t*1.5) % 2 ? '#5cff6e' : '#1f3a22'; c.fillRect(w - 18*u, 12*u, 6*u, 6*u); pxText(c, 'RUN', w - 22*u, 12*u, d1, '#8f8a78', 'r');
   };
 }
 
@@ -8741,6 +8995,7 @@ cv.addEventListener('pointerdown', e => {
     let hit = null;
     for (const b of roomHits){ if (x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1 && (!hit || b.d > hit.d)) hit = b; }
     { const rh = radioHit(x, y); if (rh && (!hit || -hit.d > rh.d)) hit = { o:rh.o, d:-rh.d }; }
+    { const ph = roomPartHit(x, y); if (ph && (!hit || -hit.d > ph.d)) hit = { o:ph.o, d:-ph.d }; }
     if (!hit){
       if (winBox && x >= winBox.x0 && x <= winBox.x1 && y >= winBox.y0 && y <= winBox.y1){
         if (S.introMode === 'A' && !S.introSeen){
@@ -9185,15 +9440,29 @@ function openMgPick(){
   const row2 = document.createElement('div'); row2.className = 'mg-foot';
   row2.innerHTML = '<button class="mg-copy" id="mgItems">ITEMS<span class="ja">拾い物を見る</span></button><button class="mg-copy" id="mgGoal">GOAL<span class="ja">ゴールの部屋へ</span></button>';
   ov.querySelector('.mg-box').appendChild(row2);
+  // v129: the room's tools, to try without owning them (in check mode nothing is saved)
+  const rowT = document.createElement('div'); rowT.className = 'mg-foot';
+  rowT.innerHTML = '<button class="mg-copy" id="mgRadio">RADIO<span class="ja">ラジオ</span></button><button class="mg-copy" id="mgGlobe">GLOBE<span class="ja">地球儀</span></button><button class="mg-copy" id="mgWindow">WINDOW<span class="ja">窓の外</span></button>';
+  ov.querySelector('.mg-box').appendChild(rowT);
   ov.querySelector('.mg-box').appendChild(row);
   const row3 = document.createElement('div'); row3.className = 'mg-foot'; row3.innerHTML = '<button class="mg-copy ghost" id="mgTitle">BACK TO TITLE<span class="ja">タイトルに戻る</span></button>'; ov.querySelector('.mg-box').appendChild(row3);
   $('mgTitle').addEventListener('click', () => mgLeave());
   $('mgItems').addEventListener('click', () => { show('mgPick', false); openItemView(); });
   $('mgGoal').addEventListener('click', () => { show('mgPick', false); goalCheck(); });
+  for (const [id, kind] of [['mgRadio', 'radio'], ['mgGlobe', 'globe'], ['mgWindow', 'window']]) $(id).addEventListener('click', () => { show('mgPick', false); toolCheck(kind); });
   $('mgCopy').addEventListener('click', () => { const t = mgText(); const done = () => { $('mgCopy').innerHTML = 'COPIED<span class="ja">コピーしました</span>'; };
     try{ navigator.clipboard.writeText(t).then(done, () => { mgCopyOld(t); done(); }); }catch(e){ mgCopyOld(t); done(); } });
   $('mgClear').addEventListener('click', () => { if (!$('mgClear').dataset.sure){ $('mgClear').dataset.sure = 1; $('mgClear').innerHTML = 'TAP AGAIN<span class="ja">もう一度押すと消えます</span>'; return; } try{ localStorage.removeItem(KEY + '_mg'); }catch(e){} openMgPick(); });
   show('mgPick', true);
+}
+/* the tools check: the room as it is, plus the working radio and the globe, then the chosen tool opens. MG is on, so nothing of this is saved */
+function toolCheck(kind){
+  MG = true; S.introSeen = 1; S.tutDone = 1; S.fix = Object.assign({}, S.fix || {}, { fx_radio:1 });
+  if (!S.items.some(q => q.id === 'globe')) S.items.push({ id:'globe', pl:placementFor(BYID.globe), ord:S.items.reduce((m, q, k) => Math.max(m, q.ord ?? k), -1) + 1 });
+  S.radio = S.radio || { on:false, f:92.0 };
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended' && AC.resume) AC.resume(); } catch(e){}
+  setMode('room'); buildRoomBase(); rebuildRoom(); roomDirty = true;
+  setTimeout(() => openTool(kind), 450);
 }
 /* the minigame check records stay on this device, apart from the game's save */
 const fmtS = v => (v < 10 ? v.toFixed(4) : v.toFixed(2));
